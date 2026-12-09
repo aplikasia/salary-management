@@ -32,7 +32,7 @@ main{padding:24px 28px 80px;max-width:1100px;width:100%}
 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--sky);color:var(--blue);border-radius:999px;padding:5px 12px;font-weight:600;font-size:12px}
 .grid{display:grid;gap:14px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(10,42,74,.05)}
 .card h3{margin:0 0 12px;font-size:15px;color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #EAF0F6}
 .kpi{position:relative;overflow:hidden}
@@ -51,7 +51,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10p
 input,select,textarea{width:100%;padding:10px 11px;border:1px solid #C7D7E6;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
 input:focus,select:focus{outline:2px solid #1F7AB8;border-color:#1F7AB8}
 input[type=checkbox]{width:auto;accent-color:var(--blue)}
-.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
 .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;font:inherit;font-weight:700}
 .btn:hover{background:var(--navy)}
 .btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
@@ -112,6 +112,28 @@ input[type=checkbox]{width:auto;accent-color:var(--blue)}
 .tcb .tx h4{margin:14px 0 4px;color:var(--navy);text-transform:uppercase;font-size:12px;letter-spacing:.5px}
 .tcb .ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
 .mtop .lang{margin:0 0 0 auto}.mtop .lang button{padding:4px 12px;flex:none}
+html,body{max-width:100%;overflow-x:hidden}
+main,.card,.grid>*,.head>*{min-width:0}
+.card h3{flex-wrap:wrap}
+img,svg{max-width:100%}
+.rec>div{min-width:0;overflow-wrap:anywhere}
+@media (max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ main{overflow-x:hidden}
+ .card{padding:14px}
+ .scroll{overflow-x:visible}
+ table.rt,table.rt tbody{display:block;width:100%}
+ table.rt tr{display:block;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;background:#fff}
+ table.rt tr.hd{display:none}
+ table.rt tr.tot,table.rt tr.sec{background:var(--sky)}
+ table.rt td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:5px 0;text-align:right;white-space:normal}
+ table.rt td::before{content:attr(data-label);color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.3px;text-align:left;flex:none;max-width:45%}
+ table.rt td:not([data-label])::before{content:none}
+ table.rt td .bar{flex:1;min-width:80px}
+ table.rt td .note{text-align:right}
+ table:not(.rt) td{white-space:normal}
+ .head h1{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -163,6 +185,7 @@ const D={"Profil": "Profile", "Rekod": "Records", "Ansuran Rumah": "Home Loan", 
 const RX=[["^Selamat datang, ", "Welcome, "], ["^Tahun taksiran (\\d{4}) · Pendapatan 1 Jan - 31 Dis (\\d{4})$", "Tax year $1 · Income 1 Jan - 31 Dec $2"], ["^Borang dijangka:", "Expected form:"], ["\\(ada perniagaan\\)", "(with business)"], ["^Jumlah relief:", "Total relief:"], ["^Faedah (?=RM)", "Interest "], [" · Prinsipal (?=RM)", " · Principal "], [" \\(rebat\\)$", " (rebate)"]].map(([a,b])=>[new RegExp(a),b]);
 const trs=x=>lang==='en'?(D[x]||x):x;
 function trTxt(s){if(lang!=='en')return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const c=m[2];if(!c)return s;let o=D[c];if(o===undefined){o=c;RX.forEach(([r,x])=>{o=o.replace(r,x)})}return m[1]+o+m[3]}
+function labelTables(root){root.querySelectorAll('table').forEach(t=>{const rows=t.querySelectorAll('tr');if(!rows.length)return;const h=rows[0];const ths=h.querySelectorAll('th');if(!ths.length)return;t.classList.add('rt');h.classList.add('hd');const labs=[...ths].map(x=>x.textContent.trim());rows.forEach((r,i)=>{if(i===0)return;const tds=r.children;if(tds.length!==labs.length)return;[...tds].forEach((td,j)=>{if(labs[j])td.setAttribute('data-label',labs[j])})})})}
 function applyLang(root){if(lang!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=trTxt(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(e=>{e.placeholder=trTxt(e.placeholder)})}
 let syncMs='Menyimpan dalam pelayar',syncEn='Saved in this browser';
 function setSync(a,b){syncMs=a;syncEn=b;$('sync').textContent=tt(a,b)}
@@ -256,7 +279,7 @@ function renderNav(){
  $('nav').innerHTML=PAGES.map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}<span>${t}</span></a>`).join('');
  $('mbar').innerHTML=PAGES.map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}${t.split(' ')[0]}</a>`).join('');applyLang($('nav'));applyLang($('mbar'));
 }
-function render(){renderNav();const v={dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap}[page];$('view').innerHTML=v();applyLang($('view'));window.scrollTo(0,0);if(page==='rekod')syncKat()}
+function render(){renderNav();const v={dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap}[page];$('view').innerHTML=v();applyLang($('view'));labelTables($('view'));window.scrollTo(0,0);if(page==='rekod')syncKat()}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const head=(t,s,r='')=>`<div class="head"><div><h1>${t}</h1><p>${s}</p></div>${r}</div>`;
 
