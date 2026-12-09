@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0A2A4A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SALARY MANAGEMENT - Income, Relief & Tax Guide</title>
+<meta name="claude:search" content="SALARY MANAGEMENT (nama lama CukaiKu) ialah aplikasi web Malaysia untuk individu bergaji dan pemilik bisnes sampingan (sewa bilik atau rumah, Grab, P-hailing, jualan). Rekod pendapatan dan perbelanjaan, imbas penyata ansuran rumah, simpan resit pelepasan ikut kategori, kira anggaran cukai LHDN dan jana laporan tahunan PDF. Tema biru laut dan putih, mirip dashboard kewangan peribadi.">
+<style>
+:root{--navy:#0A2A4A;--navy2:#123A63;--blue:#0B5C8E;--sky:#EAF3FB;--bg:#F2F6FA;--card:#fff;--ink:#0F2238;--muted:#5B6B7D;--line:#D6E2EE;--red:#C23B3B;--green:#0F7B4F;--amber:#B7791F}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo .mk{width:36px;height:36px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:16px}
+.logo b{font-size:17px;letter-spacing:.3px}.logo small{display:block;color:#9FC0DE;font-size:11px}
+nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#CFE2F3;text-decoration:none;margin-bottom:3px;font-weight:500}
+nav a svg{width:18px;height:18px;flex:none}
+nav a:hover{background:var(--navy2)}
+nav a.on{background:#fff;color:var(--navy);font-weight:700}
+.side-foot{margin-top:auto;font-size:11px;color:#9FC0DE;padding:10px 8px;border-top:1px solid #1d4468}
+main{padding:24px 28px 80px;max-width:1100px;width:100%}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{margin:0;font-size:24px;color:var(--navy)}
+.head p{margin:2px 0 0;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--sky);color:var(--blue);border-radius:999px;padding:5px 12px;font-weight:600;font-size:12px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(10,42,74,.05)}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #EAF0F6}
+.kpi{position:relative;overflow:hidden}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi .n{font-size:24px;font-weight:800;color:var(--navy);margin-top:6px}
+.kpi.dark{background:var(--navy);border-color:var(--navy)}.kpi.dark .l{color:#9FC0DE}.kpi.dark .n{color:#fff}
+.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;border-bottom:1px solid #EAF0F6;text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700;background:#F7FAFD}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:800;color:var(--navy);border-top:2px solid var(--line)}
+tr.sec td{background:var(--sky);font-weight:700;color:var(--navy)}
+.scroll{overflow-x:auto}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #C7D7E6;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #1F7AB8;border-color:#1F7AB8}
+input[type=checkbox]{width:auto;accent-color:var(--blue)}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;font:inherit;font-weight:700}
+.btn:hover{background:var(--navy)}
+.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn.sec:hover{background:var(--sky)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.del{background:#fff;color:var(--red);border:1px solid #F0C9C9}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.alert{background:#FFF8E6;border:1px solid #F1DFAE;color:#6B4A0C;border-radius:12px;padding:12px 14px;font-size:13px}
+.info{background:var(--sky);border:1px solid #CFE1F2;color:var(--navy);border-radius:12px;padding:12px 14px;font-size:13px}
+.bar{height:8px;background:#E3ECF5;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.bar.full i{background:var(--green)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart .bs{display:flex;gap:3px;align-items:flex-end;height:120px;width:100%;justify-content:center}
+.chart .bs i{width:42%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.chart .bs i.b2{background:#9FC0DE}
+.chart small{font-size:10px;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}.legend s{display:inline-block;width:10px;height:10px;border-radius:3px;text-decoration:none;margin-right:5px;vertical-align:-1px}
+.drop{border:2px dashed #9FB8CF;border-radius:14px;padding:22px;text-align:center;background:#F7FAFD;color:var(--muted)}
+.rec{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #EAF0F6}
+.rec:last-child{border:0}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+.b-ok{background:#E3F4EC;color:var(--green)}.b-no{background:#FBE8E8;color:var(--red)}.b-ch{background:#FFF1D6;color:var(--amber)}
+.steps{display:grid;gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:#fff}
+.step .d{width:22px;height:22px;border-radius:50%;border:2px solid #B8CBDE;display:grid;place-items:center;font-size:12px;color:#fff;flex:none}
+.step.ok .d{background:var(--green);border-color:var(--green)}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;display:none}
+.mbar{display:none}
+.sync{font-size:11px;color:#9FC0DE}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr}
+ aside{display:none}
+ main{padding:16px 14px 90px}
+ .mtop{display:flex!important}
+ .mbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:20}
+ .mbar a{flex:1;text-align:center;padding:8px 2px 7px;font-size:10px;color:var(--muted);text-decoration:none;font-weight:600}
+ .mbar a svg{display:block;margin:0 auto 2px;width:20px;height:20px}
+ .mbar a.on{color:var(--blue)}
+}
+.mtop{display:none;background:var(--navy);color:#fff;padding:12px 16px;align-items:center;gap:10px}
+.mtop .mk{width:30px;height:30px;border-radius:8px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800}
+.head h1,.card h3,.logo b{text-transform:uppercase;letter-spacing:.7px}
+.head h1{font-size:22px}
+.card h3 .pill,.card h3 select,.card h3 input,.card h3 .legend{text-transform:none;letter-spacing:normal;font-weight:400}
+.card h3 .pill{font-weight:600}
+.lang{display:flex;gap:4px;margin:0 8px 14px}
+.lang button{flex:1;border:1px solid #2b5580;background:transparent;color:#CFE2F3;border-radius:8px;padding:6px;font-weight:700;cursor:pointer}
+.lang button.on{background:#fff;color:var(--navy);border-color:#fff}
+.tcw{position:fixed;inset:0;background:rgba(10,42,74,.65);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.tcb{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.tcb h2{margin:0;padding:16px 20px;background:var(--navy);color:#fff;font-size:16px;text-transform:uppercase;letter-spacing:.7px}
+.tcb .tx{padding:16px 20px;overflow:auto;font-size:13px;line-height:1.55}
+.tcb .tx h4{margin:14px 0 4px;color:var(--navy);text-transform:uppercase;font-size:12px;letter-spacing:.5px}
+.tcb .ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.mtop .lang{margin:0 0 0 auto}.mtop .lang button{padding:4px 12px;flex:none}
+</style>
+</head>
+<body>
+<div class="mtop"><div class="mk">S</div><b style="letter-spacing:.7px;font-size:14px">SALARY MANAGEMENT</b><div class="lang" id="langM"></div></div>
+<div class="app">
+<aside>
+  <div class="logo"><div class="mk">S</div><div><b style="font-size:14px;line-height:1.15;display:block">SALARY<br>MANAGEMENT</b><small id="logoSub"></small></div></div>
+  <div class="lang" id="langA"></div><nav id="nav"></nav>
+  <div class="side-foot"><div class="sync" id="sync"></div><span id="footTxt"></span><div style="margin-top:8px"><a href="#" data-act="terma" style="color:#fff;font-weight:700">Terms & Conditions</a></div></div>
+</aside>
+<main id="view"></main>
+</div>
+<div class="mbar" id="mbar"></div>
+<div class="toast" id="toast"></div>
+<div class="tcw" id="tcw"><div class="tcb"><h2 id="tcH"></h2><div class="tx" id="tcT"></div><div class="ft" id="tcF"></div></div></div>
+
+<script>
+// ================= KONFIGURASI =================
+const BAND=[[5000,0],[20000,.01],[35000,.03],[50000,.06],[70000,.11],[100000,.19],[400000,.25],[600000,.26],[2000000,.28],[Infinity,.30]];
+const SUMBER=[
+ {id:'sewa_bilik',t:'Sewa bilik',g:'sewa'},{id:'sewa_rumah',t:'Sewa rumah',g:'sewa'},
+ {id:'grab',t:'E-hailing (Grab)',g:'biz'},{id:'phail',t:'P-hailing',g:'biz'},
+ {id:'jualan',t:'Jualan online',g:'biz'},{id:'runcit',t:'Kedai runcit',g:'biz'},{id:'lain',t:'Perniagaan lain',g:'biz'}];
+const KAT={
+ sewa:[{id:'cukai_taksiran',t:'Cukai taksiran (cukai pintu)',ok:1},{id:'cukai_tanah',t:'Cukai tanah (quit rent)',ok:1},{id:'insurans',t:'Insurans kebakaran',ok:1},{id:'kutipan',t:'Kos kutipan / penguatkuasaan sewa',ok:1},{id:'strata',t:'Yuran penyelenggaraan (strata)',ok:1},{id:'baiki',t:'Baiki biasa (kekal keadaan asal)',ok:1},{id:'pembaharuan',t:'Pembaharuan / tukar penyewa',ok:1},{id:'naiktaraf',t:'Naik taraf / pembaikan modal',ok:0},{id:'sewaan_pertama',t:'Kos sewaan pertama',ok:0},{id:'peribadi',t:'Perbelanjaan peribadi',ok:0}],
+ biz:[{id:'minyak',t:'Minyak / petrol',ok:1},{id:'baiki',t:'Repair / servis kenderaan',ok:1},{id:'faedah',t:'Faedah pinjaman kenderaan',ok:1},{id:'insurans',t:'Insurans kenderaan',ok:1},{id:'puspakom',t:'Puspakom',ok:1,ch:1},{id:'cukai_jalan',t:'Cukai jalan (roadtax)',ok:1,ch:1},{id:'tol',t:'Tol & parkir',ok:1},{id:'telefon',t:'Telefon / data',ok:1},{id:'stok',t:'Kos barang / stok',ok:1},{id:'upah',t:'Upah pekerja',ok:1},{id:'sewa_premis',t:'Sewa premis',ok:1},{id:'komisen',t:'Komisen platform',ok:1},{id:'peribadi',t:'Perbelanjaan peribadi',ok:0}]};
+const REL=[
+ {id:'kwsp',t:'KWSP / EPF',max:4000,gov:1,n:'Caruman pekerja'},
+ {id:'hayat',t:'Insurans hayat',max:3000,n:'Premium insurans hayat'},
+ {id:'socso',t:'SOCSO / PERKESO',max:350,gov:1,n:'Caruman SOCSO dan EIS'},
+ {id:'insur',t:'Insurans pendidikan / perubatan',max:4000,n:'Diri, pasangan, anak'},
+ {id:'prs',t:'PRS / anuiti tangguh',max:3000,n:'Skim persaraan swasta'},
+ {id:'didik',t:'Pendidikan diri sendiri',max:7000,n:'Yuran dan kursus kemahiran'},
+ {id:'medik',t:'Pemeriksaan & vaksin',max:1000,n:'Pemeriksaan kesihatan penuh dan vaksin'},
+ {id:'ibubapa',t:'Perubatan ibu bapa',max:8000,n:'Perlukan pengesahan doktor'},
+ {id:'gaya',t:'Gaya hidup',max:2500,n:'Buku, gajet, sukan, internet'},
+ {id:'kanak',t:'Penjagaan kanak-kanak',max:3000,n:'Tadika atau taska berdaftar'},
+ {id:'sspn',t:'SSPN (deposit bersih)',max:8000,n:'Simpanan pendidikan anak'},
+ {id:'zakat',t:'Zakat / fitrah',rebat:1,n:'Rebat ringgit demi ringgit'}];
+const LS='cukaiku_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'RM '+Number(n||0).toLocaleString(lang==='en'?'en-MY':'ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+let lang='en';try{lang=localStorage.getItem('cukaiku_lang')||'en'}catch(e){}
+const tt=(ms,en)=>lang==='en'?en:ms;
+const D={"Profil": "Profile", "Rekod": "Records", "Ansuran Rumah": "Home Loan", "Ansuran": "Loan", "Pelepasan": "Reliefs", "Laporan": "Report", "Menyimpan dalam pelayar": "Saved in this browser", "Selamat datang": "Welcome", "Jumlah pendapatan kasar": "Total gross income", "Pendapatan bercukai": "Chargeable income", "Anggaran cukai": "Estimated tax", "Baki perlu bayar": "Balance payable", "Lebihan bayaran": "Overpayment", "Pendapatan dan perbelanjaan bulanan": "Monthly income and expenses", "Pendapatan": "Income", "Belanja": "Expenses", "Belum ada rekod. Tambah di halaman Rekod.": "No records yet. Add them on the Records page.", "Senarai semak": "Checklist", "Lengkapkan profil dan jenis pendapatan": "Complete your profile and income types", "Rekod pendapatan dan perbelanjaan": "Record income and expenses", "Imbas penyata ansuran rumah": "Scan home loan statements", "Muat naik resit pelepasan": "Upload relief receipts", "Semak dan jana laporan tahunan": "Review and generate the annual report", "Pecahan pendapatan bersih": "Net income breakdown", "Sumber": "Source", "Kasar": "Gross", "Tolakan": "Deductions", "Bersih": "Net", "Gaji": "Salary", "Sewa (Seksyen 4(d))": "Rental (Section 4(d))", "Perniagaan": "Business", "Jumlah": "Total", "Profil pendapatan": "Income profile", "Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.": "Select all your income sources. You can choose more than one.", "Maklumat asas": "Basic information", "Nama": "Name", "Nama penuh": "Full name", "Tahun taksiran": "Tax year (YA)", "Pasangan tiada pendapatan (relief RM4,000)": "Spouse with no income (RM4,000 relief)", "Tidak": "No", "Ya": "Yes", "Bilangan anak layak (RM2,000 seorang)": "Eligible children (RM2,000 each)", "Kerja tetap / gaji": "Employment / salary", "Saya ada gaji tetap": "I have a regular salary", "Nama majikan": "Employer name", "Gaji bulanan (RM)": "Monthly salary (RM)", "Bulan bekerja": "Months worked", "Anggota kerajaan (tiada KWSP dan SOCSO)": "Government employee (no EPF and SOCSO)", "Bisnes dan pendapatan lain": "Business and other income", "Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)": "Capital allowance on vehicle or assets (RM, confirm with accountant)", "PCB / MTD dibayar sepanjang tahun (RM)": "PCB / MTD paid during the year (RM)", "CP500 / ansuran sendiri dibayar (RM)": "CP500 / self-paid instalments (RM)", "Sewa bilik": "Room rental", "Sewa rumah": "House rental", "Jualan online": "Online sales", "Kedai runcit": "Grocery shop", "Perniagaan lain": "Other business", "Rekod pendapatan & perbelanjaan": "Income & expense records", "Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.": "Log business transactions through the year. Salary is entered in Profile.", "Tambah transaksi": "Add transaction", "Tarikh": "Date", "Jenis": "Type", "Perbelanjaan": "Expense", "Kategori": "Category", "Jumlah (RM)": "Amount (RM)", "Nota": "Note", "cth. Sewa Bilik A1 Disember": "e.g. Room A1 rent December", "Simpan transaksi": "Save transaction", "Pilih sekurang-kurangnya satu sumber bisnes di halaman": "Select at least one business source on the", "untuk mula merekod.": "page to start recording.", "Senarai transaksi": "Transactions", "Semua sumber": "All sources", "Butiran": "Details", "Status": "Status", "Masuk": "Received", "Boleh tolak": "Deductible", "Semak akauntan": "Check with accountant", "Tidak boleh": "Not deductible", "Padam": "Delete", "Tiada transaksi.": "No transactions.", "Cukai taksiran (cukai pintu)": "Assessment tax", "Cukai tanah (quit rent)": "Quit rent (land tax)", "Insurans kebakaran": "Fire insurance", "Kos kutipan / penguatkuasaan sewa": "Rent collection / enforcement costs", "Yuran penyelenggaraan (strata)": "Maintenance fees (strata)", "Baiki biasa (kekal keadaan asal)": "Ordinary repairs (restoring original state)", "Pembaharuan / tukar penyewa": "Tenancy renewal / change of tenant", "Naik taraf / pembaikan modal": "Upgrades / capital improvements", "Kos sewaan pertama": "First-letting costs", "Perbelanjaan peribadi": "Personal expenses", "Minyak / petrol": "Fuel / petrol", "Repair / servis kenderaan": "Vehicle repair / service", "Faedah pinjaman kenderaan": "Vehicle loan interest", "Insurans kenderaan": "Vehicle insurance", "Cukai jalan (roadtax)": "Road tax", "Tol & parkir": "Toll & parking", "Telefon / data": "Phone / data", "Kos barang / stok": "Cost of goods / stock", "Upah pekerja": "Staff wages", "Sewa premis": "Premises rent", "Komisen platform": "Platform commission", "Penyata ansuran rumah": "Home loan statements", "Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.": "Upload a bank statement PDF. The app tries to read interest and principal; you confirm before saving.", "Imbas penyata PDF": "Scan PDF statement", "Pilih fail PDF penyata": "Choose a statement PDF", "Bacaan automatik ialah cadangan. Format setiap bank berbeza.": "Automatic reading is a suggestion. Each bank uses a different format.", "Sahkan dan simpan": "Confirm and save", "Tarikh / tempoh": "Date / period", "Jumlah ansuran (RM)": "Instalment amount (RM)", "Faedah (RM)": "Interest (RM)", "Prinsipal (RM)": "Principal (RM)", "Baki pinjaman (RM)": "Loan balance (RM)", "Rumah ini disewakan (faedah ditolak daripada sewa)": "This house is rented out (interest deducted from rent)", "Faedah sahaja boleh ditolak jika rumah disewakan. Prinsipal tidak boleh ditolak. Untuk jumlah setahun, guna penyata faedah tahunan bank.": "Only interest is deductible if the house is rented out. Principal is not deductible. For a full-year figure, use the bank annual interest statement.", "Masuk akaun": "Post to account", "Rekod ansuran": "Instalment records", "Belum ada rekod.": "No records yet.", "Faedah": "Interest", "Prinsipal": "Principal", "Baki": "Balance", "Rumah sewa": "Rented", "Pelepasan & rebat cukai": "Tax reliefs & rebates", "Masukkan jumlah dan muat naik resit. Boleh tambah banyak kali sepanjang tahun.": "Enter amounts and upload receipts. You can add more throughout the year.", "Anggota kerajaan: KWSP dan SOCSO tidak dipaparkan.": "Government employee: EPF and SOCSO are hidden.", "Tambah rekod pelepasan": "Add relief record", "Tarikh resit": "Receipt date", "Perihal": "Description", "cth. Premium insurans Jun": "e.g. June insurance premium", "Resit (PDF atau gambar, boleh pilih banyak)": "Receipts (PDF or images, multiple allowed)", "Fail disimpan dalam akaun anda.": "Files are saved to your account.", "Fail disimpan pada peranti ini sahaja. Buat sandaran sendiri.": "Files are stored on this device only. Make your own backups.", "Simpan rekod": "Save record", "Ringkasan mengikut kategori": "Summary by category", "Had": "Limit", "Dimasukkan": "Entered", "Dituntut": "Claimed", "Guna": "Used", "Tiada had": "No limit", "Rebat": "Rebate", "Rebat individu RM400 (jika pendapatan bercukai ≤ RM35,000)": "Individual rebate RM400 (if chargeable income ≤ RM35,000)", "Had ialah rujukan dan perlu disahkan dengan senarai rasmi LHDN untuk tahun taksiran anda.": "Limits are for reference and must be confirmed against the official LHDN list for your tax year.", "Simpanan resit": "Receipt storage", "Cari nama, perihal atau tarikh": "Search name, description or date", "Belum ada resit.": "No receipts yet.", "Insurans hayat": "Life insurance", "Insurans pendidikan / perubatan": "Education / medical insurance", "PRS / anuiti tangguh": "PRS / deferred annuity", "Pendidikan diri sendiri": "Own education", "Pemeriksaan & vaksin": "Medical checkups & vaccination", "Perubatan ibu bapa": "Parents medical care", "Gaya hidup": "Lifestyle", "Penjagaan kanak-kanak": "Childcare", "SSPN (deposit bersih)": "SSPN (net deposit)", "Caruman pekerja": "Employee contribution", "Premium insurans hayat": "Life insurance premium", "Caruman SOCSO dan EIS": "SOCSO and EIS contributions", "Diri, pasangan, anak": "Self, spouse, children", "Skim persaraan swasta": "Private retirement scheme", "Yuran dan kursus kemahiran": "Fees and skills courses", "Pemeriksaan kesihatan penuh dan vaksin": "Full health screening and vaccines", "Perlukan pengesahan doktor": "Needs doctor certification", "Buku, gajet, sukan, internet": "Books, gadgets, sports, internet", "Tadika atau taska berdaftar": "Registered kindergarten or nursery", "Simpanan pendidikan anak": "Children's education savings", "Rebat ringgit demi ringgit": "Ringgit-for-ringgit rebate", "Laporan & pelaporan LHDN": "Report & LHDN filing", "Semak angka sebelum isi e-Filing di MyTax. Jana PDF untuk simpanan.": "Review the figures before filling e-Filing in MyTax. Generate a PDF for your records.", "Aplikasi ini ialah panduan sahaja; dapatkan nasihat pegawai kewangan yang berkaitan. Aplikasi ini tidak boleh login atau hantar ke e-Filing bagi pihak anda. Salin angka dan hantar sendiri melalui MyTax. Jadual cukai dan had relief ialah rujukan dan perlu disahkan.": "This app is a guide only; obtain advice from the relevant financial officer. This app cannot log in or submit to e-Filing on your behalf. Copy the figures and submit them yourself through MyTax. Tax bands and relief limits are for reference and must be verified.", "Pengiraan cukai": "Tax computation", "A. Gaji": "A. Salary", "B. Sewa bersih (4d)": "B. Net rental income (4d)", "C. Perniagaan bersih": "C. Net business income", "Jumlah pendapatan": "Total income", "Tolak: relief individu": "Less: individual relief", "Tolak: pelepasan lain": "Less: other reliefs", "Cukai sebelum rebat": "Tax before rebates", "Tolak: rebat individu": "Less: individual rebate", "Tolak: rebat zakat": "Less: zakat rebate", "Cukai perlu dibayar": "Tax payable", "Tolak: PCB / CP500": "Less: PCB / CP500", "Pra-isi e-Filing": "e-Filing pre-fill", "Salin ringkasan": "Copy summary", "Buka MyTax": "Open MyTax", "Jana dokumen PDF": "Generate PDF documents", "Laporan tahunan (cetak dan simpan)": "Annual report (print and keep)", "Resit mengikut kategori": "Receipts by category", "Simpan dokumen sekurang-kurangnya tujuh tahun. Cetak dari pembaca PDF anda.": "Keep documents for at least seven years. Print from your PDF reader."};
+const RX=[["^Selamat datang, ", "Welcome, "], ["^Tahun taksiran (\\d{4}) · Pendapatan 1 Jan - 31 Dis (\\d{4})$", "Tax year $1 · Income 1 Jan - 31 Dec $2"], ["^Borang dijangka:", "Expected form:"], ["\\(ada perniagaan\\)", "(with business)"], ["^Jumlah relief:", "Total relief:"], ["^Faedah (?=RM)", "Interest "], [" · Prinsipal (?=RM)", " · Principal "], [" \\(rebat\\)$", " (rebate)"]].map(([a,b])=>[new RegExp(a),b]);
+const trs=x=>lang==='en'?(D[x]||x):x;
+function trTxt(s){if(lang!=='en')return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const c=m[2];if(!c)return s;let o=D[c];if(o===undefined){o=c;RX.forEach(([r,x])=>{o=o.replace(r,x)})}return m[1]+o+m[3]}
+function applyLang(root){if(lang!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=trTxt(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(e=>{e.placeholder=trTxt(e.placeholder)})}
+let syncMs='Menyimpan dalam pelayar',syncEn='Saved in this browser';
+function setSync(a,b){syncMs=a;syncEn=b;$('sync').textContent=tt(a,b)}
+function setStatic(){document.title=tt('SALARY MANAGEMENT - Panduan Pendapatan, Pelepasan & Cukai','SALARY MANAGEMENT - Income, Relief & Tax Guide');document.documentElement.lang=lang==='en'?'en':'ms';
+ $('footTxt').textContent=tt('Anggaran sahaja. Semak dengan LHDN atau akauntan sebelum hantar.','Estimates only. Check with LHDN or an accountant before filing.');
+ $('logoSub').textContent=tt('Pendapatan · Pelepasan · Cukai','Income · Reliefs · Tax');
+ ['langA','langM'].forEach(id=>{$(id).innerHTML=`<button data-lang="en" class="${lang==='en'?'on':''}">EN</button><button data-lang="ms" class="${lang==='ms'?'on':''}">BM</button>`});$('sync').textContent=tt(syncMs,syncEn)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('cukaiku_lang',lang)}catch(x){}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setStatic();render();if($('tcw').style.display==='flex')showTerms(!localStorage.getItem('sm_terms'))});
+
+const TERMS={en:[
+['1. Guidance only','SALARY MANAGEMENT is a guide to help you organise income, expenses, reliefs and receipts. It is not tax, legal, accounting or financial advice, and it does not replace the official LHDN rules, forms or portal.'],
+['2. Seek professional advice','Tax bands, relief limits, rebates and deductibility rules shown are for reference and may be out of date or incomplete. You must verify them with LHDN and obtain advice from a licensed tax agent, accountant or relevant financial officer before relying on any figure or filing any return.'],
+['3. Your responsibility','You are responsible for the accuracy and completeness of everything you enter, for keeping original receipts and records for the period required by law, and for submitting your own return through MyTax by the due date. This app cannot log in to or submit to e-Filing for you.'],
+['4. Automatic reading of documents','Reading of PDF statements and any suggested amounts may be incorrect. Always check each figure against the original document before saving.'],
+['5. Limitation of liability','To the fullest extent permitted by law, we are not responsible or liable for any damage, loss, penalty, tax underpayment, data loss or other consequence, whether direct or indirect, arising during or after your use of this application or your reliance on its results.'],
+['6. Your data and files','Data and files you add are stored in your own account or browser. You are responsible for keeping backups and for the safety of your device and account. Do not upload documents you are not entitled to keep or share.'],
+['7. Changes','These terms and the app may change at any time. Continued use means you accept the updated terms.']],
+ms:[
+['1. Panduan sahaja','SALARY MANAGEMENT ialah panduan untuk membantu anda menyusun pendapatan, perbelanjaan, pelepasan dan resit. Ia bukan nasihat cukai, undang-undang, perakaunan atau kewangan, dan tidak menggantikan peraturan, borang atau portal rasmi LHDN.'],
+['2. Dapatkan nasihat profesional','Jadual cukai, had pelepasan, rebat dan peraturan potongan yang dipaparkan adalah untuk rujukan dan mungkin tidak terkini atau tidak lengkap. Anda perlu mengesahkannya dengan LHDN dan mendapatkan nasihat daripada ejen cukai berlesen, akauntan atau pegawai kewangan yang berkaitan sebelum bergantung pada sebarang angka atau menghantar sebarang borang.'],
+['3. Tanggungjawab anda','Anda bertanggungjawab atas ketepatan dan kelengkapan semua maklumat yang dimasukkan, menyimpan resit asal dan rekod untuk tempoh yang ditetapkan undang-undang, dan menghantar borang sendiri melalui MyTax sebelum tarikh akhir. Aplikasi ini tidak boleh log masuk atau menghantar ke e-Filing bagi pihak anda.'],
+['4. Bacaan dokumen automatik','Bacaan penyata PDF dan jumlah cadangan mungkin tidak tepat. Sentiasa semak setiap angka dengan dokumen asal sebelum menyimpan.'],
+['5. Had tanggungjawab','Setakat yang dibenarkan undang-undang, pihak kami tidak bertanggungjawab ke atas sebarang kerosakan, kehilangan, penalti, kurang bayar cukai, kehilangan data atau akibat lain, secara langsung atau tidak langsung, semasa atau setelah menggunakan aplikasi ini atau bergantung pada hasilnya.'],
+['6. Data dan fail anda','Data dan fail yang anda tambah disimpan dalam akaun atau pelayar anda sendiri. Anda bertanggungjawab membuat sandaran serta menjaga keselamatan peranti dan akaun. Jangan muat naik dokumen yang anda tiada hak untuk simpan atau kongsi.'],
+['7. Perubahan','Terma ini dan aplikasi boleh berubah pada bila-bila masa. Penggunaan berterusan bermakna anda menerima terma yang dikemas kini.']]};
+function showTerms(first){
+ const T=TERMS[lang==='en'?'en':'ms'];
+ $('tcH').textContent=tt('Terma dan Syarat','Terms & Conditions');
+ $('tcT').innerHTML=`<div class="alert" style="margin-bottom:8px">${tt('Aplikasi ini ialah panduan sahaja. Dapatkan nasihat kewangan daripada pegawai yang berkaitan. Pihak kami tidak bertanggungjawab atas kerosakan atau kehilangan semasa atau setelah menggunakan aplikasi ini.','This app is a guide only. Obtain financial advice from the relevant officer. We are not responsible for any damage or loss during or after using this application.')}</div>`+T.map(([h,p])=>`<h4>${esc(h)}</h4><div>${esc(p)}</div>`).join('');
+ $('tcF').innerHTML=first?`<button class="btn" data-act="tcOk">${tt('Saya Faham dan Terima','I Understand and Accept')}</button>`:`<button class="btn" data-act="tcClose">${tt('Tutup','Close')}</button>`;
+ $('tcw').style.display='flex'}
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('sm_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(id,blob){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(blob,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbGet(id){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('f').objectStore('f').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function idbDel(id){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete(id)}catch(e){}}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const IC={
+ home:'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10',
+ user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+ loan:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',
+ shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+ doc:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8'};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+const PAGES=[['dashboard','Dashboard','home'],['profil','Profil','user'],['rekod','Rekod','list'],['ansuran','Ansuran Rumah','loan'],['pelepasan','Pelepasan','shield'],['laporan','Laporan','doc']];
+
+// ================= STATE =================
+const def=()=>({profile:{nama:'',ya:2026,adaGaji:true,majikan:'',gaji:0,bulan:12,kerajaan:false,sumber:[],pasangan:false,anak:0,pcb:0,cp500:0,elaun:0},ledger:[],loans:[],reliefs:[]});
+let S=def(),dbDoc=null,saveT=null,assetsR=null,dlR=null;
+try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)S=Object.assign(def(),x,{profile:Object.assign(def().profile,x.profile||{})})}catch(e){}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ if(dbDoc){clearTimeout(saveT);saveT=setTimeout(()=>{dbDoc.set(JSON.parse(JSON.stringify(S))).then(()=>{setSync('Disimpan ke akaun','Saved to your account')}).catch(()=>{setSync('Simpan akaun gagal; ada dalam pelayar','Account save failed; kept in browser')})},700)}}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+const cu=n=>(window.claude&&window.claude.use)?window.claude.use(n):Promise.resolve(null);
+
+// ================= KIRAAN =================
+const sumLedger=(g,j)=>S.ledger.filter(e=>SUMBER.find(s=>s.id===e.sumber)?.g===g&&e.jenis===j);
+function ok(e){const g=SUMBER.find(s=>s.id===e.sumber)?.g;return !!(KAT[g].find(k=>k.id===e.kat)?.ok)}
+function kira(){
+ const p=S.profile,L=S.ledger;
+ const gaji=p.adaGaji?(+p.gaji||0)*(+p.bulan||0):0;
+ const sewaK=sumLedger('sewa','pendapatan').reduce((a,e)=>a+e.amaun,0);
+ const sewaB=sumLedger('sewa','belanja').filter(ok).reduce((a,e)=>a+e.amaun,0);
+ const faedahRumah=S.loans.filter(l=>l.rumah).reduce((a,l)=>a+l.faedah,0);
+ const sewaBersih=sewaK-sewaB-faedahRumah;
+ const bizK=sumLedger('biz','pendapatan').reduce((a,e)=>a+e.amaun,0);
+ const bizB=sumLedger('biz','belanja').filter(ok).reduce((a,e)=>a+e.amaun,0);
+ const bizBersih=bizK-bizB-(+p.elaun||0);
+ const jumlah=gaji+sewaBersih+bizBersih;
+ const rel={};let relTotal=0;
+ REL.forEach(r=>{if(r.rebat)return;const s=S.reliefs.filter(x=>x.kat===r.id).reduce((a,x)=>a+x.amaun,0);
+  const aktif=!(p.kerajaan&&r.gov);const dituntut=aktif?Math.min(s,r.max):0;rel[r.id]={s,dituntut,max:r.max};relTotal+=dituntut});
+ const pasangan=p.pasangan?4000:0,anak=Math.max(0,+p.anak||0)*2000;
+ const relief=9000+relTotal+pasangan+anak;
+ const ci=Math.max(0,jumlah-relief);
+ let cukai=0,lo=0;for(const [hi,r] of BAND){cukai+=Math.max(0,Math.min(ci,hi)-lo)*r;lo=hi;if(ci<=hi)break}
+ const rebatI=(ci<=35000&&cukai>0)?Math.min(400,cukai):0;
+ const zakatD=S.reliefs.filter(x=>x.kat==='zakat').reduce((a,x)=>a+x.amaun,0);
+ const zakat=Math.min(zakatD,Math.max(0,cukai-rebatI));
+ const payable=Math.max(0,cukai-rebatI-zakat);
+ const bayar=(+p.pcb||0)+(+p.cp500||0);
+ const adaBiz=p.sumber.some(id=>SUMBER.find(s=>s.id===id)?.g==='biz')||L.some(e=>SUMBER.find(s=>s.id===e.sumber)?.g==='biz');
+ return {gaji,sewaK,sewaB,faedahRumah,sewaBersih,bizK,bizB,bizBersih,jumlah,rel,relTotal,pasangan,anak,relief,ci,cukai,rebatI,zakatD,zakat,payable,bayar,baki:payable-bayar,adaBiz,kasar:gaji+sewaK+bizK};
+}
+
+// ================= ROUTER =================
+let page='dashboard';
+function go(p){page=PAGES.find(x=>x[0]===p)?p:'dashboard';render()}
+function renderNav(){
+ $('nav').innerHTML=PAGES.map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}<span>${t}</span></a>`).join('');
+ $('mbar').innerHTML=PAGES.map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}${t.split(' ')[0]}</a>`).join('');applyLang($('nav'));applyLang($('mbar'));
+}
+function render(){renderNav();const v={dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap}[page];$('view').innerHTML=v();applyLang($('view'));window.scrollTo(0,0);if(page==='rekod')syncKat()}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+const head=(t,s,r='')=>`<div class="head"><div><h1>${t}</h1><p>${s}</p></div>${r}</div>`;
+
+// ================= DASHBOARD =================
+function vDash(){
+ const k=kira(),p=S.profile;
+ const bln=Array.from({length:12},(_,i)=>({p:0,b:0}));
+ S.ledger.forEach(e=>{const m=parseInt((e.tgl||'').slice(5,7),10)-1;if(m>=0&&m<12){if(e.jenis==='pendapatan')bln[m].p+=e.amaun;else bln[m].b+=e.amaun}});
+ const mx=Math.max(1,...bln.map(x=>Math.max(x.p,x.b)));
+ const M=['J','F','M','A','M','J','J','O','S','O','N','D'];
+ const steps=[
+  ['profil','Lengkapkan profil dan jenis pendapatan',p.sumber.length>0||p.gaji>0],
+  ['rekod','Rekod pendapatan dan perbelanjaan',S.ledger.length>0],
+  ['ansuran','Imbas penyata ansuran rumah',S.loans.length>0],
+  ['pelepasan','Muat naik resit pelepasan',S.reliefs.length>0],
+  ['laporan','Semak dan jana laporan tahunan',false]];
+ return head('Selamat datang'+(p.nama?', '+esc(p.nama):''),`Tahun taksiran ${p.ya} · Pendapatan 1 Jan - 31 Dis ${p.ya}`,`<span class="pill">Borang dijangka: ${k.adaBiz?'e-B (ada perniagaan)':'e-BE'}</span>`)+`
+ <div class="grid g4">
+  <div class="card kpi dark"><div class="l">Jumlah pendapatan kasar</div><div class="n">${fmt(k.kasar)}</div></div>
+  <div class="card kpi"><div class="l">Pendapatan bercukai</div><div class="n">${fmt(k.ci)}</div></div>
+  <div class="card kpi"><div class="l">Anggaran cukai</div><div class="n">${fmt(k.payable)}</div></div>
+  <div class="card kpi"><div class="l">${k.baki>=0?'Baki perlu bayar':'Lebihan bayaran'}</div><div class="n ${k.baki>0?'neg':'pos'}">${fmt(Math.abs(k.baki))}</div></div>
+ </div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Pendapatan dan perbelanjaan bulanan<span class="legend"><span><s style="background:#0B5C8E"></s>Pendapatan</span><span><s style="background:#9FC0DE"></s>Belanja</span></span></h3>
+   <div class="chart">${bln.map((x,i)=>`<div class="col"><div class="bs"><i style="height:${x.p/mx*100}%"></i><i class="b2" style="height:${x.b/mx*100}%"></i></div><small>${M[i]}</small></div>`).join('')}</div>
+   ${S.ledger.length?'':'<div class="note">Belum ada rekod. Tambah di halaman Rekod.</div>'}</div>
+  <div class="card"><h3>Senarai semak</h3><div class="steps">${steps.map(([id,t,d],i)=>`<a class="step ${d?'ok':''}" href="#${id}"><span class="d">${d?'✓':''}</span>${t}</a>`).join('')}</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Pecahan pendapatan bersih</h3><div class="scroll"><table>
+  <tr><th>Sumber</th><th class="r">Kasar</th><th class="r">Tolakan</th><th class="r">Bersih</th></tr>
+  <tr><td>Gaji</td><td class="r">${fmt(k.gaji)}</td><td class="r">-</td><td class="r">${fmt(k.gaji)}</td></tr>
+  <tr><td>Sewa (Seksyen 4(d))</td><td class="r">${fmt(k.sewaK)}</td><td class="r">${fmt(k.sewaB+k.faedahRumah)}</td><td class="r">${fmt(k.sewaBersih)}</td></tr>
+  <tr><td>Perniagaan</td><td class="r">${fmt(k.bizK)}</td><td class="r">${fmt(k.bizB+(+p.elaun||0))}</td><td class="r">${fmt(k.bizBersih)}</td></tr>
+  <tr class="tot"><td>Jumlah</td><td class="r">${fmt(k.kasar)}</td><td class="r"></td><td class="r">${fmt(k.jumlah)}</td></tr></table></div></div>`;
+}
+
+// ================= PROFIL =================
+function vProfil(){
+ const p=S.profile;
+ return head('Profil pendapatan','Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.')+`
+ <div class="grid g2">
+ <div class="card"><h3>Maklumat asas</h3>
+  <label>Nama</label><input data-bind="nama" value="${esc(p.nama)}" placeholder="Nama penuh">
+  <label>Tahun taksiran</label><select data-bind="ya" data-num="1"><option ${p.ya==2026?'selected':''}>2026</option><option ${p.ya==2025?'selected':''}>2025</option></select>
+  <label>Pasangan tiada pendapatan (relief RM4,000)</label><select data-bind="pasangan" data-bool="1"><option value="0" ${!p.pasangan?'selected':''}>Tidak</option><option value="1" ${p.pasangan?'selected':''}>Ya</option></select>
+  <label>Bilangan anak layak (RM2,000 seorang)</label><input type="number" min="0" data-bind="anak" data-num="1" value="${p.anak}">
+ </div>
+ <div class="card"><h3>Kerja tetap / gaji</h3>
+  <label><input type="checkbox" data-bindc="adaGaji" ${p.adaGaji?'checked':''}> Saya ada gaji tetap</label>
+  <div style="${p.adaGaji?'':'opacity:.4;pointer-events:none'}">
+   <label>Nama majikan</label><input data-bind="majikan" value="${esc(p.majikan)}">
+   <div class="f2"><div><label>Gaji bulanan (RM)</label><input type="number" min="0" step="0.01" data-bind="gaji" data-num="1" value="${p.gaji||''}"></div>
+   <div><label>Bulan bekerja</label><input type="number" min="1" max="12" data-bind="bulan" data-num="1" value="${p.bulan}"></div></div>
+   <label><input type="checkbox" data-bindc="kerajaan" ${p.kerajaan?'checked':''}> Anggota kerajaan (tiada KWSP dan SOCSO)</label>
+  </div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Bisnes dan pendapatan lain</h3>
+  <div class="chips">${SUMBER.map(s=>`<span class="chip ${p.sumber.includes(s.id)?'on':''}" data-act="sumber" data-id="${s.id}">${s.t}</span>`).join('')}</div>
+  <div class="f2" style="margin-top:6px"><div><label>Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)</label><input type="number" min="0" step="0.01" data-bind="elaun" data-num="1" value="${p.elaun||''}"></div>
+  <div><label>PCB / MTD dibayar sepanjang tahun (RM)</label><input type="number" min="0" step="0.01" data-bind="pcb" data-num="1" value="${p.pcb||''}"></div>
+  <div><label>CP500 / ansuran sendiri dibayar (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`;
+}
+
+// ================= REKOD =================
+let fSumber='';
+function vRekod(){
+ const p=S.profile;const opts=p.sumber.length?p.sumber:[];
+ const list=S.ledger.filter(e=>!fSumber||e.sumber===fSumber).sort((a,b)=>b.tgl.localeCompare(a.tgl));
+ const nm=id=>SUMBER.find(s=>s.id===id)?.t||id;
+ return head('Rekod pendapatan & perbelanjaan','Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.')+(opts.length?`
+ <div class="card"><h3>Tambah transaksi</h3><form data-form="ledger">
+  <div class="f2"><div><label>Tarikh</label><input type="date" name="tgl" value="${today()}" required></div>
+  <div><label>Sumber</label><select name="sumber" id="fS">${opts.map(i=>`<option value="${i}">${nm(i)}</option>`).join('')}</select></div>
+  <div><label>Jenis</label><select name="jenis" id="fJ"><option value="pendapatan">Pendapatan</option><option value="belanja">Perbelanjaan</option></select></div>
+  <div id="katBox"><label>Kategori</label><select name="kat" id="fK"></select></div>
+  <div><label>Jumlah (RM)</label><input type="number" name="amaun" min="0.01" step="0.01" required></div></div>
+  <label>Nota</label><input name="nota" placeholder="cth. Sewa Bilik A1 Disember"><div style="margin-top:12px"><button class="btn">Simpan transaksi</button></div></form></div>`:'<div class="alert">Pilih sekurang-kurangnya satu sumber bisnes di halaman <a href="#profil">Profil</a> untuk mula merekod.</div>')+`
+ <div class="card" style="margin-top:14px"><h3>Senarai transaksi<select id="fF" style="width:auto"><option value="">Semua sumber</option>${SUMBER.map(s=>`<option value="${s.id}" ${fSumber===s.id?'selected':''}>${s.t}</option>`).join('')}</select></h3>
+ ${list.length?`<div class="scroll"><table><tr><th>Tarikh</th><th>Sumber</th><th>Butiran</th><th class="r">Jumlah</th><th>Status</th><th></th></tr>${list.map(e=>{const g=SUMBER.find(s=>s.id===e.sumber)?.g;const kt=KAT[g]?.find(k=>k.id===e.kat);
+ return `<tr><td>${esc(e.tgl)}</td><td>${nm(e.sumber)}</td><td>${e.jenis==='pendapatan'?'Pendapatan':esc(kt?kt.t:'')}<div class="note" style="margin:0">${esc(e.nota)}</div></td><td class="r ${e.jenis==='pendapatan'?'pos':''}">${fmt(e.amaun)}</td><td>${e.jenis==='pendapatan'?'<span class="badge b-ok">Masuk</span>':kt&&kt.ok?(kt.ch?'<span class="badge b-ch">Semak akauntan</span>':'<span class="badge b-ok">Boleh tolak</span>'):'<span class="badge b-no">Tidak boleh</span>'}</td><td><button class="btn del sm" data-act="delLedger" data-id="${e.id}">Padam</button></td></tr>`}).join('')}</table></div>`:'<div class="note">Tiada transaksi.</div>'}</div>`;
+}
+function syncKat(){const s=$('fS'),j=$('fJ'),k=$('fK');if(!s)return;const g=SUMBER.find(x=>x.id===s.value)?.g||'biz';
+ $('katBox').style.display=j.value==='belanja'?'block':'none';k.innerHTML=KAT[g].map(c=>`<option value="${c.id}">${c.t}</option>`).join('');applyLang(k)}
+
+// ================= ANSURAN =================
+function vAnsuran(){
+ const tf=S.loans.reduce((a,l)=>a+l.faedah,0),tp=S.loans.reduce((a,l)=>a+l.prinsipal,0);
+ return head('Penyata ansuran rumah','Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.')+`
+ <div class="grid g2"><div class="card"><h3>Imbas penyata PDF</h3>
+  <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">Pilih fail PDF penyata</div><input type="file" id="pdfIn" accept="application/pdf"><div class="note" id="pdfSt">Bacaan automatik ialah cadangan. Format setiap bank berbeza.</div></div></div>
+  <div class="card"><h3>Sahkan dan simpan</h3><form data-form="loan">
+   <div class="f2"><div><label>Tarikh / tempoh</label><input type="date" name="tgl" id="lT" value="${today()}" required></div>
+   <div><label>Jumlah ansuran (RM)</label><input type="number" step="0.01" min="0" name="ansuran" id="lA" required></div>
+   <div><label>Faedah (RM)</label><input type="number" step="0.01" min="0" name="faedah" id="lF" required></div>
+   <div><label>Prinsipal (RM)</label><input type="number" step="0.01" min="0" name="prinsipal" id="lP" required></div>
+   <div><label>Baki pinjaman (RM)</label><input type="number" step="0.01" min="0" name="baki" id="lB"></div></div>
+   <label><input type="checkbox" name="rumah" checked> Rumah ini disewakan (faedah ditolak daripada sewa)</label>
+   <div class="note">Faedah sahaja boleh ditolak jika rumah disewakan. Prinsipal tidak boleh ditolak. Untuk jumlah setahun, guna penyata faedah tahunan bank.</div>
+   <div style="margin-top:12px"><button class="btn">Masuk akaun</button></div></form></div></div>
+ <div class="card" style="margin-top:14px"><h3>Rekod ansuran<span class="pill">Faedah ${fmt(tf)} · Prinsipal ${fmt(tp)}</span></h3>
+ ${S.loans.length?`<div class="scroll"><table><tr><th>Tarikh</th><th class="r">Ansuran</th><th class="r">Faedah</th><th class="r">Prinsipal</th><th class="r">Baki</th><th>Rumah sewa</th><th></th></tr>${S.loans.sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(l=>`<tr><td>${esc(l.tgl)}</td><td class="r">${fmt(l.ansuran)}</td><td class="r warn">${fmt(l.faedah)}</td><td class="r">${fmt(l.prinsipal)}</td><td class="r">${l.baki?fmt(l.baki):'-'}</td><td>${l.rumah?'Ya':'Tidak'}</td><td><button class="btn del sm" data-act="delLoan" data-id="${l.id}">Padam</button></td></tr>`).join('')}</table></div>`:'<div class="note">Belum ada rekod.</div>'}</div>`;
+}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('gagal muat '+src));document.head.appendChild(s)})}
+async function bacaPdf(file){
+ if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';
+ for(let i=1;i<=Math.min(doc.numPages,6);i++){const c=await (await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t}
+function nilai(t,keys){for(const k of keys){const m=t.match(new RegExp(k+'[^0-9\\n]{0,45}(?:RM)?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)\\.\\d{2})','i'));if(m)return parseFloat(m[1].replace(/,/g,''))}return 0}
+async function imbas(file){
+ const st=$('pdfSt');st.textContent=tt('Membaca PDF...','Reading PDF...');
+ try{const t=await bacaPdf(file);
+  if(t.trim().length<20){st.textContent=tt('PDF ini nampak seperti imej imbasan, teks tidak boleh dibaca. Isi jumlah secara manual.','This PDF looks like a scanned image and its text cannot be read. Enter the amounts manually.');return}
+  const f=nilai(t,['faedah','interest','profit charged','keuntungan']),p=nilai(t,['prinsipal','principal','pokok']),b=nilai(t,['baki','outstanding balance','outstanding','balance']);
+  let a=nilai(t,['jumlah bayaran','ansuran','instalment','monthly payment','payment amount']);if(!a&&f&&p)a=+(f+p).toFixed(2);
+  const d=t.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
+  if(d)$('lT').value=d[3]+'-'+d[2]+'-'+d[1];
+  $('lA').value=a||'';$('lF').value=f||'';$('lP').value=p||'';$('lB').value=b||'';
+  st.textContent=(f||p)?tt('Cadangan diisi di borang sebelah. Semak setiap angka dengan penyata sebelum simpan.','Suggestions filled in the form beside. Check every figure against the statement before saving.'):tt('Tiada angka faedah atau prinsipal ditemui. Isi secara manual.','No interest or principal figures found. Enter them manually.');
+ }catch(e){st.textContent=tt('Tidak dapat baca PDF dalam paparan ini. Isi jumlah secara manual.','Could not read the PDF in this view. Enter the amounts manually.')}}
+
+// ================= PELEPASAN =================
+let fCari='';
+function vRel(){
+ const k=kira(),p=S.profile;
+ const rows=REL.filter(r=>!(p.kerajaan&&r.gov));
+ const q=fCari.toLowerCase();
+ return head('Pelepasan & rebat cukai','Masukkan jumlah dan muat naik resit. Boleh tambah banyak kali sepanjang tahun.',`<span class="pill">Jumlah relief: ${fmt(k.relief)}</span>`)+(p.kerajaan?'<div class="info" style="margin-bottom:14px">Anggota kerajaan: KWSP dan SOCSO tidak dipaparkan.</div>':'')+`
+ <div class="card"><h3>Tambah rekod pelepasan</h3><form data-form="rel">
+  <div class="f2"><div><label>Kategori</label><select name="kat">${rows.map(r=>`<option value="${r.id}">${r.t}${r.rebat?' (rebat)':''}</option>`).join('')}</select></div>
+  <div><label>Tarikh resit</label><input type="date" name="tgl" value="${today()}" required></div>
+  <div><label>Jumlah (RM)</label><input type="number" name="amaun" min="0.01" step="0.01" required></div></div>
+  <label>Perihal</label><input name="nota" placeholder="cth. Premium insurans Jun">
+  <label>Resit (PDF atau gambar, boleh pilih banyak)</label><input type="file" name="files" multiple accept="application/pdf,image/*">
+  <div class="note">${assetsR?'Fail disimpan dalam akaun anda.':'Fail disimpan pada peranti ini sahaja. Buat sandaran sendiri.'}</div>
+  <div style="margin-top:12px"><button class="btn" id="relBtn">Simpan rekod</button></div></form></div>
+ <div class="card" style="margin-top:14px"><h3>Ringkasan mengikut kategori</h3><div class="scroll"><table><tr><th>Kategori</th><th class="r">Had</th><th class="r">Dimasukkan</th><th class="r">Dituntut</th><th style="width:22%">Guna</th></tr>
+ ${rows.map(r=>{if(r.rebat)return `<tr><td>${r.t}<div class="note" style="margin:0">${r.n}</div></td><td class="r">Tiada had</td><td class="r">${fmt(k.zakatD)}</td><td class="r">${fmt(k.zakat)}</td><td><span class="badge b-ok">Rebat</span></td></tr>`;
+  const x=k.rel[r.id];const pc=Math.min(100,x.s/r.max*100);
+  return `<tr><td>${r.t}<div class="note" style="margin:0">${r.n}</div></td><td class="r">${fmt(r.max)}</td><td class="r">${fmt(x.s)}</td><td class="r"><b>${fmt(x.dituntut)}</b></td><td><div class="bar ${pc>=100?'full':''}"><i style="width:${pc}%"></i></div></td></tr>`}).join('')}
+ <tr class="tot"><td colspan="3">Rebat individu RM400 (jika pendapatan bercukai ≤ RM35,000)</td><td class="r">${fmt(k.rebatI)}</td><td></td></tr></table></div>
+ <div class="note">Had ialah rujukan dan perlu disahkan dengan senarai rasmi LHDN untuk tahun taksiran anda.</div></div>
+ <div class="card" style="margin-top:14px"><h3>Simpanan resit<input id="cari" placeholder="Cari nama, perihal atau tarikh" value="${esc(fCari)}" style="max-width:260px"></h3>
+ ${rows.map(r=>{const l=S.reliefs.filter(x=>x.kat===r.id&&(!q||(x.nota+x.tgl+x.files.map(f=>f.name).join(' ')).toLowerCase().includes(q)));if(!l.length)return '';
+ return `<div style="margin-bottom:14px"><div class="badge b-ok" style="background:var(--navy);color:#fff;font-size:12px;padding:4px 12px;text-transform:uppercase;letter-spacing:.5px">${r.t}</div>${l.sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(x=>`<div class="rec"><div><b>${fmt(x.amaun)}</b> · ${esc(x.tgl)}<div class="note" style="margin:0">${esc(x.nota)}</div><div>${x.files.map(f=>f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener" class="note">${esc(f.name)}</a>`:f.local?`<a href="#" class="note" data-act="openf" data-id="${esc(f.id)}" data-t="${esc(f.type)}">${esc(f.name)}</a>`:`<span class="note">${esc(f.name)}</span>`).join(' · ')}</div></div><button class="btn del sm" data-act="delRel" data-id="${x.id}">Padam</button></div>`).join('')}</div>`}).join('')||'<div class="note">Belum ada resit.</div>'}</div>`;
+}
+
+// ================= LAPORAN =================
+function vLap(){
+ const k=kira(),p=S.profile;
+ const R=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td class="r">${b}</td></tr>`;
+ return head('Laporan & pelaporan LHDN','Semak angka sebelum isi e-Filing di MyTax. Jana PDF untuk simpanan.',`<span class="pill">${k.adaBiz?'e-B':'e-BE'} · YA ${p.ya}</span>`)+`
+ <div class="alert" style="margin-bottom:14px">Aplikasi ini ialah panduan sahaja; dapatkan nasihat pegawai kewangan yang berkaitan. Aplikasi ini tidak boleh login atau hantar ke e-Filing bagi pihak anda. Salin angka dan hantar sendiri melalui MyTax. Jadual cukai dan had relief ialah rujukan dan perlu disahkan.</div>
+ <div class="grid g2"><div class="card"><h3>Pengiraan cukai</h3><div class="scroll"><table>
+  ${R('A. Gaji',fmt(k.gaji))}${R('B. Sewa bersih (4d)',fmt(k.sewaBersih))}${R('C. Perniagaan bersih',fmt(k.bizBersih))}
+  ${R('Jumlah pendapatan',fmt(k.jumlah),'tot')}${R('Tolak: relief individu',fmt(9000))}${R('Tolak: pelepasan lain',fmt(k.relTotal+k.pasangan+k.anak))}
+  ${R('Pendapatan bercukai',fmt(k.ci),'tot')}${R('Cukai sebelum rebat',fmt(k.cukai))}${R('Tolak: rebat individu',fmt(k.rebatI))}${R('Tolak: rebat zakat',fmt(k.zakat))}
+  ${R('Cukai perlu dibayar',fmt(k.payable),'tot')}${R('Tolak: PCB / CP500',fmt(k.bayar))}${R(k.baki>=0?'Baki perlu bayar':'Lebihan bayaran',fmt(Math.abs(k.baki)),'tot')}</table></div></div>
+ <div class="card"><h3>Pra-isi e-Filing</h3><div class="info" id="sumTxt" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(ringkasan(k))}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="salin">Salin ringkasan</button><a class="btn sec" style="text-decoration:none" href="https://mytax.hasil.gov.my" target="_blank" rel="noopener">Buka MyTax</a></div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Jana dokumen PDF</h3><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="pdf" data-m="tahunan">Laporan tahunan (cetak dan simpan)</button><button class="btn sec" data-act="pdf" data-m="resit">Resit mengikut kategori</button></div><div class="note" id="pdfSt">Simpan dokumen sekurang-kurangnya tujuh tahun. Cetak dari pembaca PDF anda.</div></div>`;
+}
+function ringkasan(k){const p=S.profile,l=(ms,en,v)=>tt(ms,en)+': '+v;return [tt('RINGKASAN CUKAI DRAF - YA ','DRAFT TAX SUMMARY - YA ')+p.ya,tt('Borang: ','Form: ')+(k.adaBiz?tt('e-B (ada perniagaan)','e-B (with business)'):'e-BE')+tt(' (sahkan di MyTax)',' (confirm in MyTax)'),'',
+ l('Pendapatan gaji','Salary income',fmt(k.gaji)),l('Sewa kasar','Gross rental',fmt(k.sewaK)),l('Tolakan sewa (termasuk faedah rumah)','Rental deductions (incl. home loan interest)',fmt(k.sewaB+k.faedahRumah)),l('Sewa bersih','Net rental',fmt(k.sewaBersih)),
+ l('Perniagaan kasar','Gross business',fmt(k.bizK)),l('Tolakan perniagaan (termasuk elaun modal)','Business deductions (incl. capital allowance)',fmt(k.bizB+(+p.elaun||0))),l('Perniagaan bersih','Net business',fmt(k.bizBersih)),'',
+ l('Jumlah pendapatan','Total income',fmt(k.jumlah)),l('Jumlah relief','Total relief',fmt(k.relief)),l('Pendapatan bercukai','Chargeable income',fmt(k.ci)),l('Cukai','Tax',fmt(k.cukai)),l('Rebat individu','Individual rebate',fmt(k.rebatI)),l('Rebat zakat','Zakat rebate',fmt(k.zakat)),l('Cukai perlu dibayar','Tax payable',fmt(k.payable)),'PCB/CP500: '+fmt(k.bayar),l('Baki','Balance',fmt(k.baki))].join('\n')}
+
+// ================= PDF =================
+async function jsPdf(){if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');return window.jspdf.jsPDF}
+const blobUrlData=url=>fetch(url).then(r=>r.blob()).then(b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)}));
+async function binaPdf(mode){
+ const J=await jsPdf(),d=new J({unit:'mm',format:'a4'}),k=kira(),p=S.profile;let y=0;const W=210;
+ const nb=h=>{if(y+h>282){d.addPage();y=18}};
+ d.setFillColor(10,42,74);d.rect(0,0,W,30,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(17);
+ d.text((mode==='tahunan'?tt('Laporan Tahunan Cukai & Pelepasan','Annual Tax & Relief Report'):tt('Resit Pelepasan Mengikut Kategori','Relief Receipts by Category')).toUpperCase(),15,14);
+ d.setFont('helvetica','normal');d.setFontSize(10);d.text(`SALARY MANAGEMENT  |  ${tt('Tahun Taksiran','Tax Year (YA)')} ${p.ya}  |  ${p.nama||'-'}  |  ${tt('Dijana','Generated')} ${new Date().toLocaleDateString('en-GB')}`,15,23);
+ d.setTextColor(15,34,56);y=40;
+ const H=t=>{nb(14);d.setFillColor(234,243,251);d.rect(15,y-5,180,8,'F');d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(10,42,74);d.text(t.toUpperCase(),17,y+1);d.setTextColor(15,34,56);d.setFont('helvetica','normal');d.setFontSize(10);y+=9};
+ const L=(a,b,bold)=>{nb(6);d.setFont('helvetica',bold?'bold':'normal');d.text(String(a),17,y);if(b!=null)d.text(String(b),193,y,{align:'right'});y+=6};
+ if(mode==='tahunan'){
+  H('1. '+tt('Ringkasan pendapatan','Income summary'));L(tt('Gaji','Salary'),fmt(k.gaji));L(tt('Sewa bersih','Net rental income'),fmt(k.sewaBersih));L(tt('Perniagaan bersih','Net business income'),fmt(k.bizBersih));L(tt('Jumlah pendapatan','Total income'),fmt(k.jumlah),1);y+=3;
+  H('2. '+tt('Pengiraan cukai','Tax computation'));L(tt('Relief individu','Individual relief'),fmt(9000));L(tt('Pelepasan lain','Other reliefs'),fmt(k.relTotal+k.pasangan+k.anak));L(tt('Pendapatan bercukai','Chargeable income'),fmt(k.ci),1);L(tt('Cukai sebelum rebat','Tax before rebates'),fmt(k.cukai));L(tt('Rebat individu','Individual rebate'),fmt(k.rebatI));L(tt('Rebat zakat','Zakat rebate'),fmt(k.zakat));L(tt('Cukai perlu dibayar','Tax payable'),fmt(k.payable),1);L('PCB / CP500',fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
+  H('3. '+tt('Ansuran rumah','Home loan'));const tf=S.loans.reduce((a,l)=>a+l.faedah,0),tp=S.loans.reduce((a,l)=>a+l.prinsipal,0);L(tt('Jumlah faedah','Total interest'),fmt(tf));L(tt('Jumlah prinsipal','Total principal'),fmt(tp));y+=3;
+  H('4. '+tt('Ringkasan pelepasan','Relief summary'));REL.forEach(r=>{if(p.kerajaan&&r.gov)return;const n=S.reliefs.filter(x=>x.kat===r.id).length;L(`${trs(r.t)} (${n} ${tt('resit','receipts')})`,fmt(r.rebat?k.zakatD:k.rel[r.id].s)+(r.rebat?'':'  / '+tt('had','limit')+' '+fmt(r.max)))});
+  d.addPage();y=18;
+ }
+ for(const [i,r] of REL.filter(r=>!(p.kerajaan&&r.gov)).entries()){
+  H(`${i+1}. ${trs(r.t)}`);const l=S.reliefs.filter(x=>x.kat===r.id).sort((a,b)=>a.tgl.localeCompare(b.tgl));
+  L(tt('Jumlah dimasukkan','Total entered'),fmt(l.reduce((a,x)=>a+x.amaun,0)),1);
+  if(!l.length){L(tt('Tiada resit dilampirkan.','No receipts attached.'));y+=2;continue}
+  for(const x of l){L(`${x.tgl}  ${x.nota||''}`.slice(0,70),fmt(x.amaun));
+   for(const f of x.files){nb(6);d.setTextColor(91,107,125);d.text('   '+tt('Fail: ','File: ')+f.name,17,y);d.setTextColor(15,34,56);y+=5;
+    if((f.url||f.local)&&/^image\/(png|jpe?g)$/.test(f.type||'')){try{const im=f.local?await new Promise(async(res,rej)=>{const b=await idbGet(f.id);const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)}):await blobUrlData(f.url),pr=d.getImageProperties(im),w=70,h=Math.min(90,w*pr.height/pr.width);nb(h+4);d.addImage(im,/png/.test(f.type)?'PNG':'JPEG',20,y,w,h);y+=h+4}catch(e){}}}}
+  y+=3}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,130,145);d.text(tt('Dokumen draf untuk rujukan. Semak dengan LHDN atau akauntan.','Draft document for reference. Check with LHDN or an accountant.')+'  '+tt('Halaman','Page')+' '+i+'/'+n,105,292,{align:'center'})}
+ return d.output('arraybuffer');
+}
+async function janaPdf(m){
+ const st=$('pdfSt');st.textContent=tt('Menjana PDF...','Generating PDF...');
+ try{const data=await binaPdf(m);
+  const fn=m==='tahunan'?`Annual_Report_YA${S.profile.ya}.pdf`:`Relief_Receipts_YA${S.profile.ya}.pdf`;
+  if(dlR)await dlR.save({filename:fn,data});else saveBlob(new Blob([data],{type:'application/pdf'}),fn);st.textContent=tt('PDF disimpan.','PDF saved.')}
+ catch(e){st.textContent=e&&e.code==='declined'?tt('Simpanan dibatalkan.','Save cancelled.'):tt('Tidak dapat jana PDF.','Could not generate the PDF.')}}
+
+// ================= EVENT =================
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='terma'){e.preventDefault();showTerms(false);return}
+ if(a==='openf'){e.preventDefault();const bl=await idbGet(id);if(bl){window.open(URL.createObjectURL(bl),'_blank')}return}
+ if(a==='tcOk'){try{localStorage.setItem('sm_terms','1')}catch(x){}$('tcw').style.display='none';return}
+ if(a==='tcClose'){$('tcw').style.display='none';return}
+ if(a==='sumber'){const s=S.profile.sumber;const i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);persist();render()}
+ else if(a==='delLedger'){if(confirm(tt('Padam transaksi ini?','Delete this transaction?'))){S.ledger=S.ledger.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='delLoan'){if(confirm(tt('Padam rekod ini?','Delete this record?'))){S.loans=S.loans.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='delRel'){if(confirm(tt('Padam rekod dan rujukan resit ini?','Delete this record and its receipt references?'))){{const r=S.reliefs.find(x=>x.id===id);if(r)r.files.forEach(f=>{if(f.local)idbDel(f.id)})}S.reliefs=S.reliefs.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='salin'){try{await navigator.clipboard.writeText(ringkasan(kira()));toast(tt('Ringkasan disalin','Summary copied'))}catch(x){toast(tt('Tidak dapat salin. Pilih teks secara manual.','Could not copy. Select the text manually.'))}}
+ else if(a==='pdf')janaPdf(b.dataset.m);
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.bind){let v=t.value;if(t.dataset.bool)v=v==='1';else if(t.dataset.num)v=parseFloat(v)||0;S.profile[t.dataset.bind]=v;persist();render()}
+ else if(t.dataset.bindc){S.profile[t.dataset.bindc]=t.checked;persist();render()}
+ else if(t.id==='fF'){fSumber=t.value;render()}
+ else if(t.id==='fS'||t.id==='fJ')syncKat();
+ else if(t.id==='pdfIn'&&t.files[0])imbas(t.files[0]);
+});
+document.addEventListener('input',e=>{if(e.target.id==='cari'){fCari=e.target.value;const pos=e.target.selectionStart;render();const c=$('cari');if(c){c.focus();c.setSelectionRange(pos,pos)}}});
+document.addEventListener('submit',async e=>{
+ const f=e.target.dataset.form;if(!f)return;e.preventDefault();const fd=new FormData(e.target);
+ if(f==='ledger'){S.ledger.push({id:uid(),tgl:fd.get('tgl'),sumber:fd.get('sumber'),jenis:fd.get('jenis'),kat:fd.get('jenis')==='belanja'?fd.get('kat'):'',amaun:parseFloat(fd.get('amaun')),nota:fd.get('nota')||''});persist();render();toast(tt('Transaksi disimpan','Transaction saved'))}
+ else if(f==='loan'){S.loans.push({id:uid(),tgl:fd.get('tgl'),ansuran:+fd.get('ansuran')||0,faedah:+fd.get('faedah')||0,prinsipal:+fd.get('prinsipal')||0,baki:+fd.get('baki')||0,rumah:fd.get('rumah')==='on'});persist();render();toast(tt('Ansuran dimasukkan ke akaun','Instalment posted to account'))}
+ else if(f==='rel'){const btn=$('relBtn');btn.disabled=true;btn.textContent=tt('Menyimpan...','Saving...');const files=[];
+  for(const fl of fd.getAll('files')){if(!fl||!fl.size)continue;const o={name:fl.name,type:fl.type,url:null,id:null};
+   if(assetsR){try{const u=await assetsR.upload(fl);o.url=u.url;o.id=u.id}catch(x){toast(tt('Muat naik ','Upload failed: ')+fl.name+tt(' gagal',''))}}else{try{o.id=uid();o.local=true;await idbPut(o.id,fl)}catch(x){o.local=false;toast(tt('Fail tidak dapat disimpan pada peranti','Could not store file on this device'))}}files.push(o)}
+  S.reliefs.push({id:uid(),kat:fd.get('kat'),tgl:fd.get('tgl'),amaun:parseFloat(fd.get('amaun')),nota:fd.get('nota')||'',files});persist();render();toast(tt('Rekod pelepasan disimpan','Relief record saved'))}
+});
+
+// ================= MULA =================
+setStatic();render();
+try{if(!localStorage.getItem('sm_terms'))showTerms(true)}catch(e){showTerms(true)}
+if(!location.hash)history.replaceState(null,'','#dashboard');else go(location.hash.slice(1));
+(async()=>{try{
+ const [a,d,u,usr]=await Promise.all([cu('assets'),cu('downloads'),cu('db'),cu('user')]);assetsR=a;dlR=d;
+ if(u&&usr){const id=await usr.id();const ref=u.collection('data/users/'+id).doc('state');
+  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),10000))]);
+  if(snap&&snap.exists&&!(snap.metadata&&snap.metadata.fromCache)){const x=snap.data();S=Object.assign(def(),JSON.parse(JSON.stringify(x)),{});S.profile=Object.assign(def().profile,x.profile||{});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+  if(snap&&!(snap.metadata&&snap.metadata.fromCache)){dbDoc=ref;setSync('Disimpan ke akaun','Saved to your account');if(!snap.exists)persist()}
+  render()}
+ }catch(e){}})();
+</script>
+</body>
+</html>
