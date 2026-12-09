@@ -85,10 +85,7 @@ input[type=checkbox]{width:auto;accent-color:var(--blue)}
 .step.ok .d{background:var(--green);border-color:var(--green)}
 .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;display:none}
 .mbar{display:none}
-.savebar{position:fixed;right:14px;bottom:14px;z-index:25;display:flex;gap:8px}
-.savebar .btn{box-shadow:0 4px 14px rgba(10,42,74,.3);padding:10px 16px}
 .btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
-@media (max-width:860px){.savebar{bottom:74px}}
 .sync{font-size:11px;color:#9FC0DE}
 @media (max-width:860px){
  .app{grid-template-columns:1fr}
@@ -151,7 +148,6 @@ img,svg{max-width:100%}
 <main id="view"></main>
 </div>
 <div class="mbar" id="mbar"></div>
-<div class="savebar" id="savebar"><button class="btn" id="saveBtn" type="button">SAVE</button><button class="btn sec" id="restBtn" type="button">RESTORE</button><input type="file" id="restF" accept=".json,application/json" style="display:none"></div>
 <div class="toast" id="toast"></div>
 <div class="tcw" id="tcw"><div class="tcb"><h2 id="tcH"></h2><div class="tx" id="tcT"></div><div class="ft" id="tcF"></div></div></div>
 
@@ -201,19 +197,6 @@ function setStatic(){document.title=tt('SALARY MANAGEMENT - Panduan Pendapatan, 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('cukaiku_lang',lang)}catch(x){}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setStatic();render();if($('tcw').style.display==='flex')showTerms(!localStorage.getItem('sm_terms'))});
 
-(function(){
- const sv=document.getElementById('saveBtn'),rb=document.getElementById('restBtn'),rf=document.getElementById('restF');
- sv.addEventListener('click',()=>{persist();
-  const d=JSON.stringify({app:'salary-management',saved:new Date().toISOString(),data:S},null,1);
-  saveBlob(new Blob([d],{type:'application/json'}),'salary-management-backup-'+new Date().toISOString().slice(0,10)+'.json');
-  toast(tt('Disimpan. Fail sandaran dimuat turun.','Saved. Backup file downloaded.'))});
- rb.addEventListener('click',()=>rf.click());
- rf.addEventListener('change',async()=>{const f=rf.files[0];rf.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text());const d=j.data||j;if(!d||!d.profile||!Array.isArray(d.ledger))throw 0;
-   if(!confirm(tt('Gantikan data semasa dengan fail sandaran ini?','Replace current data with this backup file?')))return;
-   S=Object.assign({ledger:[],loans:[],reliefs:[],cfg:{}},d);persist();render();toast(tt('Data dipulihkan. Resit tidak termasuk dalam fail sandaran.','Data restored. Receipts are not part of the backup file.'))}
-  catch(e){toast(tt('Fail sandaran tidak sah','Invalid backup file'))}});
-})();
 const TERMS={en:[
 ['1. Guidance only','SALARY MANAGEMENT is a guide to help you organise income, expenses, reliefs and receipts. It is not tax, legal, accounting or financial advice, and it does not replace the official LHDN rules, forms or portal.'],
 ['2. Seek professional advice','Tax bands, relief limits, rebates and deductibility rules shown are for reference and may be out of date or incomplete. You must verify them with LHDN and obtain advice from a licensed tax agent, accountant or relevant financial officer before relying on any figure or filing any return.'],
