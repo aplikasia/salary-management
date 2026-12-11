@@ -650,6 +650,9 @@ const PLANS=[
  {id:'sm_premium_monthly',ms:'Bulanan',en:'Monthly',per:{ms:'/ bulan',en:'/ month'},price:'RM3.90'},
  {id:'sm_premium_yearly',ms:'Tahunan',en:'Yearly',per:{ms:'/ tahun',en:'/ year'},price:'RM29.90',best:true}];
 const PLAN_IDS=PLANS.map(x=>x.id).join(',');
+// Premium hanya dipaparkan bila Huawei memulangkan harga produk (produk langganan wujud dan aktif)
+let PREMIUM_READY=false;
+const premAvail=()=>PREMIUM_READY||Premium.on();
 // Sasaran iklan: kandungan berkaitan kewangan peribadi, sesuai untuk dewasa bekerja di Malaysia
 const AD_TARGET={keywords:['personal finance','salary','tax','insurance','savings','investment','property','e-hailing','small business'],contentClassification:'A',childProtection:false,underAgeOfPromise:false,country:'MY'};
 const AD_PAGES=['dashboard','rekod','pelepasan','laporan'];
@@ -672,7 +675,7 @@ window.smNative=function(type,data){
  try{if(typeof data==='string')data=JSON.parse(data)}catch(e){}data=data||{};
  if(type==='purchase'){if(data.ok){Premium.set(true,'iap',data.productId);toast(tt('Terima kasih! Langganan Premium aktif, iklan dibuang.','Thank you! Premium subscription is active, ads removed.'))}else if(data.cancelled){toast(tt('Pembelian dibatalkan.','Purchase cancelled.'))}else toast(tt('Pembelian tidak berjaya. Cuba lagi.','Purchase failed. Please try again.'))}
  else if(type==='restore'){if(data.owned)Premium.set(true,'iap',data.productId);else if(data.checked&&Premium.on()&&Premium.src()==='iap')Premium.set(false);if(data.manual)toast(data.owned?tt('Langganan Premium dipulihkan.','Premium subscription restored.'):tt('Tiada langganan Premium aktif ditemui.','No active Premium subscription found.'))}
- else if(type==='price'){const m=data.prices||{};PLANS.forEach(x=>{if(m[x.id])x.price=m[x.id]});if(page==='tetapan')render()}};
+ else if(type==='price'){const m=data.prices||{};let n=0;PLANS.forEach(x=>{if(m[x.id]){x.price=m[x.id];n++}});PREMIUM_READY=n>0;render()}};
 
 const Premium={
  get(){try{return JSON.parse(localStorage.getItem(PREMK)||'null')}catch(e){return null}},
@@ -698,7 +701,7 @@ const Ads={
 function adSlot(p){
  if(Premium.on()||Native.has()||!AD_PAGES.includes(p))return '';
  const h=HOUSE[(AD_PAGES.indexOf(p))%HOUSE.length];
- return `<div class="adslot" aria-label="${tt('Iklan','Advertisement')}"><span class="tag">${tt('IKLAN','AD')}</span><a class="ad" href="${esc(h.u)}" target="_blank" rel="noopener sponsored"><span class="ic" style="background:${h.c}">${h.i}</span><span><b>${esc(h.t)}</b><span class="note" style="margin:0;display:block">${esc(h.d[lang==='en'?'en':'ms'])}</span></span></a><button class="rm" data-act="goPrem">${tt('Buang iklan dengan Premium','Remove ads with Premium')} →</button></div>`}
+ return `<div class="adslot" aria-label="${tt('Iklan','Advertisement')}"><span class="tag">${tt('IKLAN','AD')}</span><a class="ad" href="${esc(h.u)}" target="_blank" rel="noopener sponsored"><span class="ic" style="background:${h.c}">${h.i}</span><span><b>${esc(h.t)}</b><span class="note" style="margin:0;display:block">${esc(h.d[lang==='en'?'en':'ms'])}</span></span></a>${premAvail()?`<button class="rm" data-act="goPrem">${tt('Buang iklan dengan Premium','Remove ads with Premium')} →</button>`:''}</div>`}
 
 // --- Halaman depan ---
 function showFront(){
@@ -727,14 +730,14 @@ function hideFront(){$('front').style.display='none';document.body.style.overflo
 function saving(){const n=t=>parseFloat(String(t).replace(/[^0-9.]/g,''))||0;const m=n(PLANS[0].price),y=n(PLANS[1].price);return m&&y?Math.max(0,Math.round((1-y/(m*12))*100)):0}
 function vTetapan(){
  const pr=Premium.on(),sw=(k,on)=>`<label class="sw"><input type="checkbox" data-set="${k}" ${on?'checked':''}><span></span></label>`;
- return head(tt('Tetapan','Settings'),tt('Bahasa, Premium, iklan, data dan maklumat aplikasi.','Language, Premium, ads, data and app information.'))+`
- <div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: tanpa iklan','Premium: no ads')}${pr?'<span class="pill" style="background:#F6C343;color:#3d2a00">✓ PREMIUM</span>':''}</h3>
+ return head(tt('Tetapan','Settings'),tt('Bahasa, iklan, data dan maklumat aplikasi.','Language, ads, data and app information.'))+`
+ ${premAvail()?`<div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: tanpa iklan','Premium: no ads')}${pr?'<span class="pill" style="background:#F6C343;color:#3d2a00">✓ PREMIUM</span>':''}</h3>
   ${pr?`<div>${tt('Terima kasih kerana melanggan. Tiada iklan dipaparkan.','Thank you for subscribing. No ads are shown.')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>`:`<ul><li>${tt('Buang semua iklan','Remove all ads')}</li><li>${tt('Langganan bulanan atau tahunan, diperbaharui secara automatik','Monthly or yearly subscription, renews automatically')}</li><li>${tt('Batal bila-bila masa melalui akaun Huawei anda','Cancel any time from your Huawei account')}</li></ul>
   <div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="restorePrem">${tt('Pulihkan langganan','Restore subscription')}</button><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>
   <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`}
- </div>
+ </div>`:''}
  <div class="grid g2" style="margin-top:14px">
  <div class="card"><h3>${tt('Umum','General')}</h3>
   <div class="setrow"><div>${tt('Bahasa','Language')}</div><div class="chips">${['en','ms'].map(l=>`<button class="chip ${lang===l?'on':''}" data-lang="${l}">${l==='en'?'English':'Bahasa Melayu'}</button>`).join('')}</div></div>

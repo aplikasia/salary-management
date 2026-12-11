@@ -1,5 +1,7 @@
 # SALARY MANAGEMENT: Teks kedai AppGallery
 
+> Versi 1.1.0 dikeluarkan dengan iklan sahaja. Premium (langganan) menunggu kelulusan Huawei; tambah semula perenggan PREMIUM dalam versi seterusnya.
+
 Salin setiap bahagian ke ruangan yang sama dalam AppGallery Connect.
 Had Huawei: nama 64 aksara, pengenalan ringkas 80 aksara, pengenalan penuh 100 hingga 8,000 aksara.
 
@@ -58,9 +60,6 @@ CIRI UTAMA
 DATA ANDA KEKAL PERIBADI
 Semua data dan resit disimpan dalam telefon anda sahaja. Tiada akaun, tiada pelayan. Anda boleh eksport sandaran atau padam semua data pada bila-bila masa.
 
-PREMIUM
-Versi percuma memaparkan iklan. Langgan Premium secara bulanan atau tahunan untuk membuang semua iklan. Langganan diperbaharui secara automatik dan boleh dibatalkan bila-bila masa melalui akaun Huawei anda.
-
 PENAFIAN
 Aplikasi ini hanya memberi cadangan dan panduan. Ia bukan nasihat cukai, kewangan atau undang-undang. Pengguna perlu merujuk kepada penasihat kewangan masing-masing dan merujuk kepada pihak berkuasa cukai untuk mengesahkan kesahihan maklumat. Aplikasi ini tidak berhubung dengan mana-mana sistem kerajaan dan tidak menghantar borang bagi pihak anda.
 ```
@@ -70,7 +69,6 @@ Aplikasi ini hanya memberi cadangan dan panduan. Ia bukan nasihat cukai, kewanga
 • Halaman depan dan tetapan baharu
 • Logo baharu
 • Eksport dan import sandaran data
-• Langganan Premium bulanan atau tahunan tanpa iklan
 ```
 
 ---
@@ -110,9 +108,6 @@ KEY FEATURES
 YOUR DATA STAYS PRIVATE
 All data and receipts are stored on your phone only. No account, no server. Export a backup or delete all data at any time.
 
-PREMIUM
-The free version shows ads. Subscribe to Premium monthly or yearly to remove all ads. Subscriptions renew automatically and can be cancelled any time from your Huawei account.
-
 DISCLAIMER
 This app provides suggestions and guidance only. It is not tax, financial or legal advice. Users must consult their own financial adviser and refer to the tax authority to verify the accuracy of any information. This app is not connected to any government system and does not submit any return on your behalf.
 ```
@@ -122,7 +117,6 @@ This app provides suggestions and guidance only. It is not tax, financial or leg
 • New front page and settings
 • New logo
 • Export and import data backup
-• Monthly or yearly Premium subscription with no ads
 ```
 
 ---
