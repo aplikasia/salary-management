@@ -29,6 +29,8 @@ import com.huawei.hms.ads.BannerAdSize
 import com.huawei.hms.ads.HwAds
 import com.huawei.hms.ads.InterstitialAd
 import com.huawei.hms.ads.banner.BannerView
+import com.huawei.hms.api.ConnectionResult
+import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapClient
 import com.huawei.hms.iap.entity.OrderStatusCode
@@ -63,7 +65,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        HwAds.init(this)
+        if (adsLive()) HwAds.init(this)
 
         web = findViewById(R.id.web)
         banner = findViewById(R.id.banner)
@@ -118,8 +120,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
-    override fun onPause() { banner.pause(); super.onPause() }
-    override fun onResume() { super.onResume(); banner.resume() }
+    override fun onPause() { if (adsLive()) banner.pause(); super.onPause() }
+    override fun onResume() { super.onResume(); if (adsLive()) banner.resume() }
     override fun onDestroy() { banner.destroy(); super.onDestroy() }
 
     private fun js(type: String, data: JSONObject) = runOnUiThread {
@@ -128,12 +130,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun adParam() = AdParam.Builder().build()
 
-    /** Iklan hanya dipaparkan bila ID sebenar Petal Ads dimasukkan (bukan ID ujian). */
-    private fun adsLive() = !BuildConfig.BANNER_ID.startsWith("test")
+    /** HMS Core ada pada peranti? Disemak senyap, tanpa dialog. */
+    private val hmsOk: Boolean by lazy {
+        try { HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(this) == ConnectionResult.SUCCESS }
+        catch (_: Throwable) { false }
+    }
+
+    /** Iklan hanya bila ID sebenar Petal Ads dimasukkan (bukan ID ujian) dan HMS Core ada. */
+    private fun adsLive() = !BuildConfig.BANNER_ID.startsWith("test") && hmsOk
 
     inner class Bridge {
         @JavascriptInterface
         fun configureAds(json: String) {
+            if (!adsLive()) return
             try {
                 val o = JSONObject(json)
                 val opts = HwAds.getRequestOptions().toBuilder()
@@ -167,6 +176,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun purchase(productId: String) = runOnUiThread {
+            if (!hmsOk) { js("purchase", JSONObject().put("ok", false)); return@runOnUiThread }
             pendingProduct = productId
             val req = PurchaseIntentReq().apply {
                 this.productId = productId
@@ -187,6 +197,7 @@ class MainActivity : AppCompatActivity() {
         /** ids dipisah koma. Langganan dikira aktif jika subIsvalid = true. */
         @JavascriptInterface
         fun restorePurchases(ids: String, manual: Boolean) {
+            if (!hmsOk) { if (manual) js("restore", JSONObject().put("owned", false).put("manual", true)); return }
             val want = ids.split(",").map { it.trim() }.toSet()
             val req = OwnedPurchasesReq().apply { priceType = SUB }
             Iap.getIapClient(this@MainActivity).obtainOwnedPurchases(req)
@@ -209,6 +220,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun queryPrice(ids: String) {
+            if (!hmsOk) return
             val req = ProductInfoReq().apply {
                 priceType = SUB
                 productIds = ids.split(",").map { it.trim() }
@@ -223,6 +235,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun manageSubscriptions() = runOnUiThread {
+            if (!hmsOk) return@runOnUiThread
             val req = StartIapActivityReq().apply { type = StartIapActivityReq.TYPE_SUBSCRIBE_MANAGER_ACTIVITY }
             Iap.getIapClient(this@MainActivity).startIapActivity(req)
                 .addOnSuccessListener { it.startActivity(this@MainActivity) }
