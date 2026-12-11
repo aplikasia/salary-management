@@ -151,3 +151,33 @@ class MainActivity : AppCompatActivity() {
 ```
 
 Nota: untuk pengeluaran, sahkan tandatangan pembelian (`inAppPurchaseData` + `inAppDataSignature`) dengan kunci awam IAP anda.
+
+## 6. Jawapan borang AppGallery (rujukan untuk app seterusnya)
+
+**Version information**
+
+| Ruangan | Jawapan |
+|---|---|
+| Country/Region | Selected: Malaysia |
+| Open testing | No |
+| Payment type | Free |
+| In-app purchase items | Membership |
+| Privacy policy URL / Data subject right URL | `privacy.html` (URL GitHub Pages) |
+| Collect personal data | Yes (pengecam peranti untuk HUAWEI Ads sahaja) |
+| Generative AI service | Not involved |
+| Sign-in required | Tidak |
+| Release time | Immediately once approved |
+
+**Content rating questionnaire** (turutan bahagian)
+
+| Bahagian | Jawapan |
+|---|---|
+| Violence, Fear, Sexuality, Strong language, Controlled substances | Semua No |
+| Gambling / real money (S25 loteri, angpau, cabutan; S26 kasino; S27 ajar judi; S28 taruhan wang; S29 cabutan berbayar) | Semua No |
+| Legal and ethical compliance | Semua No |
+| Interactions among users | Semua No |
+| S37 Akaun atau kumpul maklumat peribadi | No (data dalam peranti sahaja) |
+| S38 Lokasi | No |
+| S39 In-app purchases | Yes |
+| S40 Internet tanpa had / pelayar / enjin carian | No |
+| S41 (Finance) Kandungan pengurusan kewangan sahaja | Yes |
