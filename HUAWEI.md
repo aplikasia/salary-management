@@ -41,9 +41,10 @@ Konsol IAP > Product Management > Products > Add Product, jenis **Auto-renewable
 
 | Product ID | Tempoh | Harga cadangan |
 |---|---|---|
-| `sm_premium_monthly` | 1 bulan | RM3.90 |
-| `sm_premium_yearly` | 1 tahun | RM29.90 (jimat kira-kira 36%) |
+| `sm_premium_monthly` | 1 bulan | USD 2.00 |
+| `sm_premium_yearly` | 1 tahun | USD 15.00 (jimat 37.5%) |
 
+- Mata wang asas: USD. Huawei menukar harga ke mata wang tempatan pengguna; app memaparkan harga yang dihantar oleh Huawei.
 - App memanggil `SMNative.purchase(id)`; Android menjawab `smNative('purchase', {ok:true, productId})`.
 - Setiap kali app dibuka, `restorePurchases` menyemak langganan yang masih sah (`subIsvalid`). Jika tamat atau dibatalkan, Premium dimatikan dan iklan kembali.
 - Butang **Urus langganan** membuka halaman pengurusan langganan Huawei (keperluan semakan AppGallery).
