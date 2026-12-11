@@ -17,7 +17,9 @@ Had Huawei: nama 64 aksara, pengenalan ringkas 80 aksara, pengenalan penuh 100 h
 | Emel sokongan | dragongalaxy2026@gmail.com |
 | Harga | Percuma, dengan langganan dalam app (Premium tanpa iklan: bulanan atau tahunan) |
 | Ikon | `store/appgallery-icon-216.png` |
-| Screenshot | `store/screenshots/AppGallery_1` hingga `_5` (JPG dalam folder yang sama) |
+| Screenshot telefon | `store/screenshots/AppGallery_1` hingga `_5` (1080×1920) |
+| Screenshot tablet | `store/screenshots-tablet/Tablet_1` hingga `_5` (1920×1200) |
+| Peranti | Mobile phone dan Tablet |
 
 ---
 
