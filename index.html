@@ -171,6 +171,11 @@ img,svg{max-width:100%}
 .premcard ul{margin:6px 0 14px;padding-left:18px;color:#E3EEF8}
 .premcard .btn{background:#F6C343;color:#3d2a00}.premcard .btn:hover{background:#ffd666}
 .premcard .btn.sec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{position:relative;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:14px;padding:16px 10px 12px;text-align:center;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.plan b{font-size:12px;letter-spacing:1.2px;color:#CFE2F3}.plan .pr{font-size:22px;font-weight:800}.plan small{font-size:11px;color:#CFE2F3}
+.plan.best{border-color:#F6C343;background:rgba(246,195,67,.14)}
+.plan .save{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#F6C343;color:#3d2a00;font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;letter-spacing:.6px;white-space:nowrap}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #EAF0F6}
 .setrow:last-child{border:0}
 .setrow small{display:block;color:var(--muted);font-size:12px;font-weight:400}
@@ -255,7 +260,7 @@ const TERMS={en:[
 ['2. Consult your adviser and the authority','Tax bands, relief limits, rebates and deduction rules shown are for reference and may be out of date or incomplete. You must consult your own financial adviser, tax agent or accountant, and refer to the tax authority, to verify any figure before relying on it.'],
 ['3. Your responsibility','You are responsible for the accuracy of everything you enter, for keeping original receipts and records for the period required by law, and for submitting your own tax return. This app does not submit any return on your behalf and is not connected to any government system.'],
 ['4. Automatic reading of documents','Reading of PDF statements and any suggested amounts may be incorrect. Always check each figure against the original document before saving.'],
-['5. Advertising and Premium','The free version shows advertisements. Premium removes advertisements. Premium does not change the accuracy of any calculation and does not provide professional advice.'],
+['5. Advertising and Premium','The free version shows advertisements. Premium is a monthly or yearly subscription that removes advertisements. It renews automatically through your Huawei account unless cancelled at least 24 hours before the period ends, and can be cancelled at any time in Settings > Manage subscription. Premium does not change the accuracy of any calculation and does not provide professional advice.'],
 ['6. Limitation of liability','To the fullest extent permitted by law, we are not liable for any damage, loss, penalty, tax underpayment, data loss or other consequence, direct or indirect, arising from your use of this app or reliance on its results.'],
 ['7. Your data','Your data and files are stored on your device only. You are responsible for backups. You can export or delete all data at any time in Settings.'],
 ['8. Changes','These terms and the app may change at any time. Continued use means you accept the updated terms.']],
@@ -264,7 +269,7 @@ ms:[
 ['2. Rujuk penasihat dan pihak berkuasa','Jadual cukai, had pelepasan, rebat dan peraturan potongan yang dipaparkan adalah untuk rujukan dan mungkin tidak terkini atau tidak lengkap. Anda perlu merujuk kepada penasihat kewangan, ejen cukai atau akauntan masing-masing, dan merujuk kepada pihak berkuasa cukai, untuk mengesahkan sebarang angka sebelum bergantung padanya.'],
 ['3. Tanggungjawab anda','Anda bertanggungjawab atas ketepatan semua maklumat yang dimasukkan, menyimpan resit asal dan rekod untuk tempoh yang ditetapkan undang-undang, dan menghantar borang cukai anda sendiri. Aplikasi ini tidak menghantar sebarang borang bagi pihak anda dan tidak berhubung dengan mana-mana sistem kerajaan.'],
 ['4. Bacaan dokumen automatik','Bacaan penyata PDF dan jumlah cadangan mungkin tidak tepat. Sentiasa semak setiap angka dengan dokumen asal sebelum menyimpan.'],
-['5. Iklan dan Premium','Versi percuma memaparkan iklan. Premium membuang iklan. Premium tidak mengubah ketepatan pengiraan dan tidak memberi nasihat profesional.'],
+['5. Iklan dan Premium','Versi percuma memaparkan iklan. Premium ialah langganan bulanan atau tahunan yang membuang iklan. Ia diperbaharui secara automatik melalui akaun Huawei anda kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat, dan boleh dibatalkan bila-bila masa di Tetapan > Urus langganan. Premium tidak mengubah ketepatan pengiraan dan tidak memberi nasihat profesional.'],
 ['6. Had tanggungjawab','Setakat yang dibenarkan undang-undang, pihak kami tidak bertanggungjawab ke atas sebarang kerosakan, kehilangan, penalti, kurang bayar cukai, kehilangan data atau akibat lain, secara langsung atau tidak langsung, akibat penggunaan aplikasi ini atau bergantung pada hasilnya.'],
 ['7. Data anda','Data dan fail anda disimpan pada peranti anda sahaja. Anda bertanggungjawab membuat sandaran. Anda boleh eksport atau padam semua data pada bila-bila masa di Tetapan.'],
 ['8. Perubahan','Terma ini dan aplikasi boleh berubah pada bila-bila masa. Penggunaan berterusan bermakna anda menerima terma yang dikemas kini.']]};
@@ -639,8 +644,12 @@ async function janaPdf(m){
 const APP_VER='1.1.0';
 const CONTACT='dragongalaxy2026@gmail.com';
 const PRIVACY_URL='privacy.html';
-const PREMIUM_ID='sm_premium_noads';      // ID produk dalam konsol IAP Huawei
-let PREMIUM_PRICE='RM9.90';                 // label lalai; harga sebenar dihantar oleh aplikasi Android
+// Langganan Premium (auto-renewable subscription dalam konsol IAP Huawei, satu kumpulan langganan "premium")
+// price: label lalai; harga sebenar dihantar oleh aplikasi Android
+const PLANS=[
+ {id:'sm_premium_monthly',ms:'Bulanan',en:'Monthly',per:{ms:'/ bulan',en:'/ month'},price:'RM3.90'},
+ {id:'sm_premium_yearly',ms:'Tahunan',en:'Yearly',per:{ms:'/ tahun',en:'/ year'},price:'RM29.90',best:true}];
+const PLAN_IDS=PLANS.map(x=>x.id).join(',');
 // Sasaran iklan: kandungan berkaitan kewangan peribadi, sesuai untuk dewasa bekerja di Malaysia
 const AD_TARGET={keywords:['personal finance','salary','tax','insurance','savings','investment','property','e-hailing','small business'],contentClassification:'A',childProtection:false,underAgeOfPromise:false,country:'MY'};
 const AD_PAGES=['dashboard','rekod','pelepasan','laporan'];
@@ -655,24 +664,25 @@ const Native={
  init(){
   if(!this.has())return;
   this.call('configureAds',JSON.stringify(Object.assign({personalized:!!SET.adPersonal},AD_TARGET)));
-  this.call('restorePurchases',PREMIUM_ID,false);
-  this.call('queryPrice',PREMIUM_ID);
+  this.call('restorePurchases',PLAN_IDS,false);
+  this.call('queryPrice',PLAN_IDS);
   Ads.page(page)}};
 // Aplikasi Android memanggil fungsi ini: smNative('purchase',{ok:true}) / ('restore',{owned:true}) / ('price',{price:'RM9.90'})
 window.smNative=function(type,data){
  try{if(typeof data==='string')data=JSON.parse(data)}catch(e){}data=data||{};
- if(type==='purchase'){if(data.ok){Premium.set(true,'iap',data.orderId);toast(tt('Terima kasih! Premium aktif, iklan dibuang.','Thank you! Premium is active, ads removed.'))}else if(data.cancelled){toast(tt('Pembelian dibatalkan.','Purchase cancelled.'))}else toast(tt('Pembelian tidak berjaya. Cuba lagi.','Purchase failed. Please try again.'))}
- else if(type==='restore'){if(data.owned)Premium.set(true,'iap',data.orderId);else if(data.checked&&Premium.on()&&Premium.src()==='iap')Premium.set(false);if(data.manual)toast(data.owned?tt('Premium dipulihkan.','Premium restored.'):tt('Tiada pembelian Premium ditemui.','No Premium purchase found.'))}
- else if(type==='price'){if(data.price){PREMIUM_PRICE=data.price;if(page==='tetapan')render()}}};
+ if(type==='purchase'){if(data.ok){Premium.set(true,'iap',data.productId);toast(tt('Terima kasih! Langganan Premium aktif, iklan dibuang.','Thank you! Premium subscription is active, ads removed.'))}else if(data.cancelled){toast(tt('Pembelian dibatalkan.','Purchase cancelled.'))}else toast(tt('Pembelian tidak berjaya. Cuba lagi.','Purchase failed. Please try again.'))}
+ else if(type==='restore'){if(data.owned)Premium.set(true,'iap',data.productId);else if(data.checked&&Premium.on()&&Premium.src()==='iap')Premium.set(false);if(data.manual)toast(data.owned?tt('Langganan Premium dipulihkan.','Premium subscription restored.'):tt('Tiada langganan Premium aktif ditemui.','No active Premium subscription found.'))}
+ else if(type==='price'){const m=data.prices||{};PLANS.forEach(x=>{if(m[x.id])x.price=m[x.id]});if(page==='tetapan')render()}};
 
 const Premium={
  get(){try{return JSON.parse(localStorage.getItem(PREMK)||'null')}catch(e){return null}},
  on(){const p=this.get();return !!(p&&p.on)},
  src(){const p=this.get();return p&&p.src},
- set(v,src,order){try{if(v)localStorage.setItem(PREMK,JSON.stringify({on:true,src:src||'iap',order:order||null,t:new Date().toISOString()}));else localStorage.removeItem(PREMK)}catch(e){}this.refresh();render()},
- buy(){if(Native.has()){Native.call('purchase',PREMIUM_ID);return}
-  toast(tt('Premium boleh dibeli dalam aplikasi Android (Huawei AppGallery).','Premium can be purchased in the Android app (Huawei AppGallery).'))},
- restore(){if(Native.has()){Native.call('restorePurchases',PREMIUM_ID,true);return}toast(tt('Pulihkan pembelian tersedia dalam aplikasi Android.','Restore purchases is available in the Android app.'))},
+ set(v,src,plan){try{if(v)localStorage.setItem(PREMK,JSON.stringify({on:true,src:src||'iap',plan:plan||null,t:new Date().toISOString()}));else localStorage.removeItem(PREMK)}catch(e){}this.refresh();render()},
+ buy(id){if(Native.has()){Native.call('purchase',id||PLANS[1].id);return}
+  toast(tt('Langganan Premium boleh dibuat dalam aplikasi Android (Huawei AppGallery).','Premium can be subscribed in the Android app (Huawei AppGallery).'))},
+ manage(){if(Native.has()){Native.call('manageSubscriptions');return}toast(tt('Urus langganan dalam aplikasi Android.','Manage your subscription in the Android app.'))},
+ restore(){if(Native.has()){Native.call('restorePurchases',PLAN_IDS,true);return}toast(tt('Pulihkan pembelian tersedia dalam aplikasi Android.','Restore purchases is available in the Android app.'))},
  refresh(){const t=$('premTag');if(t)t.innerHTML=this.on()?'<span class="prem" style="display:inline-block;background:#F6C343;color:#3d2a00;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;margin-top:4px">PREMIUM</span>':''}};
 
 // --- Iklan ---
@@ -714,12 +724,16 @@ function showFront(){
 function hideFront(){$('front').style.display='none';document.body.style.overflow='';Ads.page(page)}
 
 // --- Halaman Tetapan ---
+function saving(){const n=t=>parseFloat(String(t).replace(/[^0-9.]/g,''))||0;const m=n(PLANS[0].price),y=n(PLANS[1].price);return m&&y?Math.max(0,Math.round((1-y/(m*12))*100)):0}
 function vTetapan(){
  const pr=Premium.on(),sw=(k,on)=>`<label class="sw"><input type="checkbox" data-set="${k}" ${on?'checked':''}><span></span></label>`;
  return head(tt('Tetapan','Settings'),tt('Bahasa, Premium, iklan, data dan maklumat aplikasi.','Language, Premium, ads, data and app information.'))+`
- <div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: tanpa iklan','Premium: no ads')}<span class="pill" style="background:#F6C343;color:#3d2a00">${pr?'✓ PREMIUM':esc(PREMIUM_PRICE)}</span></h3>
-  ${pr?`<div>${tt('Terima kasih kerana menyokong aplikasi ini. Tiada iklan dipaparkan.','Thank you for supporting this app. No ads are shown.')}</div>`:`<ul><li>${tt('Buang semua iklan','Remove all ads')}</li><li>${tt('Bayar sekali, guna selama-lamanya pada akaun Huawei yang sama','Pay once, keep it on the same Huawei account')}</li><li>${tt('Sokong pembangunan aplikasi','Support the app\'s development')}</li></ul>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="buyPrem">${tt('Naik taraf ke Premium','Upgrade to Premium')}</button><button class="btn sec" data-act="restorePrem">${tt('Pulihkan pembelian','Restore purchase')}</button></div>`}
+ <div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: tanpa iklan','Premium: no ads')}${pr?'<span class="pill" style="background:#F6C343;color:#3d2a00">✓ PREMIUM</span>':''}</h3>
+  ${pr?`<div>${tt('Terima kasih kerana melanggan. Tiada iklan dipaparkan.','Thank you for subscribing. No ads are shown.')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>`:`<ul><li>${tt('Buang semua iklan','Remove all ads')}</li><li>${tt('Langganan bulanan atau tahunan, diperbaharui secara automatik','Monthly or yearly subscription, renews automatically')}</li><li>${tt('Batal bila-bila masa melalui akaun Huawei anda','Cancel any time from your Huawei account')}</li></ul>
+  <div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="restorePrem">${tt('Pulihkan langganan','Restore subscription')}</button><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>
+  <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`}
  </div>
  <div class="grid g2" style="margin-top:14px">
  <div class="card"><h3>${tt('Umum','General')}</h3>
@@ -751,7 +765,8 @@ async function wipeAll(){try{localStorage.removeItem(LS);localStorage.removeItem
  try{indexedDB.deleteDatabase('sm_files')}catch(e){}S=def();Object.assign(SET,{front:true,adPersonal:false});location.hash='#dashboard';render();showFront()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='frGo'){e.preventDefault();try{localStorage.setItem('sm_terms',new Date().toISOString())}catch(x){}hideFront()}
- else if(a==='buyPrem')Premium.buy();
+ else if(a==='buyPrem')Premium.buy(b.dataset.id);
+ else if(a==='manageSub')Premium.manage();
  else if(a==='restorePrem')Premium.restore();
  else if(a==='goPrem'){e.preventDefault();location.hash='#tetapan'}
  else if(a==='exportData'){saveBlob(new Blob([JSON.stringify({app:'salary-management',v:APP_VER,at:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),'salary_management_backup_'+today()+'.json');toast(tt('Sandaran dieksport','Backup exported'))}

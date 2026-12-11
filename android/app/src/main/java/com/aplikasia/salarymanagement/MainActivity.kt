@@ -35,6 +35,7 @@ import com.huawei.hms.iap.entity.OrderStatusCode
 import com.huawei.hms.iap.entity.OwnedPurchasesReq
 import com.huawei.hms.iap.entity.ProductInfoReq
 import com.huawei.hms.iap.entity.PurchaseIntentReq
+import com.huawei.hms.iap.entity.StartIapActivityReq
 import org.json.JSONObject
 import java.io.File
 
@@ -44,12 +45,14 @@ class MainActivity : AppCompatActivity() {
         private const val HOST = "appassets.androidplatform.net"
         private const val START_URL = "https://$HOST/assets/index.html"
         private const val REQ_PURCHASE = 6666
+        private const val SUB = IapClient.PriceType.IN_APP_SUBSCRIPTION
     }
 
     private lateinit var web: WebView
     private lateinit var banner: BannerView
     private var interstitial: InterstitialAd? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingProduct = ""
 
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
@@ -160,9 +163,10 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun purchase(productId: String) = runOnUiThread {
+            pendingProduct = productId
             val req = PurchaseIntentReq().apply {
                 this.productId = productId
-                priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
+                priceType = SUB
                 developerPayload = "salary-management"
             }
             Iap.getIapClient(this@MainActivity).createPurchaseIntent(req)
@@ -176,13 +180,23 @@ class MainActivity : AppCompatActivity() {
                 .addOnFailureListener { js("purchase", JSONObject().put("ok", false)) }
         }
 
+        /** ids dipisah koma. Langganan dikira aktif jika subIsvalid = true. */
         @JavascriptInterface
-        fun restorePurchases(productId: String, manual: Boolean) {
-            val req = OwnedPurchasesReq().apply { priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE }
+        fun restorePurchases(ids: String, manual: Boolean) {
+            val want = ids.split(",").map { it.trim() }.toSet()
+            val req = OwnedPurchasesReq().apply { priceType = SUB }
             Iap.getIapClient(this@MainActivity).obtainOwnedPurchases(req)
                 .addOnSuccessListener { r ->
-                    val owned = r.itemList?.contains(productId) == true
-                    js("restore", JSONObject().put("owned", owned).put("checked", true).put("manual", manual))
+                    var active: String? = null
+                    r.inAppPurchaseDataList?.forEach { raw ->
+                        try {
+                            val d = JSONObject(raw)
+                            val pid = d.optString("productId")
+                            if (pid in want && d.optBoolean("subIsvalid", false)) active = pid
+                        } catch (_: Exception) {}
+                    }
+                    js("restore", JSONObject().put("owned", active != null).put("productId", active ?: "")
+                        .put("checked", true).put("manual", manual))
                 }
                 .addOnFailureListener {
                     if (manual) js("restore", JSONObject().put("owned", false).put("manual", true))
@@ -190,14 +204,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun queryPrice(productId: String) {
+        fun queryPrice(ids: String) {
             val req = ProductInfoReq().apply {
-                priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
-                productIds = listOf(productId)
+                priceType = SUB
+                productIds = ids.split(",").map { it.trim() }
             }
             Iap.getIapClient(this@MainActivity).obtainProductInfo(req)
                 .addOnSuccessListener { r ->
-                    r.productInfoList?.firstOrNull()?.price?.let { js("price", JSONObject().put("price", it)) }
+                    val m = JSONObject()
+                    r.productInfoList?.forEach { m.put(it.productId, it.price) }
+                    js("price", JSONObject().put("prices", m))
+                }
+        }
+
+        @JavascriptInterface
+        fun manageSubscriptions() = runOnUiThread {
+            val req = StartIapActivityReq().apply { type = StartIapActivityReq.TYPE_SUBSCRIBE_MANAGER_ACTIVITY }
+            Iap.getIapClient(this@MainActivity).startIapActivity(req)
+                .addOnSuccessListener { it.startActivity(this@MainActivity) }
+                .addOnFailureListener {
+                    Toast.makeText(this@MainActivity, "Tidak dapat membuka halaman langganan", Toast.LENGTH_SHORT).show()
                 }
         }
 
@@ -250,7 +276,7 @@ class MainActivity : AppCompatActivity() {
         val r = Iap.getIapClient(this).parsePurchaseResultInfoFromIntent(data)
         when (r.returnCode) {
             OrderStatusCode.ORDER_STATE_SUCCESS, OrderStatusCode.ORDER_PRODUCT_OWNED ->
-                js("purchase", JSONObject().put("ok", true))
+                js("purchase", JSONObject().put("ok", true).put("productId", pendingProduct))
             OrderStatusCode.ORDER_STATE_CANCEL ->
                 js("purchase", JSONObject().put("cancelled", true))
             else -> js("purchase", JSONObject().put("ok", false))

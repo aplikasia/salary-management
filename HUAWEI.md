@@ -35,11 +35,18 @@ Dasar privasi (URL untuk borang AppGallery): https://aplikasia.github.io/salary-
 - Minat: kewangan, insurans, hartanah, kereta, e-hailing, bisnes kecil
 - Waktu terbaik: Januari hingga April (musim isi borang cukai)
 
-## 3. Premium (tanpa iklan)
+## 3. Premium (langganan tanpa iklan)
 
-- Konsol IAP > Produk: **Non-consumable**, ID `sm_premium_noads`, harga cadangan RM9.90.
-- App web memanggil `SMNative.purchase('sm_premium_noads')`. Kod Android memanggil semula `smNative('purchase', {ok:true, orderId:'...'})`.
-- Setiap kali app dibuka, app memanggil `restorePurchases` untuk sahkan Premium masih dimiliki.
+Konsol IAP > Product Management > Products > Add Product, jenis **Auto-renewable subscription**, kedua-dua dalam satu kumpulan langganan bernama `premium`:
+
+| Product ID | Tempoh | Harga cadangan |
+|---|---|---|
+| `sm_premium_monthly` | 1 bulan | RM3.90 |
+| `sm_premium_yearly` | 1 tahun | RM29.90 (jimat kira-kira 36%) |
+
+- App memanggil `SMNative.purchase(id)`; Android menjawab `smNative('purchase', {ok:true, productId})`.
+- Setiap kali app dibuka, `restorePurchases` menyemak langganan yang masih sah (`subIsvalid`). Jika tamat atau dibatalkan, Premium dimatikan dan iklan kembali.
+- Butang **Urus langganan** membuka halaman pengurusan langganan Huawei (keperluan semakan AppGallery).
 
 ## 4. Projek APK
 
@@ -62,9 +69,10 @@ App web memanggil kaedah berikut pada `window.SMNative` (Kotlin `@JavascriptInte
 | `configureAds(json)` | `{personalized, keywords[], contentClassification, childProtection}` |
 | `setBanner("show"\|"hide")` | Tunjuk atau sorok sepanduk bawah |
 | `showInterstitial()` | Iklan antara-halaman |
-| `purchase(productId)` | Mula pembelian IAP |
-| `restorePurchases(productId, manual)` | Semak pembelian dimiliki |
-| `queryPrice(productId)` | Dapatkan harga tempatan |
+| `purchase(productId)` | Mula langganan IAP |
+| `restorePurchases(ids, manual)` | Semak langganan yang masih sah (ids dipisah koma) |
+| `queryPrice(ids)` | Dapatkan harga tempatan |
+| `manageSubscriptions()` | Buka halaman urus langganan Huawei |
 
 Kod Android menjawab dengan `webView.evaluateJavascript("smNative('jenis', {...})", null)`:
 `purchase` {ok|cancelled, orderId}, `restore` {owned, checked, manual}, `price` {price}.
