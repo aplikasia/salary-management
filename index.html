@@ -8,7 +8,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>SALARY MANAGEMENT - Income, Relief & Tax Guide</title>
-<meta name="claude:search" content="SALARY MANAGEMENT (nama lama CukaiKu) ialah aplikasi web Malaysia untuk individu bergaji dan pemilik bisnes sampingan (sewa bilik atau rumah, Grab, P-hailing, jualan). Rekod pendapatan dan perbelanjaan, imbas penyata ansuran rumah, simpan resit pelepasan ikut kategori, kira anggaran cukai LHDN dan jana laporan tahunan PDF. Tema biru laut dan putih, mirip dashboard kewangan peribadi.">
+<meta name="description" content="SALARY MANAGEMENT: cadangan dan panduan untuk urus gaji, pendapatan sampingan, pelepasan dan anggaran cukai individu di Malaysia.">
+<meta name="claude:search" content="SALARY MANAGEMENT (nama lama CukaiKu) ialah aplikasi web Malaysia untuk individu bergaji dan pemilik bisnes sampingan (sewa bilik atau rumah, Grab, P-hailing, jualan). Rekod pendapatan dan perbelanjaan, imbas penyata ansuran rumah, simpan resit pelepasan ikut kategori, kira anggaran cukai dan jana laporan tahunan PDF. Tema biru laut dan putih, mirip dashboard kewangan peribadi.">
 <style>
 :root{--navy:#0A2A4A;--navy2:#123A63;--blue:#0B5C8E;--sky:#EAF3FB;--bg:#F2F6FA;--card:#fff;--ink:#0F2238;--muted:#5B6B7D;--line:#D6E2EE;--red:#C23B3B;--green:#0F7B4F;--amber:#B7791F}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -107,7 +108,7 @@ table[data-ns] td,table[data-ns] th{padding:8px 6px}table[data-ns] td.r,table[da
 .lang{display:flex;gap:4px;margin:0 8px 14px}
 .lang button{flex:1;border:1px solid #2b5580;background:transparent;color:#CFE2F3;border-radius:8px;padding:6px;font-weight:700;cursor:pointer}
 .lang button.on{background:#fff;color:var(--navy);border-color:#fff}
-.tcw{position:fixed;inset:0;background:rgba(10,42,74,.65);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.tcw{position:fixed;inset:0;background:rgba(10,42,74,.65);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 .tcb{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
 .tcb h2{margin:0;padding:16px 20px;background:var(--navy);color:#fff;font-size:16px;text-transform:uppercase;letter-spacing:.7px}
 .tcb .tx{padding:16px 20px;overflow:auto;font-size:13px;line-height:1.55}
@@ -136,13 +137,57 @@ img,svg{max-width:100%}
  table:not(.rt) td{white-space:normal}
  .head h1{font-size:19px}
 }
+/* ===== Halaman depan ===== */
+.front{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0A2A4A 0%,#0B3D66 55%,#0B5C8E 100%);color:#fff;overflow:auto;display:none}
+.front .in{max-width:520px;margin:0 auto;padding:28px 20px 32px;min-height:100%;display:flex;flex-direction:column}
+.front .top{display:flex;justify-content:space-between;align-items:center}
+.front .top .lang{margin:0}.front .top .lang button{flex:none;padding:5px 12px}
+.front .brand{text-align:center;margin:30px 0 20px}
+.front .brand .mk{width:76px;height:76px;border-radius:22px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:36px;margin:0 auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.front .brand h1{margin:0;font-size:24px;letter-spacing:1.4px}
+.front .brand p{margin:8px auto 0;color:#CFE2F3;font-size:14px;max-width:360px}
+.front .feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+.front .feat div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px;font-size:12.5px;color:#E3EEF8}
+.front .feat b{display:block;color:#fff;font-size:13.5px;margin:6px 0 2px}
+.front .feat svg{width:22px;height:22px;color:#9FD1FF}
+.front .disc{background:#fff;color:var(--ink);border-radius:14px;padding:14px;font-size:12.5px;line-height:1.5}
+.front .disc h4{margin:0 0 6px;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.front .agree{display:flex;gap:10px;align-items:flex-start;margin:14px 2px;font-size:13px;color:#E3EEF8;cursor:pointer}
+.front .agree input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#fff}
+.front .agree a,.front .links a{color:#fff;font-weight:700}
+.front .go{width:100%;padding:15px;border:0;border-radius:14px;background:#fff;color:var(--navy);font:inherit;font-weight:800;font-size:16px;letter-spacing:.6px;cursor:pointer;margin-top:auto}
+.front .go:disabled{opacity:.45;cursor:not-allowed}
+.front .links{text-align:center;font-size:12px;color:#9FC0DE;margin-top:14px}
+.front .prem{display:inline-block;background:#F6C343;color:#3d2a00;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;margin-top:10px}
+/* ===== Iklan & premium ===== */
+.adslot{margin-top:14px;border:1px dashed #B8CBDE;border-radius:14px;background:#fff;padding:12px 14px;position:relative}
+.adslot .tag{position:absolute;top:8px;right:10px;font-size:10px;font-weight:800;color:#8A9AAB;border:1px solid #C9D6E3;border-radius:5px;padding:0 5px;letter-spacing:.4px}
+.adslot .ad{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
+.adslot .ad .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex:none}
+.adslot .ad b{display:block;color:var(--navy)}
+.adslot .rm{display:block;margin-top:8px;font-size:12px;color:var(--blue);font-weight:700;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.premcard{background:linear-gradient(135deg,#0A2A4A,#0B5C8E);color:#fff;border:0}
+.premcard h3{color:#fff;border-bottom-color:rgba(255,255,255,.18)}
+.premcard ul{margin:6px 0 14px;padding-left:18px;color:#E3EEF8}
+.premcard .btn{background:#F6C343;color:#3d2a00}.premcard .btn:hover{background:#ffd666}
+.premcard .btn.sec{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #EAF0F6}
+.setrow:last-child{border:0}
+.setrow small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#C7D7E6;border-radius:99px;cursor:pointer;transition:.2s}
+.sw span::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid #1F7AB8;outline-offset:2px}
+.mtop .gear{margin-left:8px;color:#fff;display:grid;place-items:center}.mtop .gear svg{width:22px;height:22px}
 </style>
 </head>
 <body>
-<div class="mtop"><div class="mk">S</div><b style="letter-spacing:.7px;font-size:14px">SALARY MANAGEMENT</b><div class="lang" id="langM"></div></div>
+<div class="mtop"><div class="mk">S</div><b style="letter-spacing:.7px;font-size:14px">SALARY MANAGEMENT</b><div class="lang" id="langM"></div><a href="#tetapan" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
 <div class="app">
 <aside>
-  <div class="logo"><div class="mk">S</div><div><b style="font-size:14px;line-height:1.15;display:block">SALARY<br>MANAGEMENT</b><small id="logoSub"></small></div></div>
+  <div class="logo"><div class="mk">S</div><div><b style="font-size:14px;line-height:1.15;display:block">SALARY<br>MANAGEMENT</b><small id="logoSub"></small><span id="premTag"></span></div></div>
   <div class="lang" id="langA"></div><nav id="nav"></nav>
   <div class="side-foot"><div class="sync" id="sync"></div><span id="footTxt"></span><div style="margin-top:8px"><a href="#" data-act="terma" style="color:#fff;font-weight:700">Terms & Conditions</a></div></div>
 </aside>
@@ -150,6 +195,7 @@ img,svg{max-width:100%}
 </div>
 <div class="mbar" id="mbar"></div>
 <div class="toast" id="toast"></div>
+<div class="front" id="front" role="dialog" aria-modal="true" aria-labelledby="frT"></div>
 <div class="tcw" id="tcw"><div class="tcb"><h2 id="tcH"></h2><div class="tx" id="tcT"></div><div class="ft" id="tcF"></div></div></div>
 
 <script>
@@ -188,7 +234,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
 let lang='en';try{lang=localStorage.getItem('cukaiku_lang')||'en'}catch(e){}
 const tt=(ms,en)=>lang==='en'?en:ms;
-const D={"Perubatan penyakit serius / kesuburan":"Serious illness / fertility medical","Penyakit serius, rawatan kesuburan, kesihatan mental":"Serious illness, fertility treatment, mental health","Peralatan sokongan OKU":"Disability support equipment","Diri, pasangan, anak atau ibu bapa OKU":"Self, spouse, child or parent with disability","Nafkah bekas isteri":"Alimony to former wife","Mengikut perintah mahkamah atau perjanjian":"Per court order or agreement","Peralatan penyusuan susu ibu":"Breastfeeding equipment","Sekali setiap dua tahun":"Once every two years","Pengecasan kenderaan elektrik":"Electric vehicle charging","Pemasangan, sewaan atau pembelian peralatan":"Installation, rental or purchase of equipment","Profil": "Profile", "Rekod": "Records", "Ansuran Rumah": "Home Loan", "Ansuran": "Loan", "Pelepasan": "Reliefs", "Laporan": "Report", "Menyimpan dalam pelayar": "Saved in this browser", "Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi LHDN.": "The tax bands and relief limits in this app are for reference for YA 2025 and 2026. For other years, check the official LHDN rates and limits.", "Kadar & Had": "Rates & Limits", "Kadar": "Rates", "Selamat datang": "Welcome", "Jumlah pendapatan kasar": "Total gross income", "Pendapatan bercukai": "Chargeable income", "Anggaran cukai": "Estimated tax", "Baki perlu bayar": "Balance payable", "Lebihan bayaran": "Overpayment", "Pendapatan dan perbelanjaan bulanan": "Monthly income and expenses", "Pendapatan": "Income", "Belanja": "Expenses", "Belum ada rekod. Tambah di halaman Rekod.": "No records yet. Add them on the Records page.", "Senarai semak": "Checklist", "Lengkapkan profil dan jenis pendapatan": "Complete your profile and income types", "Rekod pendapatan dan perbelanjaan": "Record income and expenses", "Imbas penyata ansuran rumah": "Scan home loan statements", "Muat naik resit pelepasan": "Upload relief receipts", "Semak dan jana laporan tahunan": "Review and generate the annual report", "Pecahan pendapatan bersih": "Net income breakdown", "Sumber": "Source", "Kasar": "Gross", "Tolakan": "Deductions", "Bersih": "Net", "Gaji": "Salary", "Sewa (Seksyen 4(d))": "Rental (Section 4(d))", "Perniagaan": "Business", "Jumlah": "Total", "Profil pendapatan": "Income profile", "Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.": "Select all your income sources. You can choose more than one.", "Maklumat asas": "Basic information", "Nama": "Name", "Nama penuh": "Full name", "Tahun taksiran": "Tax year (YA)", "Pasangan tiada pendapatan (relief RM4,000)": "Spouse with no income (RM4,000 relief)", "Tidak": "No", "Ya": "Yes", "Bilangan anak layak (RM2,000 seorang)": "Eligible children (RM2,000 each)", "Kerja tetap / gaji": "Employment / salary", "Saya ada gaji tetap": "I have a regular salary", "Nama majikan": "Employer name", "Gaji bulanan (RM)": "Monthly salary (RM)", "Bulan bekerja": "Months worked", "Anggota kerajaan (tiada KWSP dan SOCSO)": "Government employee (no EPF and SOCSO)", "Bisnes dan pendapatan lain": "Business and other income", "Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)": "Capital allowance on vehicle or assets (RM, confirm with accountant)", "PCB / MTD dibayar sepanjang tahun (RM)": "PCB / MTD paid during the year (RM)", "CP500 / ansuran sendiri dibayar (RM)": "CP500 / self-paid instalments (RM)", "Sewa bilik": "Room rental", "Sewa rumah": "House rental", "Jualan online": "Online sales", "Kedai runcit": "Grocery shop", "Perniagaan lain": "Other business", "Rekod pendapatan & perbelanjaan": "Income & expense records", "Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.": "Log business transactions through the year. Salary is entered in Profile.", "Tambah transaksi": "Add transaction", "Tarikh": "Date", "Jenis": "Type", "Perbelanjaan": "Expense", "Kategori": "Category", "Jumlah (RM)": "Amount (RM)", "Nota": "Note", "cth. Sewa Bilik A1 Disember": "e.g. Room A1 rent December", "Simpan transaksi": "Save transaction", "Pilih sekurang-kurangnya satu sumber bisnes di halaman": "Select at least one business source on the", "untuk mula merekod.": "page to start recording.", "Senarai transaksi": "Transactions", "Semua sumber": "All sources", "Butiran": "Details", "Status": "Status", "Masuk": "Received", "Boleh tolak": "Deductible", "Semak akauntan": "Check with accountant", "Tidak boleh": "Not deductible", "Padam": "Delete", "Tiada transaksi.": "No transactions.", "Cukai taksiran (cukai pintu)": "Assessment tax", "Cukai tanah (quit rent)": "Quit rent (land tax)", "Insurans kebakaran": "Fire insurance", "Kos kutipan / penguatkuasaan sewa": "Rent collection / enforcement costs", "Yuran penyelenggaraan (strata)": "Maintenance fees (strata)", "Baiki biasa (kekal keadaan asal)": "Ordinary repairs (restoring original state)", "Pembaharuan / tukar penyewa": "Tenancy renewal / change of tenant", "Naik taraf / pembaikan modal": "Upgrades / capital improvements", "Kos sewaan pertama": "First-letting costs", "Perbelanjaan peribadi": "Personal expenses", "Minyak / petrol": "Fuel / petrol", "Repair / servis kenderaan": "Vehicle repair / service", "Faedah pinjaman kenderaan": "Vehicle loan interest", "Insurans kenderaan": "Vehicle insurance", "Cukai jalan (roadtax)": "Road tax", "Tol & parkir": "Toll & parking", "Telefon / data": "Phone / data", "Kos barang / stok": "Cost of goods / stock", "Upah pekerja": "Staff wages", "Sewa premis": "Premises rent", "Komisen platform": "Platform commission", "Penyata ansuran rumah": "Home loan statements", "Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.": "Upload a bank statement PDF. The app tries to read interest and principal; you confirm before saving.", "Imbas penyata PDF": "Scan PDF statement", "Pilih fail PDF penyata": "Choose a statement PDF", "Bacaan automatik ialah cadangan. Format setiap bank berbeza.": "Automatic reading is a suggestion. Each bank uses a different format.", "Sahkan dan simpan": "Confirm and save", "Tarikh / tempoh": "Date / period", "Jumlah ansuran (RM)": "Instalment amount (RM)", "Faedah (RM)": "Interest (RM)", "Prinsipal (RM)": "Principal (RM)", "Baki pinjaman (RM)": "Loan balance (RM)", "Rumah ini disewakan (faedah ditolak daripada sewa)": "This house is rented out (interest deducted from rent)", "Faedah sahaja boleh ditolak jika rumah disewakan. Prinsipal tidak boleh ditolak. Untuk jumlah setahun, guna penyata faedah tahunan bank.": "Only interest is deductible if the house is rented out. Principal is not deductible. For a full-year figure, use the bank annual interest statement.", "Masuk akaun": "Post to account", "Rekod ansuran": "Instalment records", "Belum ada rekod.": "No records yet.", "Faedah": "Interest", "Prinsipal": "Principal", "Baki": "Balance", "Rumah sewa": "Rented", "Pelepasan & rebat cukai": "Tax reliefs & rebates", "Masukkan jumlah dan muat naik resit. Boleh tambah banyak kali sepanjang tahun.": "Enter amounts and upload receipts. You can add more throughout the year.", "Anggota kerajaan: KWSP dan SOCSO tidak dipaparkan.": "Government employee: EPF and SOCSO are hidden.", "Tambah rekod pelepasan": "Add relief record", "Tarikh resit": "Receipt date", "Perihal": "Description", "cth. Premium insurans Jun": "e.g. June insurance premium", "Resit (PDF atau gambar, boleh pilih banyak)": "Receipts (PDF or images, multiple allowed)", "Fail disimpan dalam akaun anda.": "Files are saved to your account.", "Fail disimpan pada peranti ini sahaja. Buat sandaran sendiri.": "Files are stored on this device only. Make your own backups.", "Simpan rekod": "Save record", "Ringkasan mengikut kategori": "Summary by category", "Had": "Limit", "Dimasukkan": "Entered", "Dituntut": "Claimed", "Guna": "Used", "Tiada had": "No limit", "Rebat": "Rebate", "Rebat individu RM400 (jika pendapatan bercukai ≤ RM35,000)": "Individual rebate RM400 (if chargeable income ≤ RM35,000)", "Had ialah rujukan dan perlu disahkan dengan senarai rasmi LHDN untuk tahun taksiran anda.": "Limits are for reference and must be confirmed against the official LHDN list for your tax year.", "Simpanan resit": "Receipt storage", "Cari nama, perihal atau tarikh": "Search name, description or date", "Belum ada resit.": "No receipts yet.", "Insurans hayat": "Life insurance", "Insurans pendidikan / perubatan": "Education / medical insurance", "PRS / anuiti tangguh": "PRS / deferred annuity", "Pendidikan diri sendiri": "Own education", "Pemeriksaan & vaksin": "Medical checkups & vaccination", "Perubatan ibu bapa": "Parents medical care", "Gaya hidup": "Lifestyle", "Penjagaan kanak-kanak": "Childcare", "SSPN (deposit bersih)": "SSPN (net deposit)", "Caruman pekerja": "Employee contribution", "Premium insurans hayat": "Life insurance premium", "Caruman SOCSO dan EIS": "SOCSO and EIS contributions", "Diri, pasangan, anak": "Self, spouse, children", "Skim persaraan swasta": "Private retirement scheme", "Yuran dan kursus kemahiran": "Fees and skills courses", "Pemeriksaan kesihatan penuh dan vaksin": "Full health screening and vaccines", "Perlukan pengesahan doktor": "Needs doctor certification", "Buku, gajet, sukan, internet": "Books, gadgets, sports, internet", "Tadika atau taska berdaftar": "Registered kindergarten or nursery", "Simpanan pendidikan anak": "Children's education savings", "Rebat ringgit demi ringgit": "Ringgit-for-ringgit rebate", "Laporan & pelaporan LHDN": "Report & LHDN filing", "Semak angka sebelum isi e-Filing di MyTax. Jana PDF untuk simpanan.": "Review the figures before filling e-Filing in MyTax. Generate a PDF for your records.", "Aplikasi ini ialah panduan sahaja; dapatkan nasihat pegawai kewangan yang berkaitan. Aplikasi ini tidak boleh login atau hantar ke e-Filing bagi pihak anda. Salin angka dan hantar sendiri melalui MyTax. Jadual cukai dan had relief ialah rujukan dan perlu disahkan.": "This app is a guide only; obtain advice from the relevant financial officer. This app cannot log in or submit to e-Filing on your behalf. Copy the figures and submit them yourself through MyTax. Tax bands and relief limits are for reference and must be verified.", "Pengiraan cukai": "Tax computation", "A. Gaji": "A. Salary", "B. Sewa bersih (4d)": "B. Net rental income (4d)", "C. Perniagaan bersih": "C. Net business income", "Jumlah pendapatan": "Total income", "Tolak: relief individu": "Less: individual relief", "Tolak: pelepasan lain": "Less: other reliefs", "Cukai sebelum rebat": "Tax before rebates", "Tolak: rebat individu": "Less: individual rebate", "Tolak: rebat zakat": "Less: zakat rebate", "Cukai perlu dibayar": "Tax payable", "Tolak: PCB / CP500": "Less: PCB / CP500", "Pra-isi e-Filing": "e-Filing pre-fill", "Salin ringkasan": "Copy summary", "Buka MyTax": "Open MyTax", "Jana dokumen PDF": "Generate PDF documents", "Laporan tahunan (cetak dan simpan)": "Annual report (print and keep)", "Resit mengikut kategori": "Receipts by category", "Simpan dokumen sekurang-kurangnya tujuh tahun. Cetak dari pembaca PDF anda.": "Keep documents for at least seven years. Print from your PDF reader."};
+const D={"Perubatan penyakit serius / kesuburan":"Serious illness / fertility medical","Penyakit serius, rawatan kesuburan, kesihatan mental":"Serious illness, fertility treatment, mental health","Peralatan sokongan OKU":"Disability support equipment","Diri, pasangan, anak atau ibu bapa OKU":"Self, spouse, child or parent with disability","Nafkah bekas isteri":"Alimony to former wife","Mengikut perintah mahkamah atau perjanjian":"Per court order or agreement","Peralatan penyusuan susu ibu":"Breastfeeding equipment","Sekali setiap dua tahun":"Once every two years","Pengecasan kenderaan elektrik":"Electric vehicle charging","Pemasangan, sewaan atau pembelian peralatan":"Installation, rental or purchase of equipment","Profil": "Profile", "Rekod": "Records", "Ansuran Rumah": "Home Loan", "Ansuran": "Loan", "Pelepasan": "Reliefs", "Laporan": "Report", "Menyimpan dalam pelayar": "Saved in this browser", "Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi pihak berkuasa cukai.": "The tax bands and relief limits in this app are for reference for YA 2025 and 2026. For other years, check the official rates and limits with the tax authority.", "Kadar & Had": "Rates & Limits", "Tetapan": "Settings", "Kadar": "Rates", "Selamat datang": "Welcome", "Jumlah pendapatan kasar": "Total gross income", "Pendapatan bercukai": "Chargeable income", "Anggaran cukai": "Estimated tax", "Baki perlu bayar": "Balance payable", "Lebihan bayaran": "Overpayment", "Pendapatan dan perbelanjaan bulanan": "Monthly income and expenses", "Pendapatan": "Income", "Belanja": "Expenses", "Belum ada rekod. Tambah di halaman Rekod.": "No records yet. Add them on the Records page.", "Senarai semak": "Checklist", "Lengkapkan profil dan jenis pendapatan": "Complete your profile and income types", "Rekod pendapatan dan perbelanjaan": "Record income and expenses", "Imbas penyata ansuran rumah": "Scan home loan statements", "Muat naik resit pelepasan": "Upload relief receipts", "Semak dan jana laporan tahunan": "Review and generate the annual report", "Pecahan pendapatan bersih": "Net income breakdown", "Sumber": "Source", "Kasar": "Gross", "Tolakan": "Deductions", "Bersih": "Net", "Gaji": "Salary", "Sewa (Seksyen 4(d))": "Rental (Section 4(d))", "Perniagaan": "Business", "Jumlah": "Total", "Profil pendapatan": "Income profile", "Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.": "Select all your income sources. You can choose more than one.", "Maklumat asas": "Basic information", "Nama": "Name", "Nama penuh": "Full name", "Tahun taksiran": "Tax year (YA)", "Pasangan tiada pendapatan (relief RM4,000)": "Spouse with no income (RM4,000 relief)", "Tidak": "No", "Ya": "Yes", "Bilangan anak layak (RM2,000 seorang)": "Eligible children (RM2,000 each)", "Kerja tetap / gaji": "Employment / salary", "Saya ada gaji tetap": "I have a regular salary", "Nama majikan": "Employer name", "Gaji bulanan (RM)": "Monthly salary (RM)", "Bulan bekerja": "Months worked", "Anggota kerajaan (tiada KWSP dan SOCSO)": "Government employee (no EPF and SOCSO)", "Bisnes dan pendapatan lain": "Business and other income", "Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)": "Capital allowance on vehicle or assets (RM, confirm with accountant)", "PCB / MTD dibayar sepanjang tahun (RM)": "PCB / MTD paid during the year (RM)", "Ansuran cukai dibayar sendiri (RM)": "Self-paid tax instalments (RM)", "Sewa bilik": "Room rental", "Sewa rumah": "House rental", "Jualan online": "Online sales", "Kedai runcit": "Grocery shop", "Perniagaan lain": "Other business", "Rekod pendapatan & perbelanjaan": "Income & expense records", "Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.": "Log business transactions through the year. Salary is entered in Profile.", "Tambah transaksi": "Add transaction", "Tarikh": "Date", "Jenis": "Type", "Perbelanjaan": "Expense", "Kategori": "Category", "Jumlah (RM)": "Amount (RM)", "Nota": "Note", "cth. Sewa Bilik A1 Disember": "e.g. Room A1 rent December", "Simpan transaksi": "Save transaction", "Pilih sekurang-kurangnya satu sumber bisnes di halaman": "Select at least one business source on the", "untuk mula merekod.": "page to start recording.", "Senarai transaksi": "Transactions", "Semua sumber": "All sources", "Butiran": "Details", "Status": "Status", "Masuk": "Received", "Boleh tolak": "Deductible", "Semak akauntan": "Check with accountant", "Tidak boleh": "Not deductible", "Padam": "Delete", "Tiada transaksi.": "No transactions.", "Cukai taksiran (cukai pintu)": "Assessment tax", "Cukai tanah (quit rent)": "Quit rent (land tax)", "Insurans kebakaran": "Fire insurance", "Kos kutipan / penguatkuasaan sewa": "Rent collection / enforcement costs", "Yuran penyelenggaraan (strata)": "Maintenance fees (strata)", "Baiki biasa (kekal keadaan asal)": "Ordinary repairs (restoring original state)", "Pembaharuan / tukar penyewa": "Tenancy renewal / change of tenant", "Naik taraf / pembaikan modal": "Upgrades / capital improvements", "Kos sewaan pertama": "First-letting costs", "Perbelanjaan peribadi": "Personal expenses", "Minyak / petrol": "Fuel / petrol", "Repair / servis kenderaan": "Vehicle repair / service", "Faedah pinjaman kenderaan": "Vehicle loan interest", "Insurans kenderaan": "Vehicle insurance", "Cukai jalan (roadtax)": "Road tax", "Tol & parkir": "Toll & parking", "Telefon / data": "Phone / data", "Kos barang / stok": "Cost of goods / stock", "Upah pekerja": "Staff wages", "Sewa premis": "Premises rent", "Komisen platform": "Platform commission", "Penyata ansuran rumah": "Home loan statements", "Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.": "Upload a bank statement PDF. The app tries to read interest and principal; you confirm before saving.", "Imbas penyata PDF": "Scan PDF statement", "Pilih fail PDF penyata": "Choose a statement PDF", "Bacaan automatik ialah cadangan. Format setiap bank berbeza.": "Automatic reading is a suggestion. Each bank uses a different format.", "Sahkan dan simpan": "Confirm and save", "Tarikh / tempoh": "Date / period", "Jumlah ansuran (RM)": "Instalment amount (RM)", "Faedah (RM)": "Interest (RM)", "Prinsipal (RM)": "Principal (RM)", "Baki pinjaman (RM)": "Loan balance (RM)", "Rumah ini disewakan (faedah ditolak daripada sewa)": "This house is rented out (interest deducted from rent)", "Faedah sahaja boleh ditolak jika rumah disewakan. Prinsipal tidak boleh ditolak. Untuk jumlah setahun, guna penyata faedah tahunan bank.": "Only interest is deductible if the house is rented out. Principal is not deductible. For a full-year figure, use the bank annual interest statement.", "Masuk akaun": "Post to account", "Rekod ansuran": "Instalment records", "Belum ada rekod.": "No records yet.", "Faedah": "Interest", "Prinsipal": "Principal", "Baki": "Balance", "Rumah sewa": "Rented", "Pelepasan & rebat cukai": "Tax reliefs & rebates", "Masukkan jumlah dan muat naik resit. Boleh tambah banyak kali sepanjang tahun.": "Enter amounts and upload receipts. You can add more throughout the year.", "Anggota kerajaan: KWSP dan SOCSO tidak dipaparkan.": "Government employee: EPF and SOCSO are hidden.", "Tambah rekod pelepasan": "Add relief record", "Tarikh resit": "Receipt date", "Perihal": "Description", "cth. Premium insurans Jun": "e.g. June insurance premium", "Resit (PDF atau gambar, boleh pilih banyak)": "Receipts (PDF or images, multiple allowed)", "Fail disimpan dalam akaun anda.": "Files are saved to your account.", "Fail disimpan pada peranti ini sahaja. Buat sandaran sendiri.": "Files are stored on this device only. Make your own backups.", "Simpan rekod": "Save record", "Ringkasan mengikut kategori": "Summary by category", "Had": "Limit", "Dimasukkan": "Entered", "Dituntut": "Claimed", "Guna": "Used", "Tiada had": "No limit", "Rebat": "Rebate", "Rebat individu RM400 (jika pendapatan bercukai ≤ RM35,000)": "Individual rebate RM400 (if chargeable income ≤ RM35,000)", "Had ialah rujukan dan perlu disahkan dengan senarai rasmi pihak berkuasa cukai untuk tahun taksiran anda.": "Limits are for reference and must be confirmed against the official tax authority list for your tax year.", "Simpanan resit": "Receipt storage", "Cari nama, perihal atau tarikh": "Search name, description or date", "Belum ada resit.": "No receipts yet.", "Insurans hayat": "Life insurance", "Insurans pendidikan / perubatan": "Education / medical insurance", "PRS / anuiti tangguh": "PRS / deferred annuity", "Pendidikan diri sendiri": "Own education", "Pemeriksaan & vaksin": "Medical checkups & vaccination", "Perubatan ibu bapa": "Parents medical care", "Gaya hidup": "Lifestyle", "Penjagaan kanak-kanak": "Childcare", "SSPN (deposit bersih)": "SSPN (net deposit)", "Caruman pekerja": "Employee contribution", "Premium insurans hayat": "Life insurance premium", "Caruman SOCSO dan EIS": "SOCSO and EIS contributions", "Diri, pasangan, anak": "Self, spouse, children", "Skim persaraan swasta": "Private retirement scheme", "Yuran dan kursus kemahiran": "Fees and skills courses", "Pemeriksaan kesihatan penuh dan vaksin": "Full health screening and vaccines", "Perlukan pengesahan doktor": "Needs doctor certification", "Buku, gajet, sukan, internet": "Books, gadgets, sports, internet", "Tadika atau taska berdaftar": "Registered kindergarten or nursery", "Simpanan pendidikan anak": "Children's education savings", "Rebat ringgit demi ringgit": "Ringgit-for-ringgit rebate", "Laporan cukai": "Tax report", "Semak angka sebagai panduan. Jana PDF untuk simpanan.": "Review the figures as a guide. Generate a PDF for your records.", "Aplikasi ini hanya memberi cadangan dan panduan. Sila rujuk penasihat kewangan anda dan pihak berkuasa cukai untuk mengesahkan kesahihan maklumat. Aplikasi ini tidak menghantar sebarang borang cukai bagi pihak anda.": "This app provides suggestions and guidance only. Please consult your own financial adviser and the tax authority to verify the accuracy of any information. This app does not submit any tax return on your behalf.", "Pengiraan cukai": "Tax computation", "A. Gaji": "A. Salary", "B. Sewa bersih (4d)": "B. Net rental income (4d)", "C. Perniagaan bersih": "C. Net business income", "Jumlah pendapatan": "Total income", "Tolak: relief individu": "Less: individual relief", "Tolak: pelepasan lain": "Less: other reliefs", "Cukai sebelum rebat": "Tax before rebates", "Tolak: rebat individu": "Less: individual rebate", "Tolak: rebat zakat": "Less: zakat rebate", "Cukai perlu dibayar": "Tax payable", "Tolak: PCB / ansuran cukai": "Less: PCB / tax instalments", "Ringkasan rujukan": "Reference summary", "Salin ringkasan": "Copy summary", "Jana dokumen PDF": "Generate PDF documents", "Laporan tahunan (cetak dan simpan)": "Annual report (print and keep)", "Resit mengikut kategori": "Receipts by category", "Simpan dokumen sekurang-kurangnya tujuh tahun. Cetak dari pembaca PDF anda.": "Keep documents for at least seven years. Print from your PDF reader."};
 const RX=[["^Selamat datang, ", "Welcome, "], ["^Tahun taksiran (\\d{4}) · Pendapatan 1 Jan - 31 Dis (\\d{4})$", "Tax year $1 · Income 1 Jan - 31 Dec $2"], ["^Borang dijangka:", "Expected form:"], ["\\(ada perniagaan\\)", "(with business)"], ["^Jumlah relief:", "Total relief:"], ["^Faedah (?=RM)", "Interest "], [" · Prinsipal (?=RM)", " · Principal "], [" \\(rebat\\)$", " (rebate)"]].map(([a,b])=>[new RegExp(a),b]);
 const trs=x=>lang==='en'?(D[x]||x):x;
 function trTxt(s){if(lang!=='en')return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const c=m[2];if(!c)return s;let o=D[c];if(o===undefined){o=c;RX.forEach(([r,x])=>{o=o.replace(r,x)})}return m[1]+o+m[3]}
@@ -197,32 +243,35 @@ function applyLang(root){if(lang!=='en'||!root)return;const w=document.createTre
 let syncMs='Menyimpan dalam pelayar',syncEn='Saved in this browser';
 function setSync(a,b){syncMs=a;syncEn=b;$('sync').textContent=tt(a,b)}
 function setStatic(){document.title=tt('SALARY MANAGEMENT - Panduan Pendapatan, Pelepasan & Cukai','SALARY MANAGEMENT - Income, Relief & Tax Guide');document.documentElement.lang=lang==='en'?'en':'ms';
- $('footTxt').textContent=tt('Anggaran sahaja. Semak dengan LHDN atau akauntan sebelum hantar.','Estimates only. Check with LHDN or an accountant before filing.');
+ $('footTxt').textContent=tt('Cadangan dan panduan sahaja. Rujuk penasihat kewangan dan pihak berkuasa cukai.','Suggestions and guidance only. Consult your financial adviser and the tax authority.');
  $('logoSub').textContent=tt('Pendapatan · Pelepasan · Cukai','Income · Reliefs · Tax');
  ['langA','langM'].forEach(id=>{$(id).innerHTML=`<button data-lang="en" class="${lang==='en'?'on':''}">EN</button><button data-lang="ms" class="${lang==='ms'?'on':''}">BM</button>`});$('sync').textContent=tt(syncMs,syncEn)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('cukaiku_lang',lang)}catch(x){}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-setStatic();render();if($('tcw').style.display==='flex')showTerms(!localStorage.getItem('sm_terms'))});
+setStatic();render();if($('front').style.display==='block')showFront();if($('tcw').style.display==='flex')showTerms(false)});
 
+const DISC={ms:'Aplikasi ini hanya memberi cadangan dan panduan. Ia bukan nasihat cukai, kewangan atau undang-undang. Pengguna perlu merujuk kepada penasihat kewangan masing-masing dan merujuk kepada pihak berkuasa cukai untuk mengesahkan kesahihan maklumat.',en:'This app provides suggestions and guidance only. It is not tax, financial or legal advice. Users must consult their own financial adviser and refer to the tax authority to verify the accuracy of any information.'};
 const TERMS={en:[
-['1. Guidance only','SALARY MANAGEMENT is a guide to help you organise income, expenses, reliefs and receipts. It is not tax, legal, accounting or financial advice, and it does not replace the official LHDN rules, forms or portal.'],
-['2. Seek professional advice','Tax bands, relief limits, rebates and deductibility rules shown are for reference and may be out of date or incomplete. You must verify them with LHDN and obtain advice from a licensed tax agent, accountant or relevant financial officer before relying on any figure or filing any return.'],
-['3. Your responsibility','You are responsible for the accuracy and completeness of everything you enter, for keeping original receipts and records for the period required by law, and for submitting your own return through MyTax by the due date. This app cannot log in to or submit to e-Filing for you.'],
+['1. Suggestions and guidance only','SALARY MANAGEMENT helps you organise income, expenses, reliefs and receipts and gives an estimate of tax. Everything shown is a suggestion and guide only. It is not tax, legal, accounting or financial advice.'],
+['2. Consult your adviser and the authority','Tax bands, relief limits, rebates and deduction rules shown are for reference and may be out of date or incomplete. You must consult your own financial adviser, tax agent or accountant, and refer to the tax authority, to verify any figure before relying on it.'],
+['3. Your responsibility','You are responsible for the accuracy of everything you enter, for keeping original receipts and records for the period required by law, and for submitting your own tax return. This app does not submit any return on your behalf and is not connected to any government system.'],
 ['4. Automatic reading of documents','Reading of PDF statements and any suggested amounts may be incorrect. Always check each figure against the original document before saving.'],
-['5. Limitation of liability','To the fullest extent permitted by law, we are not responsible or liable for any damage, loss, penalty, tax underpayment, data loss or other consequence, whether direct or indirect, arising during or after your use of this application or your reliance on its results.'],
-['6. Your data and files','Data and files you add are stored in your own account or browser. You are responsible for keeping backups and for the safety of your device and account. Do not upload documents you are not entitled to keep or share.'],
-['7. Changes','These terms and the app may change at any time. Continued use means you accept the updated terms.']],
+['5. Advertising and Premium','The free version shows advertisements. Premium removes advertisements. Premium does not change the accuracy of any calculation and does not provide professional advice.'],
+['6. Limitation of liability','To the fullest extent permitted by law, we are not liable for any damage, loss, penalty, tax underpayment, data loss or other consequence, direct or indirect, arising from your use of this app or reliance on its results.'],
+['7. Your data','Your data and files are stored on your device only. You are responsible for backups. You can export or delete all data at any time in Settings.'],
+['8. Changes','These terms and the app may change at any time. Continued use means you accept the updated terms.']],
 ms:[
-['1. Panduan sahaja','SALARY MANAGEMENT ialah panduan untuk membantu anda menyusun pendapatan, perbelanjaan, pelepasan dan resit. Ia bukan nasihat cukai, undang-undang, perakaunan atau kewangan, dan tidak menggantikan peraturan, borang atau portal rasmi LHDN.'],
-['2. Dapatkan nasihat profesional','Jadual cukai, had pelepasan, rebat dan peraturan potongan yang dipaparkan adalah untuk rujukan dan mungkin tidak terkini atau tidak lengkap. Anda perlu mengesahkannya dengan LHDN dan mendapatkan nasihat daripada ejen cukai berlesen, akauntan atau pegawai kewangan yang berkaitan sebelum bergantung pada sebarang angka atau menghantar sebarang borang.'],
-['3. Tanggungjawab anda','Anda bertanggungjawab atas ketepatan dan kelengkapan semua maklumat yang dimasukkan, menyimpan resit asal dan rekod untuk tempoh yang ditetapkan undang-undang, dan menghantar borang sendiri melalui MyTax sebelum tarikh akhir. Aplikasi ini tidak boleh log masuk atau menghantar ke e-Filing bagi pihak anda.'],
+['1. Cadangan dan panduan sahaja','SALARY MANAGEMENT membantu anda menyusun pendapatan, perbelanjaan, pelepasan dan resit serta memberi anggaran cukai. Semua yang dipaparkan ialah cadangan dan panduan sahaja. Ia bukan nasihat cukai, undang-undang, perakaunan atau kewangan.'],
+['2. Rujuk penasihat dan pihak berkuasa','Jadual cukai, had pelepasan, rebat dan peraturan potongan yang dipaparkan adalah untuk rujukan dan mungkin tidak terkini atau tidak lengkap. Anda perlu merujuk kepada penasihat kewangan, ejen cukai atau akauntan masing-masing, dan merujuk kepada pihak berkuasa cukai, untuk mengesahkan sebarang angka sebelum bergantung padanya.'],
+['3. Tanggungjawab anda','Anda bertanggungjawab atas ketepatan semua maklumat yang dimasukkan, menyimpan resit asal dan rekod untuk tempoh yang ditetapkan undang-undang, dan menghantar borang cukai anda sendiri. Aplikasi ini tidak menghantar sebarang borang bagi pihak anda dan tidak berhubung dengan mana-mana sistem kerajaan.'],
 ['4. Bacaan dokumen automatik','Bacaan penyata PDF dan jumlah cadangan mungkin tidak tepat. Sentiasa semak setiap angka dengan dokumen asal sebelum menyimpan.'],
-['5. Had tanggungjawab','Setakat yang dibenarkan undang-undang, pihak kami tidak bertanggungjawab ke atas sebarang kerosakan, kehilangan, penalti, kurang bayar cukai, kehilangan data atau akibat lain, secara langsung atau tidak langsung, semasa atau setelah menggunakan aplikasi ini atau bergantung pada hasilnya.'],
-['6. Data dan fail anda','Data dan fail yang anda tambah disimpan dalam akaun atau pelayar anda sendiri. Anda bertanggungjawab membuat sandaran serta menjaga keselamatan peranti dan akaun. Jangan muat naik dokumen yang anda tiada hak untuk simpan atau kongsi.'],
-['7. Perubahan','Terma ini dan aplikasi boleh berubah pada bila-bila masa. Penggunaan berterusan bermakna anda menerima terma yang dikemas kini.']]};
+['5. Iklan dan Premium','Versi percuma memaparkan iklan. Premium membuang iklan. Premium tidak mengubah ketepatan pengiraan dan tidak memberi nasihat profesional.'],
+['6. Had tanggungjawab','Setakat yang dibenarkan undang-undang, pihak kami tidak bertanggungjawab ke atas sebarang kerosakan, kehilangan, penalti, kurang bayar cukai, kehilangan data atau akibat lain, secara langsung atau tidak langsung, akibat penggunaan aplikasi ini atau bergantung pada hasilnya.'],
+['7. Data anda','Data dan fail anda disimpan pada peranti anda sahaja. Anda bertanggungjawab membuat sandaran. Anda boleh eksport atau padam semua data pada bila-bila masa di Tetapan.'],
+['8. Perubahan','Terma ini dan aplikasi boleh berubah pada bila-bila masa. Penggunaan berterusan bermakna anda menerima terma yang dikemas kini.']]};
 function showTerms(first){
  const T=TERMS[lang==='en'?'en':'ms'];
  $('tcH').textContent=tt('Terma dan Syarat','Terms & Conditions');
- $('tcT').innerHTML=`<div class="alert" style="margin-bottom:8px">${tt('Aplikasi ini ialah panduan sahaja. Dapatkan nasihat kewangan daripada pegawai yang berkaitan. Pihak kami tidak bertanggungjawab atas kerosakan atau kehilangan semasa atau setelah menggunakan aplikasi ini.','This app is a guide only. Obtain financial advice from the relevant officer. We are not responsible for any damage or loss during or after using this application.')}</div>`+T.map(([h,p])=>`<h4>${esc(h)}</h4><div>${esc(p)}</div>`).join('');
+ $('tcT').innerHTML=`<div class="alert" style="margin-bottom:8px">${esc(DISC[lang==='en'?'en':'ms'])}}</div>`+T.map(([h,p])=>`<h4>${esc(h)}</h4><div>${esc(p)}</div>`).join('');
  $('tcF').innerHTML=first?`<button class="btn" data-act="tcOk">${tt('Saya Faham dan Terima','I Understand and Accept')}</button>`:`<button class="btn" data-act="tcClose">${tt('Tutup','Close')}</button>`;
  $('tcw').style.display='flex'}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('sm_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -237,9 +286,12 @@ const IC={
  list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
  loan:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6',
  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
- doc:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8'};
+ doc:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8',
+ gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
+ chart:'M3 3v18h18 M7 15l4-4 3 3 5-6',
+ lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4'};
 const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
-const PAGES=[['dashboard','Dashboard','home'],['profil','Profil','user'],['rekod','Rekod','list'],['ansuran','Ansuran Rumah','loan'],['pelepasan','Pelepasan','shield'],['laporan','Laporan','doc'],['kadar','Kadar & Had','sliders']];
+const PAGES=[['dashboard','Dashboard','home'],['profil','Profil','user'],['rekod','Rekod','list'],['ansuran','Ansuran Rumah','loan'],['pelepasan','Pelepasan','shield'],['laporan','Laporan','doc'],['kadar','Kadar & Had','sliders'],['tetapan','Tetapan','gear']];
 
 // ================= STATE =================
 const def=()=>({profile:{diriOku:false,pasanganOku:false,anak18:0,anakOku:0,nama:'',ya:2026,adaGaji:true,majikan:'',gaji:0,bulan:12,kerajaan:false,sumber:[],pasangan:false,anak:0,pcb:0,cp500:0,elaun:0},ledger:[],loans:[],reliefs:[],cfg:{}});
@@ -295,7 +347,7 @@ function vKadar(){
  const c=CF(),y=S.profile.ya,custom=!!(S.cfg&&S.cfg[y]);const rels=REL.filter(r=>!r.rebat);
  return head(tt('Kadar & Had','Tax Rates & Limits'),tt('Tahun taksiran ','Tax year ')+y+tt('. Kemas kini daripada PDF atau ubah sendiri.','. Update from a PDF or edit manually.'),`<span class="pill">${custom?tt('Tersuai','Customised'):tt('Lalai (rujukan)','Default (reference)')}</span>`)+`
  <div class="card"><h3>${tt('Kemas kini daripada PDF','Update from PDF')}</h3>
-  <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">${tt('Pilih PDF kadar cukai atau senarai pelepasan LHDN','Choose an LHDN tax rate or relief list PDF')}</div><input type="file" id="kPdf" accept="application/pdf"><div class="note" id="kSt">${tt('Aplikasi cuba kesan kadar cukai dan had pelepasan. Anda semak perubahan sebelum ia digunakan.','The app tries to detect tax rates and relief limits. You review the changes before they are applied.')}</div></div>
+  <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">${tt('Pilih PDF kadar cukai atau senarai pelepasan rasmi','Choose an official tax rate or relief list PDF')}</div><input type="file" id="kPdf" accept="application/pdf"><div class="note" id="kSt">${tt('Aplikasi cuba kesan kadar cukai dan had pelepasan. Anda semak perubahan sebelum ia digunakan.','The app tries to detect tax rates and relief limits. You review the changes before they are applied.')}</div></div>
   <div id="kDiff"></div></div>
  <div class="grid g2" style="margin-top:14px">
  <div class="card"><h3>${tt('Kadar cukai (penduduk)','Tax rates (resident)')}</h3><div class="scroll"><table><tr><th>${tt('Sehingga (RM)','Up to (RM)')}</th><th>${tt('Kadar (%)','Rate (%)')}</th></tr>
@@ -309,7 +361,7 @@ function vKadar(){
   <tr><td>${tt('Individu OKU (tambahan)','Individual with disability (extra)')}</td><td><input type="number" min="0" data-cfg="oku" value="${c.oku}"></td></tr>
   <tr><td>${tt('Pasangan OKU (tambahan)','Spouse with disability (extra)')}</td><td><input type="number" min="0" data-cfg="pOku" value="${c.pOku}"></td></tr>
   ${rels.map(r=>`<tr><td>${esc(trs(r.t))}</td><td><input type="number" min="0" data-cfg="rel:${r.id}" value="${lim(r)}"></td></tr>`).join('')}</table></div></div></div>
- <div class="card" style="margin-top:14px"><div class="note" style="margin:0 0 10px">${tt('Sumber: ','Source: ')}${esc(c.src||tt('rujukan lalai dalam apps','built-in reference'))}. ${tt('Sentiasa sahkan dengan penerbitan rasmi LHDN. Rebat individu RM400 dan zakat kekal seperti sedia ada.','Always verify against official LHDN publications. The RM400 individual rebate and zakat stay as they are.')}</div>
+ <div class="card" style="margin-top:14px"><div class="note" style="margin:0 0 10px">${tt('Sumber: ','Source: ')}${esc(c.src||tt('rujukan lalai dalam apps','built-in reference'))}. ${tt('Sentiasa sahkan dengan penerbitan rasmi pihak berkuasa cukai. Rebat individu RM400 dan zakat kekal seperti sedia ada.','Always verify against official tax authority publications. The RM400 individual rebate and zakat stay as they are.')}</div>
   ${custom?`<button class="btn del sm" data-act="kreset">${tt('Set semula ke lalai','Reset to default')}</button>`:''}</div>`}
 const RELK=[['kwsp',/\bEPF\b|KWSP|Employees Provident/i],['hayat',/life insurance|insurans hayat/i],['socso',/SOCSO|PERKESO/i],['insur',/education (?:and|or) medical insurance|medical (?:and|or) education insurance|insurans pendidikan dan perubatan/i],['prs',/deferred annuity|private retirement|\bPRS\b/i],['didik',/education fees|yuran pengajian|self[- ]enhancement|upskilling/i],['medik',/medical examination|full medical|vaccination|pemeriksaan kesihatan|vaksinasi/i],['ibubapa',/medical expenses for parents|parents? (?:and|or) grandparents|perubatan ibu bapa/i],['gaya',/lifestyle|gaya hidup/i],['kanak',/child ?care|kindergarten|taska|tadika/i],['sspn',/SSPN/i]];
 function amtAfter(t,i,len=140){const sub=t.slice(i,i+len);const re=/(\d{1,3}(?:,\d{3})+|\d{3,6})(?![\d,]*\.\d)/g;let m;while((m=re.exec(sub))){const raw=m[1],n=+raw.replace(/,/g,'');if(!raw.includes(',')&&n>=1990&&n<=2045)continue;if(n<100)continue;return n}return null}
@@ -354,9 +406,9 @@ let page='dashboard';
 function go(p){page=PAGES.find(x=>x[0]===p)?p:'dashboard';render()}
 function renderNav(){
  $('nav').innerHTML=PAGES.map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}<span>${t}</span></a>`).join('');
- $('mbar').innerHTML=PAGES.map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}${t.split(' ')[0]}</a>`).join('');applyLang($('nav'));applyLang($('mbar'));
+ $('mbar').innerHTML=PAGES.filter(x=>x[0]!=='kadar'&&x[0]!=='tetapan').map(([id,t,i])=>`<a href="#${id}" class="${id===page?'on':''}">${svg(i)}${t.split(' ')[0]}</a>`).join('');applyLang($('nav'));applyLang($('mbar'));
 }
-function render(){renderNav();const v={kadar:vKadar,dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap}[page];$('view').innerHTML=v();applyLang($('view'));labelTables($('view'));window.scrollTo(0,0);if(page==='rekod')syncKat()}
+function render(){renderNav();const v={kadar:vKadar,dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap,tetapan:vTetapan}[page];$('view').innerHTML=v()+adSlot(page);Ads.page(page);applyLang($('view'));labelTables($('view'));window.scrollTo(0,0);if(page==='rekod')syncKat()}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const head=(t,s,r='')=>`<div class="head"><div><h1>${t}</h1><p>${s}</p></div>${r}</div>`;
 
@@ -373,7 +425,7 @@ function vDash(){
   ['ansuran','Imbas penyata ansuran rumah',S.loans.length>0],
   ['pelepasan','Muat naik resit pelepasan',S.reliefs.length>0],
   ['laporan','Semak dan jana laporan tahunan',false]];
- return head('Selamat datang'+(p.nama?', '+esc(p.nama):''),`Tahun taksiran ${p.ya} · Pendapatan 1 Jan - 31 Dis ${p.ya}`,`<span class="pill">Borang dijangka: ${k.adaBiz?'e-B (ada perniagaan)':'e-BE'}</span>`)+`
+ return head('Selamat datang'+(p.nama?', '+esc(p.nama):''),`Tahun taksiran ${p.ya} · Pendapatan 1 Jan - 31 Dis ${p.ya}`,`<span class="pill">${k.adaBiz?tt('Gaji dan perniagaan','Salary and business'):tt('Gaji sahaja','Salary only')}</span>`)+`
  <div class="grid g4">
   <div class="card kpi dark"><div class="l">Jumlah pendapatan kasar</div><div class="n">${fmt(k.kasar)}</div></div>
   <div class="card kpi"><div class="l">Pendapatan bercukai</div><div class="n">${fmt(k.ci)}</div></div>
@@ -386,6 +438,7 @@ function vDash(){
    ${S.ledger.length?'':'<div class="note">Belum ada rekod. Tambah di halaman Rekod.</div>'}</div>
   <div class="card"><h3>Senarai semak</h3><div class="steps">${steps.map(([id,t,d],i)=>`<a class="step ${d?'ok':''}" href="#${id}"><span class="d">${d?'✓':''}</span>${t}</a>`).join('')}</div></div>
  </div>
+ <div class="info" style="margin-top:14px">${esc(DISC[lang==='en'?'en':'ms'])}</div>
  <div class="card" style="margin-top:14px"><h3>Pecahan pendapatan bersih</h3><div class="scroll"><table>
   <tr><th>Sumber</th><th class="r">Kasar</th><th class="r">Tolakan</th><th class="r">Bersih</th></tr>
   <tr><td>Gaji</td><td class="r">${fmt(k.gaji)}</td><td class="r">-</td><td class="r">${fmt(k.gaji)}</td></tr>
@@ -395,7 +448,7 @@ function vDash(){
 }
 
 // ================= PROFIL =================
-function yaWarn(){const y=S.profile.ya;return ((y<2025||y>2026)&&!(S.cfg&&S.cfg[y]))?'<div class="alert" style="margin-top:10px">Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi LHDN.</div>':''}
+function yaWarn(){const y=S.profile.ya;return ((y<2025||y>2026)&&!(S.cfg&&S.cfg[y]))?'<div class="alert" style="margin-top:10px">Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi pihak berkuasa cukai.</div>':''}
 function vProfil(){
  const p=S.profile;
  return head('Profil pendapatan','Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.')+`
@@ -423,7 +476,7 @@ function vProfil(){
   <div class="chips">${SUMBER.map(s=>`<span class="chip ${p.sumber.includes(s.id)?'on':''}" data-act="sumber" data-id="${s.id}">${s.t}</span>`).join('')}</div>
   <div class="f2" style="margin-top:6px"><div><label>Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)</label><input type="number" min="0" step="0.01" data-bind="elaun" data-num="1" value="${p.elaun||''}"></div>
   <div><label>PCB / MTD dibayar sepanjang tahun (RM)</label><input type="number" min="0" step="0.01" data-bind="pcb" data-num="1" value="${p.pcb||''}"></div>
-  <div><label>CP500 / ansuran sendiri dibayar (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`;
+  <div><label>Ansuran cukai dibayar sendiri (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`;
 }
 
 // ================= REKOD =================
@@ -503,7 +556,7 @@ function vRel(){
   const x=k.rel[r.id];const pc=Math.min(100,x.s/lim(r)*100);
   return `<tr><td>${r.t}<div class="note" style="margin:0">${r.n}</div></td><td class="r">${fmt(lim(r))}</td><td class="r">${fmt(x.s)}</td><td class="r"><b>${fmt(x.dituntut)}</b></td><td><div class="bar ${pc>=100?'full':''}"><i style="width:${pc}%"></i></div></td></tr>`}).join('')}
  <tr class="tot"><td colspan="3">Rebat individu RM400 (jika pendapatan bercukai ≤ RM35,000)</td><td class="r">${fmt(k.rebatI)}</td><td></td></tr></table></div>
- <div class="note">Had ialah rujukan dan perlu disahkan dengan senarai rasmi LHDN untuk tahun taksiran anda.</div></div>
+ <div class="note">Had ialah rujukan dan perlu disahkan dengan senarai rasmi pihak berkuasa cukai untuk tahun taksiran anda.</div></div>
  <div class="card" style="margin-top:14px"><h3>Simpanan resit<input id="cari" placeholder="Cari nama, perihal atau tarikh" value="${esc(fCari)}" style="max-width:260px"></h3>
  ${rows.map(r=>{const l=S.reliefs.filter(x=>x.kat===r.id&&(!q||(x.nota+x.tgl+x.files.map(f=>f.name).join(' ')).toLowerCase().includes(q)));if(!l.length)return '';
  return `<div style="margin-bottom:14px"><div class="badge b-ok" style="background:var(--navy);color:#fff;font-size:12px;padding:4px 12px;text-transform:uppercase;letter-spacing:.5px">${r.t}</div>${l.sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(x=>`<div class="rec"><div><b>${fmt(x.amaun)}</b> · ${esc(x.tgl)}<div class="note" style="margin:0">${esc(x.nota)}</div><div>${x.files.map(f=>f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener" class="note">${esc(f.name)}</a>`:f.local?`<a href="#" class="note" data-act="openf" data-id="${esc(f.id)}" data-t="${esc(f.type)}">${esc(f.name)}</a>`:`<span class="note">${esc(f.name)}</span>`).join(' · ')}</div></div><button class="btn del sm" data-act="delRel" data-id="${x.id}">Padam</button></div>`).join('')}</div>`}).join('')||'<div class="note">Belum ada resit.</div>'}</div>`;
@@ -513,19 +566,19 @@ function vRel(){
 function vLap(){
  const k=kira(),p=S.profile;
  const R=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td class="r">${b}</td></tr>`;
- return head('Laporan & pelaporan LHDN','Semak angka sebelum isi e-Filing di MyTax. Jana PDF untuk simpanan.',`<span class="pill">${k.adaBiz?'e-B':'e-BE'} · YA ${p.ya}</span>`)+`
- ${yaWarn()}<div class="alert" style="margin-bottom:14px">Aplikasi ini ialah panduan sahaja; dapatkan nasihat pegawai kewangan yang berkaitan. Aplikasi ini tidak boleh login atau hantar ke e-Filing bagi pihak anda. Salin angka dan hantar sendiri melalui MyTax. Jadual cukai dan had relief ialah rujukan dan perlu disahkan.</div>
+ return head('Laporan cukai','Semak angka sebagai panduan. Jana PDF untuk simpanan.',`<span class="pill">YA ${p.ya}</span>`)+`
+ ${yaWarn()}<div class="alert" style="margin-bottom:14px">Aplikasi ini hanya memberi cadangan dan panduan. Sila rujuk penasihat kewangan anda dan pihak berkuasa cukai untuk mengesahkan kesahihan maklumat. Aplikasi ini tidak menghantar sebarang borang cukai bagi pihak anda.</div>
  <div class="grid g2"><div class="card"><h3>${tt('Anggaran cukai anda','Your tax estimate')}</h3><div class="scroll"><table>
   ${R('A. Gaji',fmt(k.gaji))}${R('B. Sewa bersih (4d)',fmt(k.sewaBersih))}${R('C. Perniagaan bersih',fmt(k.bizBersih))}
   ${R('Jumlah pendapatan',fmt(k.jumlah),'tot')}${R('Tolak: relief individu',fmt(CF().ind))}${R('Tolak: pelepasan lain',fmt(k.relTotal+k.pasangan+k.anak+k.extra))}
   ${R('Pendapatan bercukai',fmt(k.ci),'tot')}${R('Cukai sebelum rebat',fmt(k.cukai))}${R('Tolak: rebat individu',fmt(k.rebatI))}${R('Tolak: rebat zakat',fmt(k.zakat))}
-  ${R('Cukai perlu dibayar',fmt(k.payable),'tot')}${R('Tolak: PCB / CP500',fmt(k.bayar))}${R(k.baki>=0?'Baki perlu bayar':'Lebihan bayaran',fmt(Math.abs(k.baki)),'tot')}</table></div></div>
- <div class="card"><h3>Pra-isi e-Filing</h3><div class="info" id="sumTxt" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(ringkasan(k))}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="salin">Salin ringkasan</button><a class="btn sec" style="text-decoration:none" href="https://mytax.hasil.gov.my" target="_blank" rel="noopener">Buka MyTax</a></div></div></div>
+  ${R('Cukai perlu dibayar',fmt(k.payable),'tot')}${R('Tolak: PCB / ansuran cukai',fmt(k.bayar))}${R(k.baki>=0?'Baki perlu bayar':'Lebihan bayaran',fmt(Math.abs(k.baki)),'tot')}</table></div></div>
+ <div class="card"><h3>Ringkasan rujukan</h3><div class="info" id="sumTxt" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(ringkasan(k))}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="salin">Salin ringkasan</button></div></div></div>
  ${(()=>{const Z=senaraiRelief(k),tb=(rows,hasS)=>`<div class="scroll"><table data-ns="1" style="font-size:12.5px"><tr><th>${tt('Perkara','Item')}</th><th class="r">${tt('Had (RM)','Limit (RM)')}</th>${hasS?`<th class="r">${tt('Resit','Receipts')}</th>`:''}<th class="r">${tt('Dituntut','Claimed')}</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${fmt(r[1])}</td>${hasS?`<td class="r">${fmt(r[3])}</td>`:''}<td class="r"><b>${fmt(r[2])}</b></td></tr>`).join('')}</table></div>`;
  return `<div class="grid g2" style="margin-top:14px"><div class="card"><h3>${tt('Pelepasan diri dan keluarga','Personal and family reliefs')}</h3>${tb(Z.A,false)}<div class="note">${tt('Ubah di halaman Profil (pasangan, anak, OKU).','Change these in Profile (spouse, children, disability).')}</div></div>
  <div class="card"><h3>${tt('Pelepasan lain (dengan resit)','Other reliefs (with receipts)')}</h3>${tb(Z.B,true)}<div class="note">${tt('Gaya hidup: buku, gajet, sukan, bil internet. Tambah resit di halaman Pelepasan. Rebat zakat ditolak daripada cukai.','Lifestyle: books, gadgets, sports, internet bills. Add receipts in Reliefs. Zakat is a rebate against tax.')}</div></div></div>
- <div class="card" style="margin-top:14px"><div class="row" style="display:flex;justify-content:space-between;font-weight:800;color:var(--navy)"><span>${tt('Jumlah pelepasan','Total reliefs')}</span><span>${fmt(k.relief)}</span></div><div class="note">${tt('Susunan hampir sama dengan bahagian pelepasan di MyTax (e-BE / e-B). Semak nama dan nombor ruangan dengan borang sebenar sebelum isi.','The order follows the reliefs section in MyTax (e-BE / e-B). Check names and field numbers against the actual form before filing.')}</div></div>`})()}
+ <div class="card" style="margin-top:14px"><div class="row" style="display:flex;justify-content:space-between;font-weight:800;color:var(--navy)"><span>${tt('Jumlah pelepasan','Total reliefs')}</span><span>${fmt(k.relief)}</span></div><div class="note">${tt('Senarai ini ialah panduan. Semak nama dan had setiap pelepasan dengan pihak berkuasa cukai.','This list is a guide. Check each relief name and limit with the tax authority.')}</div></div>`})()}
  <div class="card" style="margin-top:14px"><h3>Jana dokumen PDF</h3><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="pdf" data-m="tahunan">Laporan tahunan (cetak dan simpan)</button><button class="btn sec" data-act="pdf" data-m="resit">Resit mengikut kategori</button></div><div class="note" id="pdfSt">Simpan dokumen sekurang-kurangnya tujuh tahun. Cetak dari pembaca PDF anda.</div></div>`;
 }
 const ORD=['ibubapa','alat','didik','serius','medik','gaya','susu','kanak','sspn','prs','insur','hayat','kwsp','socso','ev'];
@@ -539,10 +592,10 @@ function senaraiRelief(k){const C=CF(),p=S.profile,n=Math.max(0,+p.anak||0),n18=
   [tt('Anak OKU (tambahan)','Children with disability (extra)')+' x'+nO,C.cOku,k.xt.cOku]];
  const B=ORD.concat(['nafkah']).map(id=>REL.find(r=>r.id===id)).filter(r=>r&&!(p.kerajaan&&r.gov)).map(r=>[trs(r.t),lim(r),k.rel[r.id].dituntut,k.rel[r.id].s]);
  return {A,B,all:A.concat(B)}}
-function ringkasan(k){const p=S.profile,l=(ms,en,v)=>tt(ms,en)+': '+v;return [tt('RINGKASAN CUKAI DRAF - YA ','DRAFT TAX SUMMARY - YA ')+p.ya,tt('Borang: ','Form: ')+(k.adaBiz?tt('e-B (ada perniagaan)','e-B (with business)'):'e-BE')+tt(' (sahkan di MyTax)',' (confirm in MyTax)'),'',
+function ringkasan(k){const p=S.profile,l=(ms,en,v)=>tt(ms,en)+': '+v;return [tt('RINGKASAN CUKAI DRAF - YA ','DRAFT TAX SUMMARY - YA ')+p.ya,tt('Jenis: ','Type: ')+(k.adaBiz?tt('Gaji dan perniagaan','Salary and business'):tt('Gaji sahaja','Salary only')),'',
  l('Pendapatan gaji','Salary income',fmt(k.gaji)),l('Sewa kasar','Gross rental',fmt(k.sewaK)),l('Tolakan sewa (termasuk faedah rumah)','Rental deductions (incl. home loan interest)',fmt(k.sewaB+k.faedahRumah)),l('Sewa bersih','Net rental',fmt(k.sewaBersih)),
  l('Perniagaan kasar','Gross business',fmt(k.bizK)),l('Tolakan perniagaan (termasuk elaun modal)','Business deductions (incl. capital allowance)',fmt(k.bizB+(+p.elaun||0))),l('Perniagaan bersih','Net business',fmt(k.bizBersih)),'',
- l('Jumlah pendapatan','Total income',fmt(k.jumlah)),l('Jumlah relief','Total relief',fmt(k.relief)),...senaraiRelief(k).all.filter(x=>x[2]>0).map(x=>'  - '+x[0]+': '+fmt(x[2])),l('Pendapatan bercukai','Chargeable income',fmt(k.ci)),l('Cukai','Tax',fmt(k.cukai)),l('Rebat individu','Individual rebate',fmt(k.rebatI)),l('Rebat zakat','Zakat rebate',fmt(k.zakat)),l('Cukai perlu dibayar','Tax payable',fmt(k.payable)),'PCB/CP500: '+fmt(k.bayar),l('Baki','Balance',fmt(k.baki))].join('\n')}
+ l('Jumlah pendapatan','Total income',fmt(k.jumlah)),l('Jumlah relief','Total relief',fmt(k.relief)),...senaraiRelief(k).all.filter(x=>x[2]>0).map(x=>'  - '+x[0]+': '+fmt(x[2])),l('Pendapatan bercukai','Chargeable income',fmt(k.ci)),l('Cukai','Tax',fmt(k.cukai)),l('Rebat individu','Individual rebate',fmt(k.rebatI)),l('Rebat zakat','Zakat rebate',fmt(k.zakat)),l('Cukai perlu dibayar','Tax payable',fmt(k.payable)),l('PCB / ansuran cukai','PCB / tax instalments',fmt(k.bayar)),l('Baki','Balance',fmt(k.baki))].join('\n')}
 
 // ================= PDF =================
 async function jsPdf(){if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');return window.jspdf.jsPDF}
@@ -558,7 +611,7 @@ async function binaPdf(mode){
  const L=(a,b,bold)=>{nb(6);d.setFont('helvetica',bold?'bold':'normal');d.text(String(a),17,y);if(b!=null)d.text(String(b),193,y,{align:'right'});y+=6};
  if(mode==='tahunan'){
   H('1. '+tt('Ringkasan pendapatan','Income summary'));L(tt('Gaji','Salary'),fmt(k.gaji));L(tt('Sewa bersih','Net rental income'),fmt(k.sewaBersih));L(tt('Perniagaan bersih','Net business income'),fmt(k.bizBersih));L(tt('Jumlah pendapatan','Total income'),fmt(k.jumlah),1);y+=3;
-  H('2. '+tt('Pengiraan cukai','Tax computation'));L(tt('Relief individu','Individual relief'),fmt(CF().ind));L(tt('Pelepasan lain','Other reliefs'),fmt(k.relTotal+k.pasangan+k.anak+k.extra));senaraiRelief(k).all.filter(x=>x[2]>0).forEach(x=>L('   '+x[0],fmt(x[2])));L(tt('Pendapatan bercukai','Chargeable income'),fmt(k.ci),1);L(tt('Cukai sebelum rebat','Tax before rebates'),fmt(k.cukai));L(tt('Rebat individu','Individual rebate'),fmt(k.rebatI));L(tt('Rebat zakat','Zakat rebate'),fmt(k.zakat));L(tt('Cukai perlu dibayar','Tax payable'),fmt(k.payable),1);L('PCB / CP500',fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
+  H('2. '+tt('Pengiraan cukai','Tax computation'));L(tt('Relief individu','Individual relief'),fmt(CF().ind));L(tt('Pelepasan lain','Other reliefs'),fmt(k.relTotal+k.pasangan+k.anak+k.extra));senaraiRelief(k).all.filter(x=>x[2]>0).forEach(x=>L('   '+x[0],fmt(x[2])));L(tt('Pendapatan bercukai','Chargeable income'),fmt(k.ci),1);L(tt('Cukai sebelum rebat','Tax before rebates'),fmt(k.cukai));L(tt('Rebat individu','Individual rebate'),fmt(k.rebatI));L(tt('Rebat zakat','Zakat rebate'),fmt(k.zakat));L(tt('Cukai perlu dibayar','Tax payable'),fmt(k.payable),1);L(tt('PCB / ansuran cukai','PCB / tax instalments'),fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
   H('3. '+tt('Ansuran rumah','Home loan'));const tf=S.loans.reduce((a,l)=>a+l.faedah,0),tp=S.loans.reduce((a,l)=>a+l.prinsipal,0);L(tt('Jumlah faedah','Total interest'),fmt(tf));L(tt('Jumlah prinsipal','Total principal'),fmt(tp));y+=3;
   H('4. '+tt('Ringkasan pelepasan','Relief summary'));REL.forEach(r=>{if(p.kerajaan&&r.gov)return;const n=S.reliefs.filter(x=>x.kat===r.id).length;L(`${trs(r.t)} (${n} ${tt('resit','receipts')})`,fmt(r.rebat?k.zakatD:k.rel[r.id].s)+(r.rebat?'':'  / '+tt('had','limit')+' '+fmt(lim(r))))});
   d.addPage();y=18;
@@ -571,15 +624,144 @@ async function binaPdf(mode){
    for(const f of x.files){nb(6);d.setTextColor(91,107,125);d.text('   '+tt('Fail: ','File: ')+f.name,17,y);d.setTextColor(15,34,56);y+=5;
     if((f.url||f.local)&&/^image\/(png|jpe?g)$/.test(f.type||'')){try{const im=f.local?await new Promise(async(res,rej)=>{const b=await idbGet(f.id);const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)}):await blobUrlData(f.url),pr=d.getImageProperties(im),w=70,h=Math.min(90,w*pr.height/pr.width);nb(h+4);d.addImage(im,/png/.test(f.type)?'PNG':'JPEG',20,y,w,h);y+=h+4}catch(e){}}}}
   y+=3}
- const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,130,145);d.text(tt('Dokumen draf untuk rujukan. Semak dengan LHDN atau akauntan.','Draft document for reference. Check with LHDN or an accountant.')+'  '+tt('Halaman','Page')+' '+i+'/'+n,105,292,{align:'center'})}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,130,145);d.text(tt('Cadangan dan panduan sahaja. Rujuk penasihat kewangan dan pihak berkuasa cukai.','Suggestions and guidance only. Consult your financial adviser and the tax authority.')+'  '+tt('Halaman','Page')+' '+i+'/'+n,105,292,{align:'center'})}
  return d.output('arraybuffer');
 }
 async function janaPdf(m){
  const st=$('pdfSt');st.textContent=tt('Menjana PDF...','Generating PDF...');
  try{const data=await binaPdf(m);
   const fn=m==='tahunan'?`Annual_Report_YA${S.profile.ya}.pdf`:`Relief_Receipts_YA${S.profile.ya}.pdf`;
-  if(dlR)await dlR.save({filename:fn,data});else saveBlob(new Blob([data],{type:'application/pdf'}),fn);st.textContent=tt('PDF disimpan.','PDF saved.')}
+  if(dlR)await dlR.save({filename:fn,data});else saveBlob(new Blob([data],{type:'application/pdf'}),fn);st.textContent=tt('PDF disimpan.','PDF saved.');Ads.interstitial()}
  catch(e){st.textContent=e&&e.code==='declined'?tt('Simpanan dibatalkan.','Save cancelled.'):tt('Tidak dapat jana PDF.','Could not generate the PDF.')}}
+
+// ================= TETAPAN, PREMIUM, IKLAN =================
+const APP_VER='1.1.0';
+const CONTACT='dragongalaxy2026@gmail.com';
+const PRIVACY_URL='privacy.html';
+const PREMIUM_ID='sm_premium_noads';      // ID produk dalam konsol IAP Huawei
+let PREMIUM_PRICE='RM9.90';                 // label lalai; harga sebenar dihantar oleh aplikasi Android
+// Sasaran iklan: kandungan berkaitan kewangan peribadi, sesuai untuk dewasa bekerja di Malaysia
+const AD_TARGET={keywords:['personal finance','salary','tax','insurance','savings','investment','property','e-hailing','small business'],contentClassification:'A',childProtection:false,underAgeOfPromise:false,country:'MY'};
+const AD_PAGES=['dashboard','rekod','pelepasan','laporan'];
+const SETK='sm_settings',PREMK='sm_premium';
+const SET=Object.assign({front:true,adPersonal:false},(()=>{try{return JSON.parse(localStorage.getItem(SETK)||'{}')}catch(e){return {}}})());
+function saveSet(){try{localStorage.setItem(SETK,JSON.stringify(SET))}catch(e){}}
+
+// --- Jambatan ke aplikasi Android (WebView). window.SMNative disediakan oleh kod Kotlin. ---
+const Native={
+ has:()=>!!(window.SMNative),
+ call(fn,...a){try{if(window.SMNative&&typeof window.SMNative[fn]==='function')return window.SMNative[fn](...a)}catch(e){}return null},
+ init(){
+  if(!this.has())return;
+  this.call('configureAds',JSON.stringify(Object.assign({personalized:!!SET.adPersonal},AD_TARGET)));
+  this.call('restorePurchases',PREMIUM_ID,false);
+  this.call('queryPrice',PREMIUM_ID);
+  Ads.page(page)}};
+// Aplikasi Android memanggil fungsi ini: smNative('purchase',{ok:true}) / ('restore',{owned:true}) / ('price',{price:'RM9.90'})
+window.smNative=function(type,data){
+ try{if(typeof data==='string')data=JSON.parse(data)}catch(e){}data=data||{};
+ if(type==='purchase'){if(data.ok){Premium.set(true,'iap',data.orderId);toast(tt('Terima kasih! Premium aktif, iklan dibuang.','Thank you! Premium is active, ads removed.'))}else if(data.cancelled){toast(tt('Pembelian dibatalkan.','Purchase cancelled.'))}else toast(tt('Pembelian tidak berjaya. Cuba lagi.','Purchase failed. Please try again.'))}
+ else if(type==='restore'){if(data.owned)Premium.set(true,'iap',data.orderId);else if(data.checked&&Premium.on()&&Premium.src()==='iap')Premium.set(false);if(data.manual)toast(data.owned?tt('Premium dipulihkan.','Premium restored.'):tt('Tiada pembelian Premium ditemui.','No Premium purchase found.'))}
+ else if(type==='price'){if(data.price){PREMIUM_PRICE=data.price;if(page==='tetapan')render()}}};
+
+const Premium={
+ get(){try{return JSON.parse(localStorage.getItem(PREMK)||'null')}catch(e){return null}},
+ on(){const p=this.get();return !!(p&&p.on)},
+ src(){const p=this.get();return p&&p.src},
+ set(v,src,order){try{if(v)localStorage.setItem(PREMK,JSON.stringify({on:true,src:src||'iap',order:order||null,t:new Date().toISOString()}));else localStorage.removeItem(PREMK)}catch(e){}this.refresh();render()},
+ buy(){if(Native.has()){Native.call('purchase',PREMIUM_ID);return}
+  toast(tt('Premium boleh dibeli dalam aplikasi Android (Huawei AppGallery).','Premium can be purchased in the Android app (Huawei AppGallery).'))},
+ restore(){if(Native.has()){Native.call('restorePurchases',PREMIUM_ID,true);return}toast(tt('Pulihkan pembelian tersedia dalam aplikasi Android.','Restore purchases is available in the Android app.'))},
+ refresh(){const t=$('premTag');if(t)t.innerHTML=this.on()?'<span class="prem" style="display:inline-block;background:#F6C343;color:#3d2a00;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;margin-top:4px">PREMIUM</span>':''}};
+
+// --- Iklan ---
+// Dalam aplikasi Android: sepanduk Huawei Ads (Petal Ads) di bawah skrin + iklan antara-halaman selepas jana PDF.
+// Dalam pelayar (GitHub Pages): iklan rumah yang mempromosi aplikasi lain kita.
+const HOUSE=[
+ {t:'MyPrompter',d:{ms:'Teleprompter untuk MC dan pengacara majlis.',en:'Teleprompter for MCs and event hosts.'},c:'#7B2CBF',u:'https://salehudin84-ctrl.github.io/mc-prompter/',i:'M'},
+ {t:'AddMath',d:{ms:'Latihan Matematik Tambahan Tingkatan 4 dan 5.',en:'Additional Mathematics practice for Form 4 and 5.'},c:'#0F7B4F',u:'https://aplikasia.github.io/addmath/',i:'A'}];
+const Ads={
+ last:0,shownAt:Date.now(),
+ page(p){if(!Native.has())return;Native.call('setBanner',(!Premium.on()&&AD_PAGES.includes(p))?'show':'hide')},
+ interstitial(){if(Premium.on()||!Native.has())return;const n=Date.now();if(n-this.shownAt<60000||n-this.last<180000)return;this.last=n;Native.call('showInterstitial')}};
+function adSlot(p){
+ if(Premium.on()||Native.has()||!AD_PAGES.includes(p))return '';
+ const h=HOUSE[(AD_PAGES.indexOf(p))%HOUSE.length];
+ return `<div class="adslot" aria-label="${tt('Iklan','Advertisement')}"><span class="tag">${tt('IKLAN','AD')}</span><a class="ad" href="${esc(h.u)}" target="_blank" rel="noopener sponsored"><span class="ic" style="background:${h.c}">${h.i}</span><span><b>${esc(h.t)}</b><span class="note" style="margin:0;display:block">${esc(h.d[lang==='en'?'en':'ms'])}</span></span></a><button class="rm" data-act="goPrem">${tt('Buang iklan dengan Premium','Remove ads with Premium')} →</button></div>`}
+
+// --- Halaman depan ---
+function showFront(){
+ let acc=false;try{acc=!!localStorage.getItem('sm_terms')}catch(e){}
+ const f=$('front'),F=(i,ms,en,dms,den)=>`<div>${svg(i)}<b>${tt(ms,en)}</b>${tt(dms,den)}</div>`;
+ f.innerHTML=`<div class="in">
+ <div class="top"><span style="font-size:11px;color:#9FC0DE">v${APP_VER}</span><div class="lang">${['en','ms'].map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${l==='en'?'EN':'BM'}</button>`).join('')}</div></div>
+ <div class="brand"><div class="mk">S</div><h1 id="frT">SALARY MANAGEMENT</h1>
+  <p>${tt('Urus gaji, pendapatan sampingan, pelepasan dan anggaran cukai anda dalam satu aplikasi.','Manage your salary, side income, reliefs and tax estimate in one app.')}</p>
+  ${Premium.on()?'<span class="prem">PREMIUM</span>':''}</div>
+ <div class="feat">
+  ${F('list','Rekod pendapatan','Income records','Gaji, sewa, e-hailing dan bisnes kecil.','Salary, rental, e-hailing and small business.')}
+  ${F('shield','Resit pelepasan','Relief receipts','Simpan resit ikut kategori.','Keep receipts by category.')}
+  ${F('chart','Anggaran cukai','Tax estimate','Lihat anggaran cukai tahunan.','See your yearly tax estimate.')}
+  ${F('lock','Data peribadi','Private data','Disimpan dalam telefon anda sahaja.','Stored on your phone only.')}
+ </div>
+ <div class="disc"><h4>${tt('Penafian','Disclaimer')}</h4>${esc(DISC[lang==='en'?'en':'ms'])}</div>
+ ${acc?'':`<label class="agree"><input type="checkbox" id="frOk"><span>${tt('Saya faham bahawa aplikasi ini hanya cadangan dan panduan, dan saya bersetuju dengan','I understand this app gives suggestions and guidance only, and I agree to the')} <a href="#" data-act="terma">${tt('Terma & Syarat','Terms & Conditions')}</a> ${tt('serta','and')} <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tt('Dasar Privasi','Privacy Policy')}</a>.</span></label>`}
+ <button class="go" id="frGo" data-act="frGo" ${acc?'':'disabled'} style="${acc?'margin-top:18px':''}">${acc?tt('TERUSKAN','CONTINUE'):tt('MULA','GET STARTED')}</button>
+ <div class="links"><a href="#" data-act="terma">${tt('Terma & Syarat','Terms & Conditions')}</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tt('Dasar Privasi','Privacy Policy')}</a></div>
+ </div>`;
+ f.style.display='block';document.body.style.overflow='hidden';Native.call('setBanner','hide')}
+function hideFront(){$('front').style.display='none';document.body.style.overflow='';Ads.page(page)}
+
+// --- Halaman Tetapan ---
+function vTetapan(){
+ const pr=Premium.on(),sw=(k,on)=>`<label class="sw"><input type="checkbox" data-set="${k}" ${on?'checked':''}><span></span></label>`;
+ return head(tt('Tetapan','Settings'),tt('Bahasa, Premium, iklan, data dan maklumat aplikasi.','Language, Premium, ads, data and app information.'))+`
+ <div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: tanpa iklan','Premium: no ads')}<span class="pill" style="background:#F6C343;color:#3d2a00">${pr?'✓ PREMIUM':esc(PREMIUM_PRICE)}</span></h3>
+  ${pr?`<div>${tt('Terima kasih kerana menyokong aplikasi ini. Tiada iklan dipaparkan.','Thank you for supporting this app. No ads are shown.')}</div>`:`<ul><li>${tt('Buang semua iklan','Remove all ads')}</li><li>${tt('Bayar sekali, guna selama-lamanya pada akaun Huawei yang sama','Pay once, keep it on the same Huawei account')}</li><li>${tt('Sokong pembangunan aplikasi','Support the app\'s development')}</li></ul>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="buyPrem">${tt('Naik taraf ke Premium','Upgrade to Premium')}</button><button class="btn sec" data-act="restorePrem">${tt('Pulihkan pembelian','Restore purchase')}</button></div>`}
+ </div>
+ <div class="grid g2" style="margin-top:14px">
+ <div class="card"><h3>${tt('Umum','General')}</h3>
+  <div class="setrow"><div>${tt('Bahasa','Language')}</div><div class="chips">${['en','ms'].map(l=>`<button class="chip ${lang===l?'on':''}" data-lang="${l}">${l==='en'?'English':'Bahasa Melayu'}</button>`).join('')}</div></div>
+  <div class="setrow"><div>${tt('Tahun taksiran','Tax year (YA)')}<small>${tt('Boleh ubah di Profil','Can also be changed in Profile')}</small></div><select data-bind="ya" data-num="1" style="width:auto">${Array.from({length:21},(_,i)=>2020+i).map(y=>`<option ${S.profile.ya==y?'selected':''}>${y}</option>`).join('')}</select></div>
+  <div class="setrow"><div>${tt('Halaman depan semasa buka','Front page on launch')}<small>${tt('Paparkan halaman depan setiap kali aplikasi dibuka','Show the front page every time the app opens')}</small></div>${sw('front',SET.front)}</div>
+  <div class="setrow"><div>${tt('Kadar & had cukai','Tax rates & limits')}<small>${tt('Semak atau ubah kadar rujukan','Review or edit reference rates')}</small></div><a class="btn sec sm" href="#kadar" style="text-decoration:none">${tt('Buka','Open')}</a></div>
+ </div>
+ <div class="card"><h3>${tt('Iklan','Ads')}</h3>
+  ${pr?`<div class="note" style="margin:0">${tt('Premium aktif. Tiada iklan.','Premium active. No ads.')}</div>`:`
+  <div class="setrow"><div>${tt('Iklan diperibadikan','Personalised ads')}<small>${tt('Jika dimatikan, iklan masih dipaparkan tetapi tidak berdasarkan minat anda.','If off, ads are still shown but not based on your interests.')}</small></div>${sw('adPersonal',SET.adPersonal)}</div>
+  <div class="note">${tt('Iklan dipaparkan oleh Huawei Ads dalam aplikasi Android. Aplikasi ini tidak menghantar data kewangan anda kepada pengiklan.','Ads are served by Huawei Ads in the Android app. This app never sends your financial data to advertisers.')}</div>`}
+ </div>
+ <div class="card"><h3>${tt('Data anda','Your data')}</h3>
+  <div class="note" style="margin:0 0 6px">${tt('Semua data disimpan dalam peranti ini sahaja. Tiada akaun atau pelayan.','All data is stored on this device only. No account or server.')}</div>
+  <div class="setrow"><div>${tt('Eksport sandaran','Export backup')}<small>${tt('Simpan fail .json (tidak termasuk fail resit)','Save a .json file (receipt files not included)')}</small></div><button class="btn sec sm" data-act="exportData">${tt('Eksport','Export')}</button></div>
+  <div class="setrow"><div>${tt('Import sandaran','Import backup')}<small>${tt('Ganti data semasa dengan fail sandaran','Replace current data with a backup file')}</small></div><label class="btn sec sm" style="margin:0;color:var(--navy)">${tt('Pilih fail','Choose file')}<input type="file" id="impData" accept="application/json,.json" hidden></label></div>
+  <div class="setrow"><div>${tt('Padam semua data','Delete all data')}<small>${tt('Tidak boleh dibatalkan','Cannot be undone')}</small></div><button class="btn del sm" data-act="wipeData">${tt('Padam','Delete')}</button></div>
+ </div>
+ <div class="card"><h3>${tt('Maklumat','About')}</h3>
+  <div class="info" style="margin-bottom:8px">${esc(DISC[lang==='en'?'en':'ms'])}</div>
+  <div class="setrow"><div>${tt('Terma & Syarat','Terms & Conditions')}</div><button class="btn sec sm" data-act="terma">${tt('Baca','Read')}</button></div>
+  <div class="setrow"><div>${tt('Dasar Privasi','Privacy Policy')}</div><a class="btn sec sm" href="${PRIVACY_URL}" target="_blank" rel="noopener" style="text-decoration:none">${tt('Baca','Read')}</a></div>
+  <div class="setrow"><div>${tt('Hubungi kami','Contact us')}<small>${CONTACT}</small></div><a class="btn sec sm" href="mailto:${CONTACT}?subject=SALARY%20MANAGEMENT" style="text-decoration:none">${tt('Emel','Email')}</a></div>
+  <div class="setrow"><div>${tt('Versi','Version')}</div><b>${APP_VER}</b></div>
+ </div></div>`}
+
+async function wipeAll(){try{localStorage.removeItem(LS);localStorage.removeItem('sm_terms');localStorage.removeItem(SETK)}catch(e){}
+ try{indexedDB.deleteDatabase('sm_files')}catch(e){}S=def();Object.assign(SET,{front:true,adPersonal:false});location.hash='#dashboard';render();showFront()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='frGo'){e.preventDefault();try{localStorage.setItem('sm_terms',new Date().toISOString())}catch(x){}hideFront()}
+ else if(a==='buyPrem')Premium.buy();
+ else if(a==='restorePrem')Premium.restore();
+ else if(a==='goPrem'){e.preventDefault();location.hash='#tetapan'}
+ else if(a==='exportData'){saveBlob(new Blob([JSON.stringify({app:'salary-management',v:APP_VER,at:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),'salary_management_backup_'+today()+'.json');toast(tt('Sandaran dieksport','Backup exported'))}
+ else if(a==='wipeData'){if(confirm(tt('Padam SEMUA data dan resit dalam peranti ini?','Delete ALL data and receipts on this device?')))wipeAll()}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='frOk'){$('frGo').disabled=!t.checked}
+ else if(t.dataset.set){SET[t.dataset.set]=t.checked;saveSet();if(t.dataset.set==='adPersonal')Native.call('configureAds',JSON.stringify(Object.assign({personalized:!!SET.adPersonal},AD_TARGET)))}
+ else if(t.id==='impData'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());const x=j.data||j;if(!x||!x.profile)throw 0;
+  if(!confirm(tt('Ganti data semasa dengan sandaran ini?','Replace current data with this backup?')))return;
+  S=Object.assign(def(),x,{profile:Object.assign(def().profile,x.profile||{})});persist();render();toast(tt('Sandaran diimport','Backup imported'))}catch(x){toast(tt('Fail sandaran tidak sah','Invalid backup file'))}}});
+Premium.refresh();
 
 // ================= EVENT =================
 document.addEventListener('click',async e=>{
@@ -621,7 +803,10 @@ document.addEventListener('submit',async e=>{
 
 // ================= MULA =================
 setStatic();render();
-try{if(!localStorage.getItem('sm_terms'))showTerms(true)}catch(e){showTerms(true)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let _acc=false;try{_acc=!!localStorage.getItem('sm_terms')}catch(e){}
+if(!_acc||SET.front)showFront();
+Native.init();
 if(!location.hash)history.replaceState(null,'','#dashboard');else go(location.hash.slice(1));
 (async()=>{try{
  const [a,d,u,usr]=await Promise.all([cu('assets'),cu('downloads'),cu('db'),cu('user')]);assetsR=a;dlR=d;
