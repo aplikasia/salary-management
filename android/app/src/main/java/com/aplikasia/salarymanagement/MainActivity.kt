@@ -1,0 +1,259 @@
+package com.aplikasia.salarymanagement
+
+import android.annotation.SuppressLint
+import android.content.ContentValues
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
+import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
+import com.huawei.hms.ads.AdListener
+import com.huawei.hms.ads.AdParam
+import com.huawei.hms.ads.BannerAdSize
+import com.huawei.hms.ads.HwAds
+import com.huawei.hms.ads.InterstitialAd
+import com.huawei.hms.ads.banner.BannerView
+import com.huawei.hms.iap.Iap
+import com.huawei.hms.iap.IapClient
+import com.huawei.hms.iap.entity.OrderStatusCode
+import com.huawei.hms.iap.entity.OwnedPurchasesReq
+import com.huawei.hms.iap.entity.ProductInfoReq
+import com.huawei.hms.iap.entity.PurchaseIntentReq
+import org.json.JSONObject
+import java.io.File
+
+class MainActivity : AppCompatActivity() {
+
+    companion object {
+        private const val HOST = "appassets.androidplatform.net"
+        private const val START_URL = "https://$HOST/assets/index.html"
+        private const val REQ_PURCHASE = 6666
+    }
+
+    private lateinit var web: WebView
+    private lateinit var banner: BannerView
+    private var interstitial: InterstitialAd? = null
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+
+    private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        fileCallback = null
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        HwAds.init(this)
+
+        web = findViewById(R.id.web)
+        banner = findViewById(R.id.banner)
+        banner.adId = BuildConfig.BANNER_ID
+        banner.bannerAdSize = BannerAdSize.BANNER_SIZE_SMART
+
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            setSupportMultipleWindows(false)
+        }
+        web.addJavascriptInterface(Bridge(), "SMNative")
+
+        web.webViewClient = object : WebViewClientCompat() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val u = request.url
+                if (u.host == HOST) return false
+                // Pautan luar (emel, laman web, iklan rumah) dibuka di luar app
+                try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
+                return true
+            }
+        }
+
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
+            ): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                return try { fileChooser.launch(params.createIntent()); true }
+                catch (_: Exception) { fileCallback = null; false }
+            }
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else finish()
+            }
+        })
+
+        if (savedInstanceState == null) web.loadUrl(START_URL) else web.restoreState(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
+    override fun onPause() { banner.pause(); super.onPause() }
+    override fun onResume() { super.onResume(); banner.resume() }
+    override fun onDestroy() { banner.destroy(); super.onDestroy() }
+
+    private fun js(type: String, data: JSONObject) = runOnUiThread {
+        web.evaluateJavascript("window.smNative&&smNative(${JSONObject.quote(type)},$data)", null)
+    }
+
+    private fun adParam() = AdParam.Builder().build()
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun configureAds(json: String) {
+            try {
+                val o = JSONObject(json)
+                val opts = HwAds.getRequestOptions().toBuilder()
+                    .setNonPersonalizedAd(if (o.optBoolean("personalized")) 0 else 1)
+                    .setAdContentClassification(o.optString("contentClassification", "A"))
+                    .build()
+                HwAds.setRequestOptions(opts)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun setBanner(state: String) = runOnUiThread {
+            if (state == "show") {
+                if (banner.visibility != View.VISIBLE) { banner.visibility = View.VISIBLE; banner.loadAd(adParam()) }
+            } else {
+                banner.visibility = View.GONE
+            }
+        }
+
+        @JavascriptInterface
+        fun showInterstitial() = runOnUiThread {
+            val ad = InterstitialAd(this@MainActivity)
+            ad.adId = BuildConfig.INTERSTITIAL_ID
+            ad.adListener = object : AdListener() {
+                override fun onAdLoaded() { if (!isFinishing) ad.show(this@MainActivity) }
+            }
+            interstitial = ad
+            ad.loadAd(adParam())
+        }
+
+        @JavascriptInterface
+        fun purchase(productId: String) = runOnUiThread {
+            val req = PurchaseIntentReq().apply {
+                this.productId = productId
+                priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
+                developerPayload = "salary-management"
+            }
+            Iap.getIapClient(this@MainActivity).createPurchaseIntent(req)
+                .addOnSuccessListener { r ->
+                    val st = r.status
+                    if (st != null && st.hasResolution()) {
+                        try { st.startResolutionForResult(this@MainActivity, REQ_PURCHASE) }
+                        catch (_: Exception) { js("purchase", JSONObject().put("ok", false)) }
+                    } else js("purchase", JSONObject().put("ok", false))
+                }
+                .addOnFailureListener { js("purchase", JSONObject().put("ok", false)) }
+        }
+
+        @JavascriptInterface
+        fun restorePurchases(productId: String, manual: Boolean) {
+            val req = OwnedPurchasesReq().apply { priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE }
+            Iap.getIapClient(this@MainActivity).obtainOwnedPurchases(req)
+                .addOnSuccessListener { r ->
+                    val owned = r.itemList?.contains(productId) == true
+                    js("restore", JSONObject().put("owned", owned).put("checked", true).put("manual", manual))
+                }
+                .addOnFailureListener {
+                    if (manual) js("restore", JSONObject().put("owned", false).put("manual", true))
+                }
+        }
+
+        @JavascriptInterface
+        fun queryPrice(productId: String) {
+            val req = ProductInfoReq().apply {
+                priceType = IapClient.PriceType.IN_APP_NONCONSUMABLE
+                productIds = listOf(productId)
+            }
+            Iap.getIapClient(this@MainActivity).obtainProductInfo(req)
+                .addOnSuccessListener { r ->
+                    r.productInfoList?.firstOrNull()?.price?.let { js("price", JSONObject().put("price", it)) }
+                }
+        }
+
+        /** Simpan fail dari app web. mode "download": ke folder Downloads. mode "open": buka terus. */
+        @JavascriptInterface
+        fun saveFile(base64: String, name: String, mime: String, mode: String) {
+            try {
+                val bytes = Base64.decode(base64, Base64.DEFAULT)
+                val safe = name.replace(Regex("[^A-Za-z0-9._ -]"), "_")
+                if (mode == "open") {
+                    val dir = File(cacheDir, "shared").apply { mkdirs() }
+                    val f = File(dir, safe).apply { writeBytes(bytes) }
+                    openUri(FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f), mime)
+                    return
+                }
+                val uri: Uri = if (Build.VERSION.SDK_INT >= 29) {
+                    val cv = ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                        put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SalaryManagement")
+                    }
+                    val u = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv)!!
+                    contentResolver.openOutputStream(u)!!.use { it.write(bytes) }
+                    u
+                } else {
+                    val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "").apply { mkdirs() }
+                    val f = File(dir, safe).apply { writeBytes(bytes) }
+                    FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
+                }
+                runOnUiThread { Toast.makeText(this@MainActivity, "Disimpan: Downloads/SalaryManagement/$safe", Toast.LENGTH_LONG).show() }
+                if (mime == "application/pdf") openUri(uri, mime)
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "Fail tidak dapat disimpan", Toast.LENGTH_SHORT).show() }
+            }
+        }
+    }
+
+    private fun openUri(uri: Uri, mime: String) = runOnUiThread {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (_: Exception) {}
+    }
+
+    @Deprecated("Diperlukan oleh HUAWEI IAP startResolutionForResult")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PURCHASE) return
+        if (data == null) { js("purchase", JSONObject().put("cancelled", true)); return }
+        val r = Iap.getIapClient(this).parsePurchaseResultInfoFromIntent(data)
+        when (r.returnCode) {
+            OrderStatusCode.ORDER_STATE_SUCCESS, OrderStatusCode.ORDER_PRODUCT_OWNED ->
+                js("purchase", JSONObject().put("ok", true))
+            OrderStatusCode.ORDER_STATE_CANCEL ->
+                js("purchase", JSONObject().put("cancelled", true))
+            else -> js("purchase", JSONObject().put("ok", false))
+        }
+    }
+}

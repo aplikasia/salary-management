@@ -41,7 +41,19 @@ Dasar privasi (URL untuk borang AppGallery): https://aplikasia.github.io/salary-
 - App web memanggil `SMNative.purchase('sm_premium_noads')`. Kod Android memanggil semula `smNative('purchase', {ok:true, orderId:'...'})`.
 - Setiap kali app dibuka, app memanggil `restorePurchases` untuk sahkan Premium masih dimiliki.
 
-## 4. Jambatan Android (WebView)
+## 4. Projek APK
+
+Projek Android ada dalam folder `android/`. GitHub Actions (`.github/workflows/android.yml`) membina APK setiap kali `index.html` atau `android/` berubah. Muat turun APK dari tab **Actions** > run terkini > **Artifacts**.
+
+Rahsia GitHub (Settings > Secrets and variables > Actions):
+
+| Rahsia | Kegunaan |
+|---|---|
+| `SM_KEYSTORE_BASE64`, `SM_KEYSTORE_PASSWORD`, `SM_KEY_ALIAS`, `SM_KEY_PASSWORD` | Tandatangan APK release |
+| `AGCONNECT_SERVICES_JSON` | Isi fail agconnect-services.json (untuk IAP) |
+| `SM_BANNER_ID`, `SM_INTERSTITIAL_ID` | ID iklan sebenar Petal Ads |
+
+## 5. Jambatan Android (WebView)
 
 App web memanggil kaedah berikut pada `window.SMNative` (Kotlin `@JavascriptInterface`):
 

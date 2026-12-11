@@ -1,0 +1,5 @@
+-keep class com.huawei.** { *; }
+-keep class com.hianalytics.android.** { *; }
+-dontwarn com.huawei.**
+-keepclassmembers class com.aplikasia.salarymanagement.MainActivity$Bridge { public *; }
+-keepattributes *Annotation*,JavascriptInterface
