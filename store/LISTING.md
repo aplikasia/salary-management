@@ -14,7 +14,7 @@ Had Huawei: nama 64 aksara, pengenalan ringkas 80 aksara, pengenalan penuh 100 h
 | Bahasa lalai | Bahasa Melayu (tambah English sebagai bahasa kedua) |
 | Laman web | https://aplikasia.github.io/salary-management/ |
 | Dasar privasi | https://aplikasia.github.io/salary-management/privacy.html |
-| Emel sokongan | dragongalaxy2026@gmail.com |
+| Emel sokongan | aplikasiasia05@gmail.com |
 | Harga | Percuma, dengan langganan dalam app (Premium tanpa iklan: bulanan atau tahunan) |
 | Ikon | `store/appgallery-icon-216.png` |
 | Screenshot telefon | `store/screenshots/AppGallery_1` hingga `_5` (1080×1920) |
