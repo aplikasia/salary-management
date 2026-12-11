@@ -128,6 +128,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun adParam() = AdParam.Builder().build()
 
+    /** Iklan hanya dipaparkan bila ID sebenar Petal Ads dimasukkan (bukan ID ujian). */
+    private fun adsLive() = !BuildConfig.BANNER_ID.startsWith("test")
+
     inner class Bridge {
         @JavascriptInterface
         fun configureAds(json: String) {
@@ -143,7 +146,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun setBanner(state: String) = runOnUiThread {
-            if (state == "show") {
+            if (state == "show" && adsLive()) {
                 if (banner.visibility != View.VISIBLE) { banner.visibility = View.VISIBLE; banner.loadAd(adParam()) }
             } else {
                 banner.visibility = View.GONE
@@ -152,6 +155,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun showInterstitial() = runOnUiThread {
+            if (!adsLive()) return@runOnUiThread
             val ad = InterstitialAd(this@MainActivity)
             ad.adId = BuildConfig.INTERSTITIAL_ID
             ad.adListener = object : AdListener() {
