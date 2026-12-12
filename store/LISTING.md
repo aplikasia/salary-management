@@ -43,13 +43,13 @@ SALARY MANAGEMENT membantu anda menyusun gaji, pendapatan sampingan, resit pelep
 
 SESUAI UNTUK
 • Pekerja bergaji tetap
-• Pemilik rumah atau bilik sewa
+• Pemilik bisnes bilik sewa atau rumah sewa
 • Pemandu e-hailing dan p-hailing
 • Peniaga kecil dan penjual online
 
 CIRI UTAMA
 • Dashboard: jumlah pendapatan, pendapatan bercukai dan anggaran cukai sepanjang tahun
-• Rekod pendapatan dan perbelanjaan: sewa bilik, sewa rumah, e-hailing, jualan online dan bisnes kecil
+• Rekod pendapatan dan perbelanjaan: bisnes bilik sewa, bisnes rumah sewa, e-hailing, jualan online dan bisnes kecil
 • Tanda perbelanjaan yang boleh ditolak, dengan panduan bagi setiap kategori
 • Penyata ansuran rumah: imbas PDF dan asingkan faedah dan prinsipal
 • Resit pelepasan: simpan resit ikut kategori seperti insurans, perubatan, gaya hidup, pendidikan dan simpanan anak
@@ -91,13 +91,13 @@ SALARY MANAGEMENT helps you organise your salary, side income, relief receipts a
 
 MADE FOR
 • Salaried employees
-• Room and house landlords
+• Room and house rental business owners
 • E-hailing and p-hailing drivers
 • Small business owners and online sellers
 
 KEY FEATURES
 • Dashboard: total income, chargeable income and estimated tax for the year
-• Income and expense records: room rental, house rental, e-hailing, online sales and small business
+• Income and expense records: room rental business, house rental business, e-hailing, online sales and small business
 • See which expenses are deductible, with guidance for each category
 • Home loan statements: scan a PDF and separate interest from principal
 • Relief receipts: keep receipts by category such as insurance, medical, lifestyle, education and children's savings
@@ -123,5 +123,5 @@ This app provides suggestions and guidance only. It is not tax, financial or leg
 
 ## Kata kunci (jika diminta)
 ```
-gaji, cukai, pelepasan cukai, resit, kewangan peribadi, sewa bilik, grab, e-hailing, bajet, salary, tax relief, receipts
+gaji, cukai, pelepasan cukai, resit, kewangan peribadi, bisnes bilik sewa, e-hailing, p-hailing, bajet, salary, tax relief, receipts
 ```
