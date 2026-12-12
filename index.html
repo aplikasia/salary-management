@@ -137,6 +137,12 @@ img,svg{max-width:100%}
  table:not(.rt) td{white-space:normal}
  .head h1{font-size:19px}
 }
+.rl .it{padding:11px 0;border-bottom:1px solid #EAF0F6}.rl .it:last-child{border-bottom:0}
+.rl .t{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rl .n{font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere}.rl .v{font-weight:800;color:var(--navy);white-space:nowrap}
+.rl .m{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.rl .ov{color:#9a6400;background:#FFF4D6;border-radius:999px;padding:0 8px;font-weight:700}
+.rl .pb{height:5px;background:#EAF0F6;border-radius:3px;margin-top:7px;overflow:hidden}.rl .pb i{display:block;height:100%;background:linear-gradient(90deg,#0B5C8E,#1F7AB8)}
 /* ===== Halaman depan ===== */
 .front{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0A2A4A 0%,#0B3D66 55%,#0B5C8E 100%);color:#fff;overflow:auto;display:none}
 .front .in{max-width:520px;margin:0 auto;padding:28px 20px 32px;min-height:100%;display:flex;flex-direction:column}
@@ -586,7 +592,10 @@ function vLap(){
   ${R('Cukai perlu dibayar',fmt(k.payable),'tot')}${R('Tolak: PCB / ansuran cukai',fmt(k.bayar))}${R(k.baki>=0?'Baki perlu bayar':'Lebihan bayaran',fmt(Math.abs(k.baki)),'tot')}</table></div></div>
  <div class="card"><h3>Ringkasan rujukan</h3><div class="info" id="sumTxt" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(ringkasan(k))}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="salin">Salin ringkasan</button></div></div></div>
- ${(()=>{const Z=senaraiRelief(k),tb=(rows,hasS)=>`<div class="scroll"><table data-ns="1" style="font-size:12.5px"><tr><th>${tt('Perkara','Item')}</th><th class="r">${tt('Had (RM)','Limit (RM)')}</th>${hasS?`<th class="r">${tt('Resit','Receipts')}</th>`:''}<th class="r">${tt('Dituntut','Claimed')}</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${fmt(r[1])}</td>${hasS?`<td class="r">${fmt(r[3])}</td>`:''}<td class="r"><b>${fmt(r[2])}</b></td></tr>`).join('')}</table></div>`;
+ ${(()=>{const Z=senaraiRelief(k),tb=(rows,hasS)=>`<div class="rl">${rows.map(r=>{const had=+r[1]||0,dit=+r[2]||0,res=+r[3]||0,pc=had?Math.min(100,dit/had*100):0,over=hasS&&had&&res>had;
+  return `<div class="it"><div class="t"><span class="n">${esc(r[0])}</span><span class="v">${fmt(dit)}</span></div>
+  <div class="m"><span>${tt('Had','Limit')} ${had?fmt(had):'-'}</span>${hasS?`<span>${tt('Resit','Receipts')} ${fmt(res)}</span>`:''}${over?`<span class="ov">${tt('Melebihi had','Over limit')}</span>`:''}</div>
+  ${had&&hasS?`<div class="pb"><i style="width:${pc}%"></i></div>`:''}</div>`}).join('')}</div>`;
  return `<div class="grid g2" style="margin-top:14px"><div class="card"><h3>${tt('Pelepasan diri dan keluarga','Personal and family reliefs')}</h3>${tb(Z.A,false)}<div class="note">${tt('Ubah di halaman Profil (pasangan, anak, OKU).','Change these in Profile (spouse, children, disability).')}</div></div>
  <div class="card"><h3>${tt('Pelepasan lain (dengan resit)','Other reliefs (with receipts)')}</h3>${tb(Z.B,true)}<div class="note">${tt('Gaya hidup: buku, gajet, sukan, bil internet. Tambah resit di halaman Pelepasan. Rebat zakat ditolak daripada cukai.','Lifestyle: books, gadgets, sports, internet bills. Add receipts in Reliefs. Zakat is a rebate against tax.')}</div></div></div>
  <div class="card" style="margin-top:14px"><div class="row" style="display:flex;justify-content:space-between;font-weight:800;color:var(--navy)"><span>${tt('Jumlah pelepasan','Total reliefs')}</span><span>${fmt(k.relief)}</span></div><div class="note">${tt('Senarai ini ialah panduan. Semak nama dan had setiap pelepasan dengan pihak berkuasa cukai.','This list is a guide. Check each relief name and limit with the tax authority.')}</div></div>`})()}

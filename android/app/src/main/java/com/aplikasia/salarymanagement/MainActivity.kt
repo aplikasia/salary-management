@@ -83,6 +83,8 @@ class MainActivity : AppCompatActivity() {
             allowFileAccess = false
             allowContentAccess = false
             setSupportMultipleWindows(false)
+            // Ikut saiz tulisan sistem, tetapi hadkan pada 120% supaya susun atur kekal kemas
+            textZoom = minOf((resources.configuration.fontScale * 100).toInt(), 120)
         }
         web.addJavascriptInterface(Bridge(), "SMNative")
 
