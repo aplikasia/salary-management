@@ -621,37 +621,120 @@ async function pdfJpegs(b,max=2){const L=await pdfJs(),doc=await L.getDocument({
   const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;out.push(cvJpeg(cv))}
  return {imgs:out,more:Math.max(0,doc.numPages-max)}}
 const blobUrlData=url=>fetch(url).then(r=>r.blob()).then(b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)}));
-async function binaPdf(mode){
- const J=await jsPdf(),d=new J({unit:'mm',format:'a4'}),k=kira(),p=S.profile;let y=0;const W=210;
- const nb=h=>{if(y+h>282){d.addPage();y=18}};
- d.setFillColor(10,42,74);d.rect(0,0,W,30,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(17);
- d.text((mode==='tahunan'?tt('Laporan Tahunan Cukai & Pelepasan','Annual Tax & Relief Report'):tt('Resit Pelepasan Mengikut Kategori','Relief Receipts by Category')).toUpperCase(),15,14);
- d.setFont('helvetica','normal');d.setFontSize(10);d.text(`SALARY MANAGEMENT  |  ${tt('Tahun Taksiran','Tax Year (YA)')} ${p.ya}  |  ${p.nama||'-'}  |  ${tt('Dijana','Generated')} ${new Date().toLocaleDateString('en-GB')}`,15,23);
- d.setTextColor(15,34,56);y=40;
- const H=t=>{nb(14);d.setFillColor(234,243,251);d.rect(15,y-5,180,8,'F');d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(10,42,74);d.text(t.toUpperCase(),17,y+1);d.setTextColor(15,34,56);d.setFont('helvetica','normal');d.setFontSize(10);y+=9};
- const L=(a,b,bold)=>{nb(6);d.setFont('helvetica',bold?'bold':'normal');d.text(String(a),17,y);if(b!=null)d.text(String(b),193,y,{align:'right'});y+=6};
- if(mode==='tahunan'){
-  H('1. '+tt('Ringkasan pendapatan','Income summary'));L(tt('Gaji','Salary'),fmt(k.gaji));L(tt('Sewa bersih','Net rental income'),fmt(k.sewaBersih));L(tt('Perniagaan bersih','Net business income'),fmt(k.bizBersih));L(tt('Jumlah pendapatan','Total income'),fmt(k.jumlah),1);y+=3;
-  H('2. '+tt('Pengiraan cukai','Tax computation'));L(tt('Relief individu','Individual relief'),fmt(CF().ind));L(tt('Pelepasan lain','Other reliefs'),fmt(k.relTotal+k.pasangan+k.anak+k.extra));senaraiRelief(k).all.filter(x=>x[2]>0).forEach(x=>L('   '+x[0],fmt(x[2])));L(tt('Pendapatan bercukai','Chargeable income'),fmt(k.ci),1);L(tt('Cukai sebelum rebat','Tax before rebates'),fmt(k.cukai));L(tt('Rebat individu','Individual rebate'),fmt(k.rebatI));L(tt('Rebat zakat','Zakat rebate'),fmt(k.zakat));L(tt('Cukai perlu dibayar','Tax payable'),fmt(k.payable),1);L(tt('PCB / ansuran cukai','PCB / tax instalments'),fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
-  H('3. '+tt('Ansuran rumah','Home loan'));const tf=S.loans.reduce((a,l)=>a+l.faedah,0),tp=S.loans.reduce((a,l)=>a+l.prinsipal,0);L(tt('Jumlah faedah','Total interest'),fmt(tf));L(tt('Jumlah prinsipal','Total principal'),fmt(tp));y+=3;
-  H('4. '+tt('Ringkasan pelepasan','Relief summary'));REL.forEach(r=>{if(p.kerajaan&&r.gov)return;const n=S.reliefs.filter(x=>x.kat===r.id).length;L(`${trs(r.t)} (${n} ${tt('resit','receipts')})`,fmt(r.rebat?k.zakatD:k.rel[r.id].s)+(r.rebat?'':'  / '+tt('had','limit')+' '+fmt(lim(r))))});
-  d.addPage();y=18;
- }
- for(const [i,r] of REL.filter(r=>!(p.kerajaan&&r.gov)).entries()){
-  H(`${i+1}. ${trs(r.t)}`);const l=S.reliefs.filter(x=>x.kat===r.id).sort((a,b)=>a.tgl.localeCompare(b.tgl));
-  L(tt('Jumlah dimasukkan','Total entered'),fmt(l.reduce((a,x)=>a+x.amaun,0)),1);
-  if(!l.length){L(tt('Tiada resit dilampirkan.','No receipts attached.'));y+=2;continue}
-  for(const x of l){L(`${x.tgl}  ${x.nota||''}`.slice(0,70),fmt(x.amaun));
-   for(const f of x.files){nb(6);d.setTextColor(91,107,125);d.text('   '+tt('Fail: ','File: ')+f.name,17,y);d.setTextColor(15,34,56);y+=5;
-    const isPdf=/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||''),isImg=/^image\//i.test(f.type||'')||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||'');
-    if((f.url||f.local)&&(isPdf||isImg)){try{const b=await fileBlob(f);if(b){let imgs=[],more=0;
-     if(isPdf){const r=await pdfJpegs(b,2);imgs=r.imgs;more=r.more}else imgs=[await imgJpeg(b)];
-     for(const im of imgs){let w=120,h=w*im.h/im.w;if(h>175){h=175;w=h*im.w/im.h}nb(h+4);d.setDrawColor(200,210,222);d.rect(20-.3,y-.3,w+.6,h+.6);d.addImage(im.data,'JPEG',20,y,w,h);y+=h+4}
-     if(more>0){nb(6);d.setTextColor(91,107,125);d.text('   '+tt(`(+${more} halaman lagi dalam fail asal)`,`(+${more} more pages in the original file)`),17,y);d.setTextColor(15,34,56);y+=6}}}
-     catch(e){nb(6);d.setTextColor(180,60,60);d.text('   '+tt('(Fail tidak dapat dipaparkan)','(File could not be displayed)'),17,y);d.setTextColor(15,34,56);y+=6}}}}
+const BULAN={ms:['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const bulanNama=t=>{const [y,m]=String(t||'').split('-');const i=parseInt(m,10)-1;return i>=0&&i<12?`${BULAN[lang==='en'?'en':'ms'][i]} ${y}`:tt('Tanpa tarikh','No date')};
+const tglPendek=t=>{const [y,m,dd]=String(t||'').split('-');const i=parseInt(m,10)-1;return i>=0?`${parseInt(dd,10)} ${BULAN[lang==='en'?'en':'ms'][i].slice(0,3)} ${y}`:'-'};
+async function logoPng(){try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='logo.svg'});const cv=document.createElement('canvas');cv.width=cv.height=256;cv.getContext('2d').drawImage(im,0,0,256,256);return cv.toDataURL('image/png')}catch(e){return null}}
+async function thumbOf(f){const b=await fileBlob(f);if(!b)return null;const isPdf=/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
+ if(isPdf){const r=await pdfJpegs(b,1);return r.imgs[0]?Object.assign(r.imgs[0],{more:r.more}):null}
+ if(/^image\//i.test(f.type||'')||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||''))return await imgJpeg(b);return null}
 
-  y+=3}
- const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,130,145);d.text(tt('Cadangan dan panduan sahaja. Rujuk penasihat kewangan dan pihak berkuasa cukai.','Suggestions and guidance only. Consult your financial adviser and the tax authority.')+'  '+tt('Halaman','Page')+' '+i+'/'+n,105,292,{align:'center'})}
+async function binaPdf(mode){
+ const J=await jsPdf(),d=new J({unit:'mm',format:'a4'}),k=kira(),p=S.profile,W=210,M=12;
+ const NAVY=[10,42,74],BLUE=[11,92,142],GOLD=[232,163,61],INK=[15,34,56],MUTE=[91,107,125],LINE=[214,226,238],SOFT=[238,244,250];
+ const col=(c,t='text')=>t==='fill'?d.setFillColor(...c):t==='draw'?d.setDrawColor(...c):d.setTextColor(...c);
+ const font=(s,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s)};
+ const fit=(t,w)=>{t=String(t||'');if(d.getTextWidth(t)<=w)return t;while(t.length>1&&d.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
+ const cats=REL.filter(r=>!(p.kerajaan&&r.gov)).map((r,i)=>{const l=S.reliefs.filter(x=>x.kat===r.id).sort((a,b)=>a.tgl.localeCompare(b.tgl));
+  return {r,no:i+1,l,jum:l.reduce((a,x)=>a+x.amaun,0),layak:r.rebat?k.zakatD:k.rel[r.id].s,had:r.rebat?null:lim(r),nf:l.reduce((a,x)=>a+x.files.length,0)}});
+ const logo=await logoPng();
+ const band=(title,right)=>{col(NAVY,'fill');d.rect(0,0,W,16,'F');col(GOLD,'fill');d.rect(0,16,W,1.2,'F');
+  if(logo)d.addImage(logo,'PNG',M,3.2,9.5,9.5);col([255,255,255]);font(11,1);d.text(fit(title,120),M+13,10);font(8.5);if(right)d.text(right,W-M,10,{align:'right'});col(INK)};
+ const pageInfo=[];
+
+ // ---------- MUKA DEPAN ----------
+ col(NAVY,'fill');d.rect(0,0,W,92,'F');col(GOLD,'fill');d.rect(0,92,W,2,'F');
+ if(logo){col([255,255,255],'fill');d.roundedRect(M,16,26,26,5,5,'F');d.addImage(logo,'PNG',M+1.5,17.5,23,23)}
+ col([191,214,242]);font(9,1);d.text('SALARY MANAGEMENT',M+32,23);
+ col([255,255,255]);font(21,1);d.text(mode==='tahunan'?tt('LAPORAN TAHUNAN','ANNUAL REPORT'):tt('LAPORAN RESIT','RELIEF RECEIPTS'),M+32,33);
+ font(21,1);d.text(mode==='tahunan'?tt('CUKAI & PELEPASAN','TAX & RELIEFS'):tt('PELEPASAN CUKAI','REPORT'),M+32,42);
+ font(10);col([220,233,248]);
+ const meta=[[tt('Nama','Name'),p.nama||'-'],[tt('Tahun taksiran','Tax year (YA)'),String(p.ya)],[tt('Tarikh dijana','Generated on'),new Date().toLocaleDateString(lang==='en'?'en-GB':'ms-MY',{day:'numeric',month:'long',year:'numeric'})]];
+ meta.forEach(([a,b],i)=>{const yy=60+i*8;col([159,192,222]);font(8.5,1);d.text(a.toUpperCase(),M,yy);col([255,255,255]);font(11,1);d.text(fit(b,130),M+48,yy)});
+ // kad statistik
+ const nRes=S.reliefs.length,nFile=cats.reduce((a,c)=>a+c.nf,0),nKat=cats.filter(c=>c.l.length).length,jumL=cats.reduce((a,c)=>a+(c.r.rebat?0:c.layak),0);
+ const stats=[[String(nRes),tt('Resit direkod','Receipts recorded')],[String(nFile),tt('Fail dilampirkan','Files attached')],[String(nKat),tt('Kategori dituntut','Categories claimed')],[fmt(jumL),tt('Anggaran pelepasan layak','Estimated eligible relief')]];
+ const cw=(W-2*M-9)/4;stats.forEach(([v,l],i)=>{const x=M+i*(cw+3),yy=104;col([255,255,255],'fill');col(LINE,'draw');d.setLineWidth(.3);d.roundedRect(x,yy,cw,26,3,3,'FD');
+  col(i===3?BLUE:NAVY);font(i===3?12:18,1);d.text(v,x+cw/2,yy+12,{align:'center'});col(MUTE);font(7.5);d.text(d.splitTextToSize(l,cw-4),x+cw/2,yy+19,{align:'center'})});
+ // jadual ringkasan
+ let y=142;col(NAVY);font(11,1);d.text(tt('RINGKASAN MENGIKUT KATEGORI','SUMMARY BY CATEGORY'),M,y);y+=4;
+ const cx=[M,M+8,M+86,M+104,M+134,M+160],hdr=['No',tt('Kategori','Category'),tt('Resit','Rcpts'),tt('Dimasukkan','Entered'),tt('Had','Limit'),tt('Layak','Eligible')];
+ col(NAVY,'fill');d.rect(M,y,W-2*M,7,'F');col([255,255,255]);font(8,1);hdr.forEach((h,i)=>d.text(h,i<2?cx[i]+1.5:(i===5?W-M-1.5:cx[i+1]-2),y+4.8,{align:i<2?'left':'right'}));y+=7;
+ const rowsY={};cats.forEach((c,i)=>{if(i%2){col(SOFT,'fill');d.rect(M,y,W-2*M,6,'F')}font(8,c.l.length>0);col(c.l.length?INK:MUTE);
+  d.text(String(c.no),cx[0]+1.5,y+4.2);d.text(fit(trs(c.r.t),76),cx[1]+1.5,y+4.2);
+  d.text(String(c.l.length),cx[3]-2,y+4.2,{align:'right'});d.text(fmt(c.jum),cx[4]-2,y+4.2,{align:'right'});d.text(c.had==null?'-':fmt(c.had),cx[5]-2,y+4.2,{align:'right'});
+  col(c.l.length?BLUE:MUTE);d.text(c.r.rebat?tt('rebat ','rebate ')+fmt(c.layak):fmt(c.layak),W-M-1.5,y+4.2,{align:'right'});rowsY[c.no]=y;y+=6});
+ col(NAVY,'draw');d.setLineWidth(.5);d.line(M,y,W-M,y);font(8.5,1);col(INK);d.text(tt('JUMLAH','TOTAL'),cx[1]+1.5,y+5);d.text(String(nRes),cx[3]-2,y+5,{align:'right'});
+ d.text(fmt(cats.reduce((a,c)=>a+c.jum,0)),cx[4]-2,y+5,{align:'right'});col(BLUE);d.text(fmt(jumL),W-M-1.5,y+5,{align:'right'});y+=10;
+ // penafian
+ if(y<270){col([255,248,230],'fill');col([241,223,174],'draw');d.setLineWidth(.3);const dl=d.splitTextToSize(DISC[lang==='en'?'en':'ms'],W-2*M-8);font(7.5);
+  const bh=dl.length*3.4+5;if(y+bh<284){d.roundedRect(M,y,W-2*M,bh,2,2,'FD');col([110,80,20]);d.text(dl,M+4,y+4.5)}}
+
+ // ---------- LAPORAN TAHUNAN: ringkasan cukai ----------
+ if(mode==='tahunan'){d.addPage();band(tt('Ringkasan cukai','Tax summary'),`YA ${p.ya}`);y=28;
+  const H=t=>{col(SOFT,'fill');d.rect(M,y-4.5,W-2*M,7,'F');col(NAVY);font(10,1);d.text(t.toUpperCase(),M+2,y);col(INK);y+=7};
+  const L=(a,b,bold)=>{font(9,bold);d.text(fit(a,130),M+2,y);if(b!=null)d.text(String(b),W-M-2,y,{align:'right'});y+=5.6};
+  H(tt('Pendapatan','Income'));L(tt('Gaji','Salary'),fmt(k.gaji));L(tt('Sewa bersih','Net rental income'),fmt(k.sewaBersih));L(tt('Perniagaan bersih','Net business income'),fmt(k.bizBersih));L(tt('Jumlah pendapatan','Total income'),fmt(k.jumlah),1);y+=3;
+  H(tt('Pengiraan cukai','Tax computation'));L(tt('Relief individu','Individual relief'),fmt(CF().ind));L(tt('Pelepasan lain','Other reliefs'),fmt(k.relTotal+k.pasangan+k.anak+k.extra));L(tt('Pendapatan bercukai','Chargeable income'),fmt(k.ci),1);
+  L(tt('Cukai sebelum rebat','Tax before rebates'),fmt(k.cukai));L(tt('Rebat individu','Individual rebate'),fmt(k.rebatI));L(tt('Rebat zakat','Zakat rebate'),fmt(k.zakat));L(tt('Cukai perlu dibayar','Tax payable'),fmt(k.payable),1);
+  L(tt('PCB / ansuran cukai','PCB / tax instalments'),fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
+  H(tt('Ansuran rumah','Home loan'));L(tt('Jumlah faedah','Total interest'),fmt(S.loans.reduce((a,l)=>a+l.faedah,0)));L(tt('Jumlah prinsipal','Total principal'),fmt(S.loans.reduce((a,l)=>a+l.prinsipal,0)))}
+
+ // ---------- SETIAP KATEGORI: jadual + lampiran thumbnail ----------
+ let contY=0;
+ for(const c of cats.filter(c=>c.l.length)){
+  const title=`${c.no}. ${trs(c.r.t)}`,need=60+Math.min(c.l.length,4)*6;
+  if(contY&&contY+need<282){// sambung di halaman yang sama dengan bar tajuk kategori
+   y=contY+8;col(NAVY,'fill');d.roundedRect(M,y,W-2*M,10,2,2,'F');col(GOLD,'fill');d.rect(M,y+10,W-2*M,.8,'F');col([255,255,255]);font(10.5,1);d.text(fit(title,120),M+4,y+6.6);font(8.5);d.text(`${c.l.length} ${tt('resit','receipts')}  ·  ${fmt(c.jum)}`,W-M-4,y+6.6,{align:'right'});y+=16}
+  else{d.addPage();band(title,`${c.l.length} ${tt('resit','receipts')}  ·  ${fmt(c.jum)}`);y=26}
+  pageInfo.push([c.no,d.getNumberOfPages()]);
+  // kad ringkas kategori
+  const kc=[[tt('Jumlah dimasukkan','Total entered'),fmt(c.jum)],[c.r.rebat?tt('Jenis','Type'):tt('Had','Limit'),c.r.rebat?tt('Rebat','Rebate'):fmt(c.had)],[tt('Layak dituntut','Eligible'),fmt(c.layak)]];
+  const kw=(W-2*M-6)/3;kc.forEach(([a,b],i)=>{const x=M+i*(kw+3);col(SOFT,'fill');d.roundedRect(x,y,kw,15,2,2,'F');col(MUTE);font(7.5,1);d.text(a.toUpperCase(),x+4,y+5.5);col(i===2?BLUE:NAVY);font(12,1);d.text(b,x+4,y+12)});y+=22;
+  // jadual mengikut bulan
+  const tx=[M,M+12,M+38,M+122],tW=W-2*M;
+  const th=()=>{col(NAVY,'fill');d.rect(M,y,tW,7,'F');col([255,255,255]);font(8,1);d.text('No',tx[0]+2,y+4.8);d.text(tt('Tarikh','Date'),tx[1]+2,y+4.8);d.text(tt('Butiran','Description'),tx[2]+2,y+4.8);d.text(tt('Fail','Files'),tx[3]+2,y+4.8);d.text(tt('Amaun','Amount'),W-M-2,y+4.8,{align:'right'});y+=7};
+  th();const grp={};c.l.forEach(x=>{const g=bulanNama(x.tgl);(grp[g]=grp[g]||[]).push(x)});
+  let no=0;const nums=new Map();
+  for(const [g,xs] of Object.entries(grp)){
+   if(y>270){d.addPage();band(title,tt('sambungan','continued'));y=24;th()}
+   col([220,233,248],'fill');d.rect(M,y,tW,6.5,'F');col(NAVY);font(8.5,1);d.text(g.toUpperCase(),M+2,y+4.5);font(8,1);d.text(`${xs.length} ${tt('resit','rcpt')}  ·  ${fmt(xs.reduce((a,x)=>a+x.amaun,0))}`,W-M-2,y+4.5,{align:'right'});y+=6.5;
+   for(const x of xs){no++;nums.set(x.id,no);if(y>278){d.addPage();band(title,tt('sambungan','continued'));y=24;th()}
+    col(LINE,'draw');d.setLineWidth(.2);d.line(M,y+6,W-M,y+6);col(INK);font(8);
+    d.text(String(no),tx[0]+2,y+4.2);d.text(tglPendek(x.tgl),tx[1]+2,y+4.2);d.text(fit(x.nota||'-',80),tx[2]+2,y+4.2);
+    col(MUTE);font(7.5);d.text(fit(x.files.length?x.files.map(f=>f.name).join(', '):tt('tiada fail','no file'),W-M-24-tx[3]),tx[3]+2,y+4.2);col(INK);font(8,1);d.text(fmt(x.amaun),W-M-2,y+4.2,{align:'right'});y+=6}}
+  col(NAVY,'draw');d.setLineWidth(.5);d.line(M,y+.5,W-M,y+.5);font(9,1);col(NAVY);d.text(tt('JUMLAH','TOTAL'),tx[2]+2,y+5.5);d.text(fmt(c.jum),W-M-2,y+5.5,{align:'right'});
+  // lampiran: 8 thumbnail sehalaman (4 lajur x 2 baris)
+  const items=[];for(const x of c.l)x.files.forEach((f,j)=>items.push({x,f,j,n:x.files.length,no:nums.get(x.id)}));
+  contY=y+8;if(!items.length)continue;
+  const COLS=4,ROWS=2,gap=4,cW=(W-2*M-gap*(COLS-1))/COLS,iH=98,capH=24,rH=iH+capH,top=26,per=COLS*ROWS;
+  // mula di halaman jadual jika masih ada ruang untuk sekurang-kurangnya satu baris
+  let s=0,startY=y+16,rowsHere=Math.floor((282-startY+6)/(rH+6));
+  if(rowsHere>=1){col(NAVY);font(9,1);d.text(tt('LAMPIRAN RESIT','RECEIPT ATTACHMENTS'),M,startY-4);col(GOLD,'fill');d.rect(M,startY-2.6,18,.8,'F')}
+  else{rowsHere=0}
+  while(s<items.length){let tp,rows;
+   if(rowsHere>0){tp=startY;rows=rowsHere;rowsHere=0}
+   else{d.addPage();rows=ROWS;tp=top;band(title,`${tt('Lampiran resit','Receipt attachments')}  ${s+1}–${Math.min(s+per,items.length)} / ${items.length}`)}
+   const cap=rows*COLS,used=Math.min(cap,items.length-s);contY=tp+Math.ceil(used/COLS)*(rH+6);
+   for(let q=0;q<cap&&s+q<items.length;q++){const it=items[s+q],cc=q%COLS,rr=Math.floor(q/COLS),x0=M+cc*(cW+gap),y0=tp+rr*(rH+6);
+    col([255,255,255],'fill');col(LINE,'draw');d.setLineWidth(.3);d.roundedRect(x0,y0,cW,rH,2,2,'FD');
+    col([246,248,251],'fill');d.rect(x0+1.5,y0+1.5,cW-3,iH-3,'F');
+    let im=null;try{im=await thumbOf(it.f)}catch(e){}
+    if(im){const bw=cW-5,bh=iH-5,sc=Math.min(bw/im.w,bh/im.h),w=im.w*sc,h=im.h*sc,ix=x0+(cW-w)/2,iy=y0+1.5+(iH-3-h)/2;d.addImage(im.data,'JPEG',ix,iy,w,h);col([200,210,222],'draw');d.setLineWidth(.15);d.rect(ix,iy,w,h);
+     if(im.more){col(NAVY,'fill');d.roundedRect(x0+cW-19,y0+iH-9,16,5,1.5,1.5,'F');col([255,255,255]);font(6.5,1);d.text(`+${im.more} ${tt('hlm','pg')}`,x0+cW-11,y0+iH-5.6,{align:'center'})}}
+    else{col(MUTE);font(8);d.text(d.splitTextToSize(tt('Pratonton tidak tersedia','Preview not available'),cW-10),x0+cW/2,y0+iH/2,{align:'center'})}
+    // lencana nombor
+    col(BLUE,'fill');d.roundedRect(x0+3,y0+3,it.n>1?14:9,6,1.5,1.5,'F');col([255,255,255]);font(7.5,1);d.text(it.n>1?`#${it.no}.${it.j+1}`:`#${it.no}`,x0+(it.n>1?10:7.5),y0+7.2,{align:'center'});
+    // kapsyen
+    const cy=y0+iH+1;col(MUTE);font(6.8,1);d.text(tglPendek(it.x.tgl).toUpperCase(),x0+3,cy+4);
+    col(INK);font(7.5,1);d.text(d.splitTextToSize(it.x.nota||'-',cW-6).slice(0,2),x0+3,cy+8.5);
+    col(BLUE);font(9,1);d.text(fmt(it.x.amaun),x0+3,cy+19.5);col(MUTE);font(6);d.text(fit(it.f.name,cW-6),x0+3,cy+22.5)}
+   s+=cap}
+ }
+ // nombor halaman dalam jadual ringkasan + kaki halaman
+ d.setPage(1);col(MUTE);font(7);pageInfo.forEach(([no,pg])=>{if(rowsY[no]!=null){}});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);col(LINE,'draw');d.setLineWidth(.2);d.line(M,287,W-M,287);col(MUTE);font(7);
+  d.text(tt('Cadangan dan panduan sahaja. Rujuk penasihat kewangan dan pihak berkuasa cukai.','Suggestions and guidance only. Consult your financial adviser and the tax authority.'),M,291);d.text(`${tt('Halaman','Page')} ${i} / ${n}`,W-M,291,{align:'right'})}
  return d.output('arraybuffer');
 }
 async function janaPdf(m){
