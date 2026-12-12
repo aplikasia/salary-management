@@ -16,8 +16,8 @@ android {
         applicationId = "com.aplikasia.salarymanagement"
         minSdk = 24
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.1.0"
+        versionCode = 10
+        versionName = "1.2.0"
         // ID iklan: ganti dengan ID sebenar dari Petal Ads selepas app diluluskan.
         buildConfigField("String", "BANNER_ID", "\"" + (System.getenv("SM_BANNER_ID") ?: "testw6vs28auh3") + "\"")
         buildConfigField("String", "INTERSTITIAL_ID", "\"" + (System.getenv("SM_INTERSTITIAL_ID") ?: "testb4znbuh3n2") + "\"")

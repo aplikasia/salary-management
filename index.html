@@ -306,7 +306,7 @@ const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PAGES=[['dashboard','Dashboard','home'],['profil','Profil','user'],['rekod','Rekod','list'],['ansuran','Ansuran Rumah','loan'],['pelepasan','Pelepasan','shield'],['laporan','Laporan','doc'],['kadar','Kadar & Had','sliders'],['tetapan','Tetapan','gear']];
 
 // ================= STATE =================
-const def=()=>({profile:{diriOku:false,pasanganOku:false,anak18:0,anakOku:0,nama:'',ya:2026,adaGaji:true,majikan:'',gaji:0,bulan:12,kerajaan:false,sumber:[],pasangan:false,anak:0,pcb:0,cp500:0,elaun:0},ledger:[],loans:[],reliefs:[],cfg:{}});
+const def=()=>({profile:{diriOku:false,pasanganOku:false,anak18:0,anakOku:0,nama:'',ya:2026,adaGaji:true,majikan:'',gaji:0,bulan:12,kerajaan:false,sumber:[],pasangan:false,anak:0,pcb:0,cp500:0,elaun:0},ledger:[],loans:[],reliefs:[],stmts:[],cfg:{}});
 let S=def(),dbDoc=null,saveT=null,assetsR=null,dlR=null;
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)S=Object.assign(def(),x,{profile:Object.assign(def().profile,x.profile||{})})}catch(e){}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
@@ -504,10 +504,13 @@ function vRekod(){
   <div><label>Jenis</label><select name="jenis" id="fJ"><option value="pendapatan">Pendapatan</option><option value="belanja">Perbelanjaan</option></select></div>
   <div id="katBox"><label>Kategori</label><select name="kat" id="fK"></select></div>
   <div><label>Jumlah (RM)</label><input type="number" name="amaun" min="0.01" step="0.01" required></div></div>
-  <label>Nota</label><input name="nota" placeholder="cth. Bilik A1, Disember"><div style="margin-top:12px"><button class="btn">Simpan transaksi</button></div></form></div>`:'<div class="alert">Pilih sekurang-kurangnya satu sumber bisnes di halaman <a href="#profil">Profil</a> untuk mula merekod.</div>')+`
+  <label>Nota</label><input name="nota" placeholder="cth. Bilik A1, Disember">
+  <label>${tt('Resit / dokumen (pilihan)','Receipt / document (optional)')}</label><input type="file" name="files" multiple accept="image/*,application/pdf">
+  <div class="note">${tt('Dokumen akan dimasukkan sebagai lampiran dalam laporan PDF.','Documents are included as attachments in the PDF report.')}</div>
+  <div style="margin-top:12px"><button class="btn" id="ledBtn">Simpan transaksi</button></div></form></div>`:'<div class="alert">Pilih sekurang-kurangnya satu sumber bisnes di halaman <a href="#profil">Profil</a> untuk mula merekod.</div>')+`
  <div class="card" style="margin-top:14px"><h3>Senarai transaksi<select id="fF" style="width:auto"><option value="">Semua sumber</option>${SUMBER.map(s=>`<option value="${s.id}" ${fSumber===s.id?'selected':''}>${s.t}</option>`).join('')}</select></h3>
  ${list.length?`<div class="scroll"><table><tr><th>Tarikh</th><th>Sumber</th><th>Butiran</th><th class="r">Jumlah</th><th>Status</th><th></th></tr>${list.map(e=>{const g=SUMBER.find(s=>s.id===e.sumber)?.g;const kt=KAT[g]?.find(k=>k.id===e.kat);
- return `<tr><td>${esc(e.tgl)}</td><td>${nm(e.sumber)}</td><td>${e.jenis==='pendapatan'?'Pendapatan':esc(kt?kt.t:'')}<div class="note" style="margin:0">${esc(e.nota)}</div></td><td class="r ${e.jenis==='pendapatan'?'pos':''}">${fmt(e.amaun)}</td><td>${e.jenis==='pendapatan'?'<span class="badge b-ok">Masuk</span>':kt&&kt.ok?(kt.ch?'<span class="badge b-ch">Semak akauntan</span>':'<span class="badge b-ok">Boleh tolak</span>'):'<span class="badge b-no">Tidak boleh</span>'}</td><td><button class="btn del sm" data-act="delLedger" data-id="${e.id}">Padam</button></td></tr>`}).join('')}</table></div>`:'<div class="note">Tiada transaksi.</div>'}</div>`;
+ return `<tr><td>${esc(e.tgl)}</td><td>${nm(e.sumber)}</td><td>${e.jenis==='pendapatan'?'Pendapatan':esc(kt?kt.t:'')}<div class="note" style="margin:0">${esc(e.nota)}</div>${(e.files||[]).length?`<span class="pill" style="margin-left:0">${e.files.length} ${tt('fail','file')}</span>`:''}</td><td class="r ${e.jenis==='pendapatan'?'pos':''}">${fmt(e.amaun)}</td><td>${e.jenis==='pendapatan'?'<span class="badge b-ok">Masuk</span>':kt&&kt.ok?(kt.ch?'<span class="badge b-ch">Semak akauntan</span>':'<span class="badge b-ok">Boleh tolak</span>'):'<span class="badge b-no">Tidak boleh</span>'}</td><td><button class="btn del sm" data-act="delLedger" data-id="${e.id}">Padam</button></td></tr>`}).join('')}</table></div>`:'<div class="note">Tiada transaksi.</div>'}</div>`;
 }
 function syncKat(){const s=$('fS'),j=$('fJ'),k=$('fK');if(!s)return;const g=SUMBER.find(x=>x.id===s.value)?.g||'biz';
  $('katBox').style.display=j.value==='belanja'?'block':'none';k.innerHTML=KAT[g].map(c=>`<option value="${c.id}">${c.t}</option>`).join('');applyLang(k)}
@@ -517,7 +520,7 @@ function vAnsuran(){
  const tf=S.loans.reduce((a,l)=>a+l.faedah,0),tp=S.loans.reduce((a,l)=>a+l.prinsipal,0);
  return head('Penyata ansuran rumah','Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.')+`
  <div class="grid g2"><div class="card"><h3>Imbas penyata PDF</h3>
-  <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">Pilih fail PDF penyata</div><input type="file" id="pdfIn" accept="application/pdf"><div class="note" id="pdfSt">Bacaan automatik ialah cadangan. Format setiap bank berbeza.</div></div></div>
+  <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">Pilih fail PDF penyata</div><input type="file" id="pdfIn" accept="application/pdf"><div class="note" id="pdfSt">${tt('Boleh baca penyata bulanan atau penyata tahunan (semua bulan sekali gus). Bacaan automatik ialah cadangan; format setiap bank berbeza.','Reads monthly or annual statements (all months at once). Automatic reading is a suggestion; every bank format differs.')}</div></div><div id="stmtPrev"></div></div>
   <div class="card"><h3>Sahkan dan simpan</h3><form data-form="loan">
    <div class="f2"><div><label>Tarikh / tempoh</label><input type="date" name="tgl" id="lT" value="${today()}" required></div>
    <div><label>Jumlah ansuran (RM)</label><input type="number" step="0.01" min="0" name="ansuran" id="lA" required></div>
@@ -527,9 +530,12 @@ function vAnsuran(){
    <label><input type="checkbox" name="rumah" checked> Rumah ini disewakan (faedah ditolak daripada sewa)</label>
    <div class="note">Faedah sahaja boleh ditolak jika rumah disewakan. Prinsipal tidak boleh ditolak. Untuk jumlah setahun, guna penyata faedah tahunan bank.</div>
    <div style="margin-top:12px"><button class="btn">Masuk akaun</button></div></form></div></div>
+ ${(S.stmts||[]).length?`<div class="card" style="margin-top:14px"><h3>${tt('Penyata disimpan','Saved statements')}<span class="pill">${S.stmts.length}</span></h3>${S.stmts.map(st=>`<div class="setrow"><div><b>${esc(st.label||st.name)}</b><small>${esc(st.name)}${st.months?` · ${st.months} ${tt('bulan','months')}`:''}${st.faedah!=null?` · ${tt('Faedah','Interest')} ${fmt(st.faedah)}`:''}</small></div><div style="display:flex;gap:6px"><button class="btn sec sm" data-act="openStmt" data-id="${st.id}">${tt('Lihat','View')}</button><button class="btn del sm" data-act="delStmt" data-id="${st.id}">${tt('Padam','Delete')}</button></div></div>`).join('')}<div class="note">${tt('Semua halaman penyata dimasukkan sebagai lampiran dalam laporan PDF.','All statement pages are included as attachments in the PDF report.')}</div></div>`:''}
  <div class="card" style="margin-top:14px"><h3>Rekod ansuran<span class="pill">Faedah ${fmt(tf)} · Prinsipal ${fmt(tp)}</span></h3>
  ${S.loans.length?`<div class="scroll"><table><tr><th>Tarikh</th><th class="r">Ansuran</th><th class="r">Faedah</th><th class="r">Prinsipal</th><th class="r">Baki</th><th>Rumah sewa</th><th></th></tr>${S.loans.sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(l=>`<tr><td>${esc(l.tgl)}</td><td class="r">${fmt(l.ansuran)}</td><td class="r warn">${fmt(l.faedah)}</td><td class="r">${fmt(l.prinsipal)}</td><td class="r">${l.baki?fmt(l.baki):'-'}</td><td>${l.rumah?'Ya':'Tidak'}</td><td><button class="btn del sm" data-act="delLoan" data-id="${l.id}">Padam</button></td></tr>`).join('')}</table></div>`:'<div class="note">Belum ada rekod.</div>'}</div>`;
 }
+async function simpanFail(list){const files=[];for(const fl of list){if(!fl||!fl.size)continue;const o={name:fl.name,type:fl.type,url:null,id:null};
+ try{o.id=uid();o.local=true;await idbPut(o.id,fl)}catch(x){o.local=false;toast(tt('Fail tidak dapat disimpan pada peranti','Could not store file on this device'))}files.push(o)}return files}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('gagal muat '+src));document.head.appendChild(s)})}
 // Pustaka PDF dibundel dalam app (lib/) supaya berfungsi tanpa internet; CDN sebagai sandaran
 async function pdfJs(){if(window.pdfjsLib)return window.pdfjsLib;
@@ -541,9 +547,37 @@ async function bacaPdf(file,mxp=6){
  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';
  for(let i=1;i<=Math.min(doc.numPages,mxp);i++){const c=await (await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t}
 function nilai(t,keys){for(const k of keys){const m=t.match(new RegExp(k+'[^0-9\\n]{0,45}(?:RM)?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)\\.\\d{2})','i'));if(m)return parseFloat(m[1].replace(/,/g,''))}return 0}
+// Baca PDF sebagai baris (ikut kedudukan teks) untuk penyata berjadual
+async function bacaBaris(file,mxp=40){await pdfJs();const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,out=[];
+ for(let i=1;i<=Math.min(doc.numPages,mxp);i++){const c=await (await doc.getPage(i)).getTextContent(),rows={};
+  for(const it of c.items){if(!it.str.trim())continue;const yy=Math.round(it.transform[5]/2.5)*2.5;(rows[yy]=rows[yy]||[]).push(it)}
+  Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(k=>out.push(rows[k].sort((a,b)=>a.transform[4]-b.transform[4]).map(x=>x.str.trim()).join(' ')))}
+ return out}
+const NUMRE=/(?:\d{1,3}(?:,\d{3})+|\d+)?\.\d{2}(?!\d)/g,num=v=>parseFloat(String(v).replace(/,/g,''))||0;
+function uraiPenyata(lines){const m={};
+ for(const ln of lines){const x=ln.match(/^\s*(\d{2})[\/\-.](\d{2})[\/\-.](\d{4})\s+(.+)$/);if(!x)continue;
+  const rest=x[4],nums=(rest.match(NUMRE)||[]).map(num);if(!nums.length)continue;
+  const desc=rest.slice(0,rest.search(/(?:\d{1,3}(?:,\d{3})+|\d+)?\.\d{2}(?!\d)/)).toLowerCase();
+  const isP=/principal|prinsipal|pokok/.test(desc),isF=!isP&&/profit|interest|faedah|keuntungan|untung/.test(desc),isM=/misc|takaful|insur/.test(desc)&&/payment|bayaran/.test(desc);
+  if(!isP&&!isF&&!isM)continue;
+  let amt,baki=0;if(nums.length>=4){amt=nums[0]>0?nums[0]:nums[1];baki=nums[nums.length-2]}else if(nums.length===3){amt=nums[0]>0?nums[0]:nums[1];baki=nums[2]}else if(nums.length===2){amt=nums[0];baki=nums[1]}else amt=nums[0];
+  if(!(amt>0))continue;const key=x[3]+'-'+x[2],tgl=x[3]+'-'+x[2]+'-'+x[1];
+  const o=m[key]=m[key]||{key,tgl,faedah:0,prinsipal:0,lain:0,baki:0};if(tgl>o.tgl)o.tgl=tgl;
+  if(isP){o.prinsipal+=amt;if(baki)o.baki=baki}else if(isF)o.faedah+=amt;else o.lain+=amt}
+ return Object.values(m).filter(o=>o.faedah||o.prinsipal).sort((a,b)=>a.key.localeCompare(b.key)).map(o=>Object.assign(o,{faedah:+o.faedah.toFixed(2),prinsipal:+o.prinsipal.toFixed(2),ansuran:+(o.faedah+o.prinsipal).toFixed(2)}))}
 async function imbas(file){
- const st=$('pdfSt');st.textContent=tt('Membaca PDF...','Reading PDF...');
- try{const t=await bacaPdf(file);
+ const st=$('pdfSt'),pv=$('stmtPrev');if(pv)pv.innerHTML='';st.textContent=tt('Membaca PDF...','Reading PDF...');
+ try{const months=uraiPenyata(await bacaBaris(file));
+  if(months.length){window._stmt={file,months};const tF=months.reduce((a,o)=>a+o.faedah,0),tP=months.reduce((a,o)=>a+o.prinsipal,0),tA=months.reduce((a,o)=>a+o.ansuran,0),yrs=[...new Set(months.map(o=>o.key.slice(0,4)))];
+   st.textContent=tt(`${months.length} bulan ditemui. Semak angka sebelum simpan.`,`${months.length} months found. Check the figures before saving.`);
+   pv.innerHTML=`<div style="margin-top:12px">${yrs.length===1&&+yrs[0]!==+S.profile.ya?`<div class="alert" style="margin-bottom:8px">${tt(`Penyata tahun ${yrs[0]}, manakala tahun taksiran profil ialah ${S.profile.ya}.`,`Statement year ${yrs[0]}, profile tax year is ${S.profile.ya}.`)}</div>`:''}
+   <div class="rl">${months.map(o=>`<div class="it"><div class="t"><span class="n">${bulanNama(o.tgl)}</span><span class="v">${fmt(o.ansuran)}</span></div><div class="m"><span>${tt('Faedah','Interest')} ${fmt(o.faedah)}</span><span>${tt('Prinsipal','Principal')} ${fmt(o.prinsipal)}</span>${o.baki?`<span>${tt('Baki','Balance')} ${fmt(o.baki)}</span>`:''}${o.lain?`<span>${tt('Kos lain','Other costs')} ${fmt(o.lain)}</span>`:''}</div></div>`).join('')}
+   <div class="it"><div class="t"><span class="n"><b>${tt('JUMLAH','TOTAL')}</b></span><span class="v">${fmt(tA)}</span></div><div class="m"><span><b>${tt('Faedah','Interest')} ${fmt(tF)}</b></span><span>${tt('Prinsipal','Principal')} ${fmt(tP)}</span></div></div></div>
+   <label style="margin-top:10px"><input type="checkbox" id="stRumah" checked> ${tt('Rumah ini disewakan (faedah ditolak daripada pendapatan sewa)','This house is rented out (interest deducted from rental income)')}</label>
+   <button class="btn" style="margin-top:10px" data-act="stmtSave">${tt(`Simpan ${months.length} bulan + lampiran penyata`,`Save ${months.length} months + statement attachment`)}</button></div>`;
+   return}
+  const t=await bacaPdf(file);
+
   if(t.trim().length<20){st.textContent=tt('PDF ini nampak seperti imej imbasan, teks tidak boleh dibaca. Isi jumlah secara manual.','This PDF looks like a scanned image and its text cannot be read. Enter the amounts manually.');return}
   const f=nilai(t,['faedah','interest','profit charged','keuntungan']),p=nilai(t,['prinsipal','principal','pokok']),b=nilai(t,['baki','outstanding balance','outstanding','balance']);
   let a=nilai(t,['jumlah bayaran','ansuran','instalment','monthly payment','payment amount']);if(!a&&f&&p)a=+(f+p).toFixed(2);
@@ -690,58 +724,81 @@ async function binaPdf(mode){
   L(tt('PCB / ansuran cukai','PCB / tax instalments'),fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
   H(tt('Ansuran rumah','Home loan'));L(tt('Jumlah faedah','Total interest'),fmt(S.loans.reduce((a,l)=>a+l.faedah,0)));L(tt('Jumlah prinsipal','Total principal'),fmt(S.loans.reduce((a,l)=>a+l.prinsipal,0)))}
 
- // ---------- SETIAP KATEGORI: jadual + lampiran thumbnail ----------
+ // ---------- BAHAGIAN LAPORAN: pembantu umum ----------
  let contY=0;
- for(const c of cats.filter(c=>c.l.length)){
-  const title=`${c.no}. ${trs(c.r.t)}`,need=60+Math.min(c.l.length,4)*6;
-  if(contY&&contY+need<282){// sambung di halaman yang sama dengan bar tajuk kategori
-   y=contY+8;col(NAVY,'fill');d.roundedRect(M,y,W-2*M,10,2,2,'F');col(GOLD,'fill');d.rect(M,y+10,W-2*M,.8,'F');col([255,255,255]);font(10.5,1);d.text(fit(title,120),M+4,y+6.6);font(8.5);d.text(`${c.l.length} ${tt('resit','receipts')}  ·  ${fmt(c.jum)}`,W-M-4,y+6.6,{align:'right'});y+=16}
-  else{d.addPage();band(title,`${c.l.length} ${tt('resit','receipts')}  ·  ${fmt(c.jum)}`);y=26}
-  pageInfo.push([c.no,d.getNumberOfPages()]);
-  // kad ringkas kategori
-  const kc=[[tt('Jumlah dimasukkan','Total entered'),fmt(c.jum)],[c.r.rebat?tt('Jenis','Type'):tt('Had','Limit'),c.r.rebat?tt('Rebat','Rebate'):fmt(c.had)],[tt('Layak dituntut','Eligible'),fmt(c.layak)]];
-  const kw=(W-2*M-6)/3;kc.forEach(([a,b],i)=>{const x=M+i*(kw+3);col(SOFT,'fill');d.roundedRect(x,y,kw,15,2,2,'F');col(MUTE);font(7.5,1);d.text(a.toUpperCase(),x+4,y+5.5);col(i===2?BLUE:NAVY);font(12,1);d.text(b,x+4,y+12)});y+=22;
-  // jadual mengikut bulan
-  const tx=[M,M+12,M+38,M+122],tW=W-2*M;
-  const th=()=>{col(NAVY,'fill');d.rect(M,y,tW,7,'F');col([255,255,255]);font(8,1);d.text('No',tx[0]+2,y+4.8);d.text(tt('Tarikh','Date'),tx[1]+2,y+4.8);d.text(tt('Butiran','Description'),tx[2]+2,y+4.8);d.text(tt('Fail','Files'),tx[3]+2,y+4.8);d.text(tt('Amaun','Amount'),W-M-2,y+4.8,{align:'right'});y+=7};
-  th();const grp={};c.l.forEach(x=>{const g=bulanNama(x.tgl);(grp[g]=grp[g]||[]).push(x)});
-  let no=0;const nums=new Map();
-  for(const [g,xs] of Object.entries(grp)){
-   if(y>270){d.addPage();band(title,tt('sambungan','continued'));y=24;th()}
-   col([220,233,248],'fill');d.rect(M,y,tW,6.5,'F');col(NAVY);font(8.5,1);d.text(g.toUpperCase(),M+2,y+4.5);font(8,1);d.text(`${xs.length} ${tt('resit','rcpt')}  ·  ${fmt(xs.reduce((a,x)=>a+x.amaun,0))}`,W-M-2,y+4.5,{align:'right'});y+=6.5;
-   for(const x of xs){no++;nums.set(x.id,no);if(y>278){d.addPage();band(title,tt('sambungan','continued'));y=24;th()}
-    col(LINE,'draw');d.setLineWidth(.2);d.line(M,y+6,W-M,y+6);col(INK);font(8);
-    d.text(String(no),tx[0]+2,y+4.2);d.text(tglPendek(x.tgl),tx[1]+2,y+4.2);d.text(fit(x.nota||'-',80),tx[2]+2,y+4.2);
-    col(MUTE);font(7.5);d.text(fit(x.files.length?x.files.map(f=>f.name).join(', '):tt('tiada fail','no file'),W-M-24-tx[3]),tx[3]+2,y+4.2);col(INK);font(8,1);d.text(fmt(x.amaun),W-M-2,y+4.2,{align:'right'});y+=6}}
-  col(NAVY,'draw');d.setLineWidth(.5);d.line(M,y+.5,W-M,y+.5);font(9,1);col(NAVY);d.text(tt('JUMLAH','TOTAL'),tx[2]+2,y+5.5);d.text(fmt(c.jum),W-M-2,y+5.5,{align:'right'});
-  // lampiran: 8 thumbnail sehalaman (4 lajur x 2 baris)
-  const items=[];for(const x of c.l)for(const [j,f] of x.files.entries())for(const im of await thumbsOf(f))items.push({x,f,j,n:x.files.length,no:nums.get(x.id),im});
-  contY=y+8;if(!items.length)continue;
-  const COLS=4,ROWS=2,gap=4,cW=(W-2*M-gap*(COLS-1))/COLS,iH=98,capH=24,rH=iH+capH,top=26,per=COLS*ROWS;
-  // mula di halaman jadual jika masih ada ruang untuk sekurang-kurangnya satu baris
+ const secStart=(title,right,need)=>{if(contY&&contY+need<282){y=contY+8;col(NAVY,'fill');d.roundedRect(M,y,W-2*M,10,2,2,'F');col(GOLD,'fill');d.rect(M,y+10,W-2*M,.8,'F');col([255,255,255]);font(10.5,1);d.text(fit(title,118),M+4,y+6.6);font(8.5);d.text(right,W-M-4,y+6.6,{align:'right'});y+=16}
+  else{d.addPage();band(title,right);y=26}};
+ const cards3=kc=>{const kw=(W-2*M-6)/3;kc.forEach(([a,b],i)=>{const x=M+i*(kw+3);col(SOFT,'fill');d.roundedRect(x,y,kw,15,2,2,'F');col(MUTE);font(7.5,1);d.text(a.toUpperCase(),x+4,y+5.5);col(i===2?BLUE:NAVY);font(12,1);d.text(b,x+4,y+12)});y+=22};
+ // cols: {h,x,al:'l'|'r',w,b}  groups: [{label,right,rows:[[cells]]}]
+ const tbl=(title,cols,groups,tot)=>{const tW=W-2*M;
+  const th=()=>{col(NAVY,'fill');d.rect(M,y,tW,7,'F');col([255,255,255]);font(8,1);cols.forEach(c=>d.text(c.h,c.x,y+4.8,{align:c.al==='r'?'right':'left'}));y+=7};
+  th();
+  for(const g of groups){if(y>270){d.addPage();band(title,tt('sambungan','continued'));y=24;th()}
+   if(g.label){col([220,233,248],'fill');d.rect(M,y,tW,6.5,'F');col(NAVY);font(8.5,1);d.text(g.label.toUpperCase(),M+2,y+4.5);font(8,1);if(g.right)d.text(g.right,W-M-2,y+4.5,{align:'right'});y+=6.5}
+   for(const r of g.rows){if(y>278){d.addPage();band(title,tt('sambungan','continued'));y=24;th()}
+    col(LINE,'draw');d.setLineWidth(.2);d.line(M,y+6,W-M,y+6);
+    cols.forEach((c,i)=>{const v=r[i]==null?'':String(r[i]);if(c.m){col(MUTE);font(7.5)}else{col(INK);font(8,c.b)}d.text(c.w?fit(v,c.w):v,c.x,y+4.2,{align:c.al==='r'?'right':'left'})});y+=6}}
+  if(tot){col(NAVY,'draw');d.setLineWidth(.5);d.line(M,y+.5,W-M,y+.5);font(9,1);col(NAVY);tot.forEach(([x,v,al])=>d.text(v,x,y+5.5,{align:al==='r'?'right':'left'}));y+=8}};
+ // items: {im,badge,date,desc,amt,fname}
+ const COLS=4,ROWS=2,gap=4,cW=(W-2*M-gap*(COLS-1))/COLS,iH=98,rH=iH+24,per=COLS*ROWS;
+ const attach=(title,label,items)=>{contY=y+8;if(!items.length)return;
   let s=0,startY=y+16,rowsHere=Math.floor((282-startY+6)/(rH+6));
-  if(rowsHere>=1){col(NAVY);font(9,1);d.text(tt('LAMPIRAN RESIT','RECEIPT ATTACHMENTS'),M,startY-4);col(GOLD,'fill');d.rect(M,startY-2.6,18,.8,'F')}
-  else{rowsHere=0}
+  if(rowsHere>=1){col(NAVY);font(9,1);d.text(label.toUpperCase(),M,startY-4);col(GOLD,'fill');d.rect(M,startY-2.6,18,.8,'F')}else rowsHere=0;
   while(s<items.length){let tp,rows;
-   if(rowsHere>0){tp=startY;rows=rowsHere;rowsHere=0}
-   else{d.addPage();rows=ROWS;tp=top;band(title,`${tt('Lampiran resit','Receipt attachments')}  ${s+1}–${Math.min(s+per,items.length)} / ${items.length}`)}
+   if(rowsHere>0){tp=startY;rows=rowsHere;rowsHere=0}else{d.addPage();rows=ROWS;tp=26;band(title,`${label}  ${s+1}–${Math.min(s+per,items.length)} / ${items.length}`)}
    const cap=rows*COLS,used=Math.min(cap,items.length-s);contY=tp+Math.ceil(used/COLS)*(rH+6);
-   for(let q=0;q<cap&&s+q<items.length;q++){const it=items[s+q],cc=q%COLS,rr=Math.floor(q/COLS),x0=M+cc*(cW+gap),y0=tp+rr*(rH+6);
-    col([255,255,255],'fill');col(LINE,'draw');d.setLineWidth(.3);d.roundedRect(x0,y0,cW,rH,2,2,'FD');
-    col([246,248,251],'fill');d.rect(x0+1.5,y0+1.5,cW-3,iH-3,'F');
-    const im=it.im;
-    if(im){const bw=cW-5,bh=iH-5,sc=Math.min(bw/im.w,bh/im.h),w=im.w*sc,h=im.h*sc,ix=x0+(cW-w)/2,iy=y0+1.5+(iH-3-h)/2;d.addImage(im.data,'JPEG',ix,iy,w,h);col([200,210,222],'draw');d.setLineWidth(.15);d.rect(ix,iy,w,h);
+   for(let q=0;q<cap&&s+q<items.length;q++){const it=items[s+q],x0=M+(q%COLS)*(cW+gap),y0=tp+Math.floor(q/COLS)*(rH+6),im=it.im;
+    col([255,255,255],'fill');col(LINE,'draw');d.setLineWidth(.3);d.roundedRect(x0,y0,cW,rH,2,2,'FD');col([246,248,251],'fill');d.rect(x0+1.5,y0+1.5,cW-3,iH-3,'F');
+    if(im){const sc=Math.min((cW-5)/im.w,(iH-5)/im.h),w=im.w*sc,h=im.h*sc,ix=x0+(cW-w)/2,iy=y0+1.5+(iH-3-h)/2;d.addImage(im.data,'JPEG',ix,iy,w,h);col([200,210,222],'draw');d.setLineWidth(.15);d.rect(ix,iy,w,h);
      if(im.more){col(NAVY,'fill');d.roundedRect(x0+cW-19,y0+iH-9,16,5,1.5,1.5,'F');col([255,255,255]);font(6.5,1);d.text(`+${im.more} ${tt('hlm','pg')}`,x0+cW-11,y0+iH-5.6,{align:'center'})}}
     else{col(MUTE);font(8);d.text(d.splitTextToSize(tt('Pratonton tidak tersedia','Preview not available'),cW-10),x0+cW/2,y0+iH/2,{align:'center'})}
-    // lencana nombor
-    {font(7.5,1);const lb=`#${it.no}${it.n>1?'.'+(it.j+1):''}`+(im&&im.pgs>1?`  ${tt('hlm','pg')} ${im.pg}/${im.pgs}`:''),bw=d.getTextWidth(lb)+5;
-     col(BLUE,'fill');d.roundedRect(x0+3,y0+3,bw,6,1.5,1.5,'F');col([255,255,255]);d.text(lb,x0+3+bw/2,y0+7.2,{align:'center'})}
-    // kapsyen
-    const cy=y0+iH+1;col(MUTE);font(6.8,1);d.text(tglPendek(it.x.tgl).toUpperCase(),x0+3,cy+4);
-    col(INK);font(7.5,1);d.text(d.splitTextToSize(it.x.nota||'-',cW-6).slice(0,2),x0+3,cy+8.5);
-    col(BLUE);font(9,1);d.text(fmt(it.x.amaun),x0+3,cy+19.5);col(MUTE);font(6);d.text(fit(it.f.name,cW-6),x0+3,cy+22.5)}
-   s+=cap}
- }
+    font(7.5,1);const bw=d.getTextWidth(it.badge)+5;col(BLUE,'fill');d.roundedRect(x0+3,y0+3,bw,6,1.5,1.5,'F');col([255,255,255]);d.text(it.badge,x0+3+bw/2,y0+7.2,{align:'center'});
+    const cy=y0+iH+1;col(MUTE);font(6.8,1);d.text(String(it.date||'').toUpperCase(),x0+3,cy+4);col(INK);font(7.5,1);d.text(d.splitTextToSize(it.desc||'-',cW-6).slice(0,2),x0+3,cy+8.5);
+    col(BLUE);font(9,1);d.text(it.amt||'',x0+3,cy+19.5);col(MUTE);font(6);d.text(fit(it.fname||'',cW-6),x0+3,cy+22.5)}
+   s+=cap}};
+ const pgLbl=im=>im&&im.pgs>1?`  ${tt('hlm','pg')} ${im.pg}/${im.pgs}`:'';
+ const COLR=[{h:'No',x:M+2},{h:tt('Tarikh','Date'),x:M+14},{h:tt('Butiran','Description'),x:M+40,w:80},{h:tt('Fail','Files'),x:M+124,w:W-M-24-(M+124),m:1},{h:tt('Amaun','Amount'),x:W-M-2,al:'r',b:1}];
+ const byMonth=(list,cnt)=>{const grp={};list.forEach(x=>{const g=bulanNama(x.tgl);(grp[g]=grp[g]||[]).push(x)});return grp};
+
+ // ---------- 1) PELEPASAN: setiap kategori ----------
+ for(const c of cats.filter(c=>c.l.length)){
+  const title=`${c.no}. ${trs(c.r.t)}`;secStart(title,`${c.l.length} ${tt('resit','receipts')}  ·  ${fmt(c.jum)}`,60+Math.min(c.l.length,4)*6);pageInfo.push([c.no,d.getNumberOfPages()]);
+  cards3([[tt('Jumlah dimasukkan','Total entered'),fmt(c.jum)],[c.r.rebat?tt('Jenis','Type'):tt('Had','Limit'),c.r.rebat?tt('Rebat','Rebate'):fmt(c.had)],[tt('Layak dituntut','Eligible'),fmt(c.layak)]]);
+  let no=0;const nums=new Map(),groups=[];
+  for(const [g,xs] of Object.entries(byMonth(c.l)))groups.push({label:g,right:`${xs.length} ${tt('resit','rcpt')}  ·  ${fmt(xs.reduce((a,x)=>a+x.amaun,0))}`,rows:xs.map(x=>{no++;nums.set(x.id,no);return [no,tglPendek(x.tgl),x.nota||'-',x.files.length?x.files.map(f=>f.name).join(', '):tt('tiada fail','no file'),fmt(x.amaun)]})});
+  tbl(title,COLR,groups,[[M+42,tt('JUMLAH','TOTAL')],[W-M-2,fmt(c.jum),'r']]);
+  const items=[];for(const x of c.l)for(const [j,f] of x.files.entries())for(const im of await thumbsOf(f))items.push({im,badge:`#${nums.get(x.id)}${x.files.length>1?'.'+(j+1):''}${pgLbl(im)}`,date:tglPendek(x.tgl),desc:x.nota,amt:fmt(x.amaun),fname:f.name});
+  attach(title,tt('Lampiran resit','Receipt attachments'),items)}
+
+ // ---------- 2) PENYATA PEMBIAYAAN / ANSURAN RUMAH ----------
+ const stmts=S.stmts||[];
+ if(S.loans.length||stmts.length){
+  const title=tt('Penyata pembiayaan rumah','Home financing statements'),L=[...S.loans].sort((a,b)=>a.tgl.localeCompare(b.tgl));
+  const tA=L.reduce((a,l)=>a+l.ansuran,0),tF=L.reduce((a,l)=>a+l.faedah,0),tP=L.reduce((a,l)=>a+l.prinsipal,0);
+  secStart(title,`${L.length} ${tt('bulan','months')}  ·  ${stmts.length} ${tt('penyata','statements')}`,70+Math.min(L.length,4)*6);
+  cards3([[tt('Jumlah ansuran','Total instalments'),fmt(tA)],[tt('Prinsipal','Principal'),fmt(tP)],[tt('Faedah / keuntungan','Interest / profit'),fmt(tF)]]);
+  const cs=[{h:tt('Bulan','Month'),x:M+2,b:1},{h:tt('Tarikh bayar','Paid on'),x:M+42},{h:tt('Ansuran','Instalment'),x:M+100,al:'r'},{h:tt('Faedah','Interest'),x:M+128,al:'r',b:1},{h:tt('Prinsipal','Principal'),x:M+156,al:'r'},{h:tt('Baki','Balance'),x:W-M-2,al:'r',m:1}];
+  const gy={};L.forEach(l=>{const yy=String(l.tgl).slice(0,4);(gy[yy]=gy[yy]||[]).push(l)});
+  tbl(title,cs,Object.entries(gy).map(([yy,ls])=>({label:`${tt('Tahun','Year')} ${yy}`,right:`${tt('Faedah','Interest')} ${fmt(ls.reduce((a,l)=>a+l.faedah,0))}`,rows:ls.map(l=>[bulanNama(l.tgl),tglPendek(l.tgl),fmt(l.ansuran),fmt(l.faedah),fmt(l.prinsipal),l.baki?fmt(l.baki):'-'])})),
+   [[M+2,tt('JUMLAH','TOTAL')],[M+100,fmt(tA),'r'],[M+128,fmt(tF),'r'],[M+156,fmt(tP),'r']]);
+  const items=[];
+  for(const [i,st] of stmts.entries()){let ims=[null];try{const b=await fileBlob({local:st.local,id:st.fid});if(b){if(/pdf/i.test(st.type||'')||/\.pdf$/i.test(st.name||'')){const r=await pdfJpegs(b,30);ims=r.imgs.map((im,k)=>Object.assign(im,{pg:k+1,pgs:r.imgs.length}))}else ims=[await imgJpeg(b)]}}catch(e){}
+   for(const im of ims)items.push({im,badge:`P${i+1}${pgLbl(im)}`,date:st.tahun?`${tt('Tahun','Year')} ${st.tahun}`:tglPendek(st.added),desc:st.label||st.name,amt:st.faedah!=null?`${tt('Faedah','Interest')} ${fmt(st.faedah)}`:'',fname:st.name})}
+  attach(title,tt('Lampiran penyata','Statement attachments'),items)}
+
+ // ---------- 3) DOKUMEN BISNES (ikut sumber) ----------
+ const nmS=id=>trs(SUMBER.find(s=>s.id===id)?.t||id);
+ for(const sid of [...new Set(S.ledger.map(e=>e.sumber))]){
+  const all=S.ledger.filter(e=>e.sumber===sid),docs=all.filter(e=>(e.files||[]).length).sort((a,b)=>a.tgl.localeCompare(b.tgl));if(!docs.length)continue;
+  const g=SUMBER.find(s=>s.id===sid)?.g,inc=all.filter(e=>e.jenis==='pendapatan').reduce((a,e)=>a+e.amaun,0),exp=all.filter(e=>e.jenis!=='pendapatan').reduce((a,e)=>a+e.amaun,0);
+  const title=`${tt('Dokumen bisnes','Business documents')}: ${nmS(sid)}`;secStart(title,`${docs.length} ${tt('rekod','records')}`,60+Math.min(docs.length,4)*6);
+  cards3([[tt('Pendapatan','Income'),fmt(inc)],[tt('Perbelanjaan','Expenses'),fmt(exp)],[tt('Bersih','Net'),fmt(inc-exp)]]);
+  const lab=e=>{if(e.jenis==='pendapatan')return tt('Pendapatan','Income')+(e.nota?' · '+e.nota:'');const kt=(KAT[g]||[]).find(k=>k.id===e.kat);return (kt?trs(kt.t):tt('Perbelanjaan','Expense'))+(e.nota?' · '+e.nota:'')};
+  let no=0;const nums=new Map(),groups=[];
+  for(const [gm,xs] of Object.entries(byMonth(docs)))groups.push({label:gm,right:`${xs.length} ${tt('rekod','records')}`,rows:xs.map(e=>{no++;nums.set(e.id,no);return [no,tglPendek(e.tgl),lab(e),e.files.map(f=>f.name).join(', '),(e.jenis==='pendapatan'?'+':'-')+fmt(e.amaun)]})});
+  tbl(title,COLR,groups,null);
+  const items=[];for(const e of docs)for(const [j,f] of e.files.entries())for(const im of await thumbsOf(f))items.push({im,badge:`#${nums.get(e.id)}${e.files.length>1?'.'+(j+1):''}${pgLbl(im)}`,date:tglPendek(e.tgl),desc:lab(e),amt:fmt(e.amaun),fname:f.name});
+  attach(title,tt('Lampiran dokumen','Document attachments'),items)}
  // nombor halaman dalam jadual ringkasan + kaki halaman
  d.setPage(1);col(MUTE);font(7);pageInfo.forEach(([no,pg])=>{if(rowsY[no]!=null){}});
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);col(LINE,'draw');d.setLineWidth(.2);d.line(M,287,W-M,287);col(MUTE);font(7);
@@ -756,7 +813,7 @@ async function janaPdf(m){
  catch(e){st.textContent=e&&e.code==='declined'?tt('Simpanan dibatalkan.','Save cancelled.'):tt('Tidak dapat jana PDF.','Could not generate the PDF.')}}
 
 // ================= TETAPAN, PREMIUM, IKLAN =================
-const APP_VER='1.1.0';
+const APP_VER='1.2.0';
 const CONTACT='aplikasiasia05@gmail.com';
 const PRIVACY_URL='privacy.html';
 // Langganan Premium (auto-renewable subscription dalam konsol IAP Huawei, satu kumpulan langganan "premium")
@@ -908,7 +965,16 @@ document.addEventListener('click',async e=>{
  if(a==='tcOk'){try{localStorage.setItem('sm_terms','1')}catch(x){}$('tcw').style.display='none';return}
  if(a==='tcClose'){$('tcw').style.display='none';return}
  if(a==='sumber'){const s=S.profile.sumber;const i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);persist();render()}
- else if(a==='delLedger'){if(confirm(tt('Padam transaksi ini?','Delete this transaction?'))){S.ledger=S.ledger.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='delLedger'){if(confirm(tt('Padam transaksi ini?','Delete this transaction?'))){{const e=S.ledger.find(x=>x.id===id);if(e)(e.files||[]).forEach(f=>{if(f.local)idbDel(f.id)})}S.ledger=S.ledger.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='stmtSave'){const P=window._stmt;if(!P)return;b.disabled=true;
+  const fid=uid();let local=true;try{await idbPut(fid,P.file)}catch(x){local=false}
+  const yrs=[...new Set(P.months.map(o=>o.key.slice(0,4)))],sid=uid(),rumah=!!($('stRumah')&&$('stRumah').checked);let add=0,skip=0;
+  for(const o of P.months){if(S.loans.some(l=>String(l.tgl).slice(0,7)===o.key&&Math.abs(l.faedah-o.faedah)<.01&&Math.abs(l.prinsipal-o.prinsipal)<.01)){skip++;continue}
+   S.loans.push({id:uid(),tgl:o.tgl,ansuran:o.ansuran,faedah:o.faedah,prinsipal:o.prinsipal,baki:o.baki,rumah,stmt:sid});add++}
+  S.stmts=S.stmts||[];S.stmts.push({id:sid,name:P.file.name,type:P.file.type||'application/pdf',local,fid,label:tt('Penyata pembiayaan ','Financing statement ')+yrs.join(', '),tahun:yrs.join(', '),months:P.months.length,faedah:+P.months.reduce((a,o)=>a+o.faedah,0).toFixed(2),added:today()});
+  window._stmt=null;persist();render();toast(tt(`${add} bulan disimpan`,`${add} months saved`)+(skip?tt(`, ${skip} sudah wujud`,`, ${skip} already existed`):''))}
+ else if(a==='delStmt'){if(confirm(tt('Padam penyata ini dan rekod ansuran daripadanya?','Delete this statement and its instalment records?'))){const st=(S.stmts||[]).find(x=>x.id===id);if(st&&st.local)idbDel(st.fid);S.stmts=(S.stmts||[]).filter(x=>x.id!==id);S.loans=S.loans.filter(l=>l.stmt!==id);persist();render()}}
+ else if(a==='openStmt'){const st=(S.stmts||[]).find(x=>x.id===id);if(st){const bl=await idbGet(st.fid);if(bl){if(window.SMNative&&window.SMNative.saveFile)nativeFile(bl,st.name,'open');else window.open(URL.createObjectURL(bl),'_blank')}}}
  else if(a==='delLoan'){if(confirm(tt('Padam rekod ini?','Delete this record?'))){S.loans=S.loans.filter(x=>x.id!==id);persist();render()}}
  else if(a==='delRel'){if(confirm(tt('Padam rekod dan rujukan resit ini?','Delete this record and its receipt references?'))){{const r=S.reliefs.find(x=>x.id===id);if(r)r.files.forEach(f=>{if(f.local)idbDel(f.id)})}S.reliefs=S.reliefs.filter(x=>x.id!==id);persist();render()}}
  else if(a==='salin'){try{await navigator.clipboard.writeText(ringkasan(kira()));toast(tt('Ringkasan disalin','Summary copied'))}catch(x){toast(tt('Tidak dapat salin. Pilih teks secara manual.','Could not copy. Select the text manually.'))}}
@@ -927,7 +993,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='cari'){fCari=e.target.value;const pos=e.target.selectionStart;render();const c=$('cari');if(c){c.focus();c.setSelectionRange(pos,pos)}}});
 document.addEventListener('submit',async e=>{
  const f=e.target.dataset.form;if(!f)return;e.preventDefault();const fd=new FormData(e.target);
- if(f==='ledger'){S.ledger.push({id:uid(),tgl:fd.get('tgl'),sumber:fd.get('sumber'),jenis:fd.get('jenis'),kat:fd.get('jenis')==='belanja'?fd.get('kat'):'',amaun:parseFloat(fd.get('amaun')),nota:fd.get('nota')||''});persist();render();toast(tt('Transaksi disimpan','Transaction saved'))}
+ if(f==='ledger'){const lb=$('ledBtn');if(lb){lb.disabled=true;lb.textContent=tt('Menyimpan...','Saving...')}const files=await simpanFail(fd.getAll('files'));S.ledger.push({id:uid(),tgl:fd.get('tgl'),sumber:fd.get('sumber'),jenis:fd.get('jenis'),kat:fd.get('jenis')==='belanja'?fd.get('kat'):'',amaun:parseFloat(fd.get('amaun')),nota:fd.get('nota')||'',files});persist();render();toast(tt('Transaksi disimpan','Transaction saved'))}
  else if(f==='loan'){S.loans.push({id:uid(),tgl:fd.get('tgl'),ansuran:+fd.get('ansuran')||0,faedah:+fd.get('faedah')||0,prinsipal:+fd.get('prinsipal')||0,baki:+fd.get('baki')||0,rumah:fd.get('rumah')==='on'});persist();render();toast(tt('Ansuran dimasukkan ke akaun','Instalment posted to account'))}
  else if(f==='rel'){const btn=$('relBtn');btn.disabled=true;btn.textContent=tt('Menyimpan...','Saving...');const files=[];
   for(const fl of fd.getAll('files')){if(!fl||!fl.size)continue;const o={name:fl.name,type:fl.type,url:null,id:null};
