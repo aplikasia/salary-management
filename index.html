@@ -525,8 +525,13 @@ function vAnsuran(){
  ${S.loans.length?`<div class="scroll"><table><tr><th>Tarikh</th><th class="r">Ansuran</th><th class="r">Faedah</th><th class="r">Prinsipal</th><th class="r">Baki</th><th>Rumah sewa</th><th></th></tr>${S.loans.sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(l=>`<tr><td>${esc(l.tgl)}</td><td class="r">${fmt(l.ansuran)}</td><td class="r warn">${fmt(l.faedah)}</td><td class="r">${fmt(l.prinsipal)}</td><td class="r">${l.baki?fmt(l.baki):'-'}</td><td>${l.rumah?'Ya':'Tidak'}</td><td><button class="btn del sm" data-act="delLoan" data-id="${l.id}">Padam</button></td></tr>`).join('')}</table></div>`:'<div class="note">Belum ada rekod.</div>'}</div>`;
 }
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('gagal muat '+src));document.head.appendChild(s)})}
+// Pustaka PDF dibundel dalam app (lib/) supaya berfungsi tanpa internet; CDN sebagai sandaran
+async function pdfJs(){if(window.pdfjsLib)return window.pdfjsLib;
+ try{await loadScript('lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}
+ catch(e){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ return window.pdfjsLib}
 async function bacaPdf(file,mxp=6){
- if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ await pdfJs();
  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';
  for(let i=1;i<=Math.min(doc.numPages,mxp);i++){const c=await (await doc.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t}
 function nilai(t,keys){for(const k of keys){const m=t.match(new RegExp(k+'[^0-9\\n]{0,45}(?:RM)?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)\\.\\d{2})','i'));if(m)return parseFloat(m[1].replace(/,/g,''))}return 0}
@@ -604,7 +609,17 @@ function ringkasan(k){const p=S.profile,l=(ms,en,v)=>tt(ms,en)+': '+v;return [tt
  l('Jumlah pendapatan','Total income',fmt(k.jumlah)),l('Jumlah relief','Total relief',fmt(k.relief)),...senaraiRelief(k).all.filter(x=>x[2]>0).map(x=>'  - '+x[0]+': '+fmt(x[2])),l('Pendapatan bercukai','Chargeable income',fmt(k.ci)),l('Cukai','Tax',fmt(k.cukai)),l('Rebat individu','Individual rebate',fmt(k.rebatI)),l('Rebat zakat','Zakat rebate',fmt(k.zakat)),l('Cukai perlu dibayar','Tax payable',fmt(k.payable)),l('PCB / ansuran cukai','PCB / tax instalments',fmt(k.bayar)),l('Baki','Balance',fmt(k.baki))].join('\n')}
 
 // ================= PDF =================
-async function jsPdf(){if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');return window.jspdf.jsPDF}
+async function jsPdf(){if(!window.jspdf){try{await loadScript('lib/jspdf.umd.min.js')}catch(e){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')}}return window.jspdf.jsPDF}
+// Resit dalam laporan: gambar apa-apa format dan halaman PDF ditukar ke JPEG
+async function fileBlob(f){try{if(f.local)return await idbGet(f.id);if(f.url)return await fetch(f.url).then(r=>r.blob())}catch(e){}return null}
+function cvJpeg(cv){return {data:cv.toDataURL('image/jpeg',.8),w:cv.width,h:cv.height}}
+async function imgJpeg(b){const u=URL.createObjectURL(b);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+ const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);
+ const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);return cvJpeg(cv)}finally{URL.revokeObjectURL(u)}}
+async function pdfJpegs(b,max=2){const L=await pdfJs(),doc=await L.getDocument({data:await b.arrayBuffer()}).promise,out=[];
+ for(let i=1;i<=Math.min(doc.numPages,max);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp}).promise;out.push(cvJpeg(cv))}
+ return {imgs:out,more:Math.max(0,doc.numPages-max)}}
 const blobUrlData=url=>fetch(url).then(r=>r.blob()).then(b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)}));
 async function binaPdf(mode){
  const J=await jsPdf(),d=new J({unit:'mm',format:'a4'}),k=kira(),p=S.profile;let y=0;const W=210;
@@ -628,7 +643,13 @@ async function binaPdf(mode){
   if(!l.length){L(tt('Tiada resit dilampirkan.','No receipts attached.'));y+=2;continue}
   for(const x of l){L(`${x.tgl}  ${x.nota||''}`.slice(0,70),fmt(x.amaun));
    for(const f of x.files){nb(6);d.setTextColor(91,107,125);d.text('   '+tt('Fail: ','File: ')+f.name,17,y);d.setTextColor(15,34,56);y+=5;
-    if((f.url||f.local)&&/^image\/(png|jpe?g)$/.test(f.type||'')){try{const im=f.local?await new Promise(async(res,rej)=>{const b=await idbGet(f.id);const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)}):await blobUrlData(f.url),pr=d.getImageProperties(im),w=70,h=Math.min(90,w*pr.height/pr.width);nb(h+4);d.addImage(im,/png/.test(f.type)?'PNG':'JPEG',20,y,w,h);y+=h+4}catch(e){}}}}
+    const isPdf=/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||''),isImg=/^image\//i.test(f.type||'')||/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||'');
+    if((f.url||f.local)&&(isPdf||isImg)){try{const b=await fileBlob(f);if(b){let imgs=[],more=0;
+     if(isPdf){const r=await pdfJpegs(b,2);imgs=r.imgs;more=r.more}else imgs=[await imgJpeg(b)];
+     for(const im of imgs){let w=120,h=w*im.h/im.w;if(h>175){h=175;w=h*im.w/im.h}nb(h+4);d.setDrawColor(200,210,222);d.rect(20-.3,y-.3,w+.6,h+.6);d.addImage(im.data,'JPEG',20,y,w,h);y+=h+4}
+     if(more>0){nb(6);d.setTextColor(91,107,125);d.text('   '+tt(`(+${more} halaman lagi dalam fail asal)`,`(+${more} more pages in the original file)`),17,y);d.setTextColor(15,34,56);y+=6}}}
+     catch(e){nb(6);d.setTextColor(180,60,60);d.text('   '+tt('(Fail tidak dapat dipaparkan)','(File could not be displayed)'),17,y);d.setTextColor(15,34,56);y+=6}}}}
+
   y+=3}
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,130,145);d.text(tt('Cadangan dan panduan sahaja. Rujuk penasihat kewangan dan pihak berkuasa cukai.','Suggestions and guidance only. Consult your financial adviser and the tax authority.')+'  '+tt('Halaman','Page')+' '+i+'/'+n,105,292,{align:'center'})}
  return d.output('arraybuffer');

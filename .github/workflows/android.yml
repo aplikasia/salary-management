@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['android/**', 'index.html', 'privacy.html', 'logo.svg', '.github/workflows/android.yml']
+    paths: ['android/**', 'lib/**', 'index.html', 'privacy.html', 'logo.svg', '.github/workflows/android.yml']
 
 permissions:
   contents: write
@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html privacy.html logo.svg icon-192.png icon-512.png manifest.json android/app/src/main/assets/
+          cp -r lib android/app/src/main/assets/
 
       - uses: actions/setup-java@v4
         with:
