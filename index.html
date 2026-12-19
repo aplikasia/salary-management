@@ -377,7 +377,24 @@ table.txn td.ic{width:52px}
 @media (min-width:861px) and (max-width:1280px){.g4.kpis{grid-template-columns:repeat(3,1fr)}.g4.kpis .hero{grid-column:1/-1}.g4.kpis .kpi:not(.hero) .n{font-size:21px}}
 @media (min-width:1281px){.g4.kpis .kpi:not(.hero) .n{font-size:clamp(18px,1.5vw,24px)}}
 .tic{font-size:22px;line-height:1}
-.badge{white-space:nowrap}table.txn td.src,table.txn td.meta{white-space:nowrap}
+.badge{white-space:nowrap}
+@media (min-width:861px){table.txn td.src,table.txn td.meta{white-space:nowrap}}
+/* Saiz tulisan besar di telefon: elak teks terkeluar skrin */
+td.r,.mny{white-space:nowrap}
+@media (max-width:860px){
+ table.txn tr{grid-template-columns:40px minmax(0,1fr) auto}
+ table.txn td.tdesc,table.txn td.meta{min-width:0;overflow-wrap:anywhere}
+ table.txn td.meta{white-space:normal}
+ table.txn td.amt{white-space:nowrap;align-self:start;padding-top:1px}
+ table.txn td.st{align-self:start}
+ table.rt td:first-child{display:block;text-align:left;font-weight:700;color:var(--ink)}
+ table.rt td:first-child::before{display:block;max-width:none;margin-bottom:3px}
+ table.rt td:first-child .note{text-align:left;font-weight:400}
+ table.rt td{flex-wrap:wrap}
+ table.rt td::before{max-width:60%}
+ .kpi .n,.rl .v{overflow-wrap:normal}
+ .head h1{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
