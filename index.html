@@ -172,6 +172,8 @@ img,svg{max-width:100%}
 .adslot .ad .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex:none}
 .adslot .ad b{display:block;color:var(--navy)}
 .adslot .rm{display:block;margin-top:8px;font-size:12px;color:var(--blue);font-weight:700;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.chip.lk{opacity:.6}
+.lockcard{margin-bottom:14px}
 .premcard{background:linear-gradient(135deg,#0A2A4A,#0B5C8E);color:#fff;border:0}
 .premcard h3{color:#fff;border-bottom-color:rgba(255,255,255,.18)}
 .premcard ul{margin:6px 0 14px;padding-left:18px;color:#E3EEF8}
@@ -469,7 +471,7 @@ const TERMS={en:[
 ['2. Consult your adviser and the authority','Tax bands, relief limits, rebates and deduction rules shown are for reference and may be out of date or incomplete. You must consult your own financial adviser, tax agent or accountant, and refer to the tax authority, to verify any figure before relying on it.'],
 ['3. Your responsibility','You are responsible for the accuracy of everything you enter, for keeping original receipts and records for the period required by law, and for submitting your own tax return. This app does not submit any return on your behalf and is not connected to any government system.'],
 ['4. Automatic reading of documents','Reading of PDF statements and any suggested amounts may be incorrect. Always check each figure against the original document before saving.'],
-['5. Advertising and Premium','The free version shows advertisements. Premium is a monthly or yearly subscription that removes advertisements. It renews automatically through your Huawei account unless cancelled at least 24 hours before the period ends, and can be cancelled at any time in Settings > Manage subscription. Premium does not change the accuracy of any calculation and does not provide professional advice.'],
+['5. Advertising and Premium','The free version shows advertisements. Premium is a monthly or yearly subscription that unlocks the business features (business and other income sources, business records and rental house instalment statements) and removes advertisements. It renews automatically through your Huawei account unless cancelled at least 24 hours before the period ends, and can be cancelled at any time in Settings > Manage subscription. Premium does not change the accuracy of any calculation and does not provide professional advice.'],
 ['6. Limitation of liability','To the fullest extent permitted by law, we are not liable for any damage, loss, penalty, tax underpayment, data loss or other consequence, direct or indirect, arising from your use of this app or reliance on its results.'],
 ['7. Your data','Your data and files are stored on your device only. You are responsible for backups. You can export or delete all data at any time in Settings.'],
 ['8. Changes','These terms and the app may change at any time. Continued use means you accept the updated terms.']],
@@ -478,7 +480,7 @@ ms:[
 ['2. Rujuk penasihat dan pihak berkuasa','Jadual cukai, had pelepasan, rebat dan peraturan potongan yang dipaparkan adalah untuk rujukan dan mungkin tidak terkini atau tidak lengkap. Anda perlu merujuk kepada penasihat kewangan, ejen cukai atau akauntan masing-masing, dan merujuk kepada pihak berkuasa cukai, untuk mengesahkan sebarang angka sebelum bergantung padanya.'],
 ['3. Tanggungjawab anda','Anda bertanggungjawab atas ketepatan semua maklumat yang dimasukkan, menyimpan resit asal dan rekod untuk tempoh yang ditetapkan undang-undang, dan menghantar borang cukai anda sendiri. Aplikasi ini tidak menghantar sebarang borang bagi pihak anda dan tidak berhubung dengan mana-mana sistem kerajaan.'],
 ['4. Bacaan dokumen automatik','Bacaan penyata PDF dan jumlah cadangan mungkin tidak tepat. Sentiasa semak setiap angka dengan dokumen asal sebelum menyimpan.'],
-['5. Iklan dan Premium','Versi percuma memaparkan iklan. Premium ialah langganan bulanan atau tahunan yang membuang iklan. Ia diperbaharui secara automatik melalui akaun Huawei anda kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat, dan boleh dibatalkan bila-bila masa di Tetapan > Urus langganan. Premium tidak mengubah ketepatan pengiraan dan tidak memberi nasihat profesional.'],
+['5. Iklan dan Premium','Versi percuma memaparkan iklan. Premium ialah langganan bulanan atau tahunan yang membuka ciri bisnes (sumber bisnes dan pendapatan lain, rekod bisnes dan penyata ansuran rumah sewa) dan membuang iklan. Ia diperbaharui secara automatik melalui akaun Huawei anda kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tempoh tamat, dan boleh dibatalkan bila-bila masa di Tetapan > Urus langganan. Premium tidak mengubah ketepatan pengiraan dan tidak memberi nasihat profesional.'],
 ['6. Had tanggungjawab','Setakat yang dibenarkan undang-undang, pihak kami tidak bertanggungjawab ke atas sebarang kerosakan, kehilangan, penalti, kurang bayar cukai, kehilangan data atau akibat lain, secara langsung atau tidak langsung, akibat penggunaan aplikasi ini atau bergantung pada hasilnya.'],
 ['7. Data anda','Data dan fail anda disimpan pada peranti anda sahaja. Anda bertanggungjawab membuat sandaran. Anda boleh eksport atau padam semua data pada bila-bila masa di Tetapan.'],
 ['8. Perubahan','Terma ini dan aplikasi boleh berubah pada bila-bila masa. Penggunaan berterusan bermakna anda menerima terma yang dikemas kini.']]};
@@ -690,8 +692,9 @@ function vProfil(){
    <label><input type="checkbox" data-bindc="kerajaan" ${p.kerajaan?'checked':''}> Anggota kerajaan (tiada KWSP dan SOCSO)</label>
   </div></div>
  </div>
- <div class="card" style="margin-top:14px"><h3>Bisnes dan pendapatan lain</h3>
-  <div class="chips">${SUMBER.map(s=>`<span class="chip ${p.sumber.includes(s.id)?'on':''}" data-act="sumber" data-id="${s.id}">${s.t}</span>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><h3>Bisnes dan pendapatan lain${bizOk()?'':'<span class="pill" style="background:#F6C343;color:#3d2a00">🔒 PREMIUM</span>'}</h3>
+  ${bizOk()?'':`<div class="note" style="margin:0 0 8px">${tt('Sumber bisnes dan pendapatan lain untuk pelanggan Premium.','Business and other income sources are for Premium subscribers.')} <a href="#" data-act="goPrem">${tt('Lihat Premium','See Premium')}</a></div>`}
+  <div class="chips">${SUMBER.map(s=>{const on=p.sumber.includes(s.id),lk=!on&&!bizOk();return `<span class="chip ${on?'on':''} ${lk?'lk':''}" data-act="sumber" data-id="${s.id}">${lk?'🔒 ':''}${s.t}</span>`}).join('')}</div>
   <div class="f2" style="margin-top:6px"><div><label>Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)</label><input type="number" min="0" step="0.01" data-bind="elaun" data-num="1" value="${p.elaun||''}"></div>
   <div><label>PCB / MTD dibayar sepanjang tahun (RM)</label><input type="number" min="0" step="0.01" data-bind="pcb" data-num="1" value="${p.pcb||''}"></div>
   <div><label>Ansuran cukai dibayar sendiri (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`;
@@ -703,7 +706,7 @@ function vRekod(){
  const p=S.profile;const opts=p.sumber.length?p.sumber:[];
  const list=S.ledger.filter(e=>!fSumber||e.sumber===fSumber).sort((a,b)=>b.tgl.localeCompare(a.tgl));
  const nm=id=>SUMBER.find(s=>s.id===id)?.t||id;
- return head('Rekod pendapatan & perbelanjaan','Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.')+(opts.length?`
+ return head('Rekod pendapatan & perbelanjaan','Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.')+(!bizOk()?lockCard():opts.length?`
  <div class="card"><h3>Tambah transaksi</h3><form data-form="ledger">
   <div class="f2"><div><label>Tarikh</label><input type="date" name="tgl" value="${today()}" required></div>
   <div><label>Sumber</label><select name="sumber" id="fS">${opts.map(i=>`<option value="${i}">${nm(i)}</option>`).join('')}</select></div>
@@ -725,7 +728,7 @@ function syncKat(){const s=$('fS'),j=$('fJ'),k=$('fK');if(!s)return;const g=SUMB
 // ================= ANSURAN =================
 function vAnsuran(){
  const tf=S.loans.reduce((a,l)=>a+l.faedah,0),tp=S.loans.reduce((a,l)=>a+l.prinsipal,0);
- return head('Penyata ansuran rumah','Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.')+`
+ return head('Penyata ansuran rumah','Muat naik PDF penyata bank. Aplikasi cuba baca faedah dan prinsipal, anda sahkan sebelum simpan.')+(!bizOk()?lockCard():`
  <div class="grid g2"><div class="card"><h3>Imbas penyata PDF</h3>
   <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">Pilih fail PDF penyata</div><input type="file" id="pdfIn" accept="application/pdf"><div class="note" id="pdfSt">${tt('Boleh baca penyata bulanan atau penyata tahunan (semua bulan sekali gus). Bacaan automatik ialah cadangan; format setiap bank berbeza.','Reads monthly or annual statements (all months at once). Automatic reading is a suggestion; every bank format differs.')}</div></div><div id="stmtPrev"></div></div>
   <div class="card"><h3>Sahkan dan simpan</h3><form data-form="loan">
@@ -736,7 +739,7 @@ function vAnsuran(){
    <div><label>Baki pinjaman (RM)</label><input type="number" step="0.01" min="0" name="baki" id="lB"></div></div>
    <label><input type="checkbox" name="rumah" checked> Rumah ini disewakan (faedah ditolak daripada sewa)</label>
    <div class="note">Faedah sahaja boleh ditolak jika rumah disewakan. Prinsipal tidak boleh ditolak. Untuk jumlah setahun, guna penyata faedah tahunan bank.</div>
-   <div style="margin-top:12px"><button class="btn">Masuk akaun</button></div></form></div></div>
+   <div style="margin-top:12px"><button class="btn">Masuk akaun</button></div></form></div></div>`)+`
  ${(S.stmts||[]).length?`<div class="card" style="margin-top:14px"><h3>${tt('Penyata disimpan','Saved statements')}<span class="pill">${S.stmts.length}</span></h3>${S.stmts.map(st=>`<div class="setrow"><div><b>${esc(st.label||st.name)}</b><small>${esc(st.name)}${st.months?` · ${st.months} ${tt('bulan','months')}`:''}${st.faedah!=null?` · ${tt('Faedah','Interest')} ${fmt(st.faedah)}`:''}</small></div><div style="display:flex;gap:6px"><button class="btn sec sm" data-act="openStmt" data-id="${st.id}">${tt('Lihat','View')}</button><button class="btn del sm" data-act="delStmt" data-id="${st.id}">${tt('Padam','Delete')}</button></div></div>`).join('')}<div class="note">${tt('Semua halaman penyata dimasukkan sebagai lampiran dalam laporan PDF.','All statement pages are included as attachments in the PDF report.')}</div></div>`:''}
  <div class="card" style="margin-top:14px"><h3>Rekod ansuran<span class="pill">Faedah ${fmt(tf)} · Prinsipal ${fmt(tp)}</span></h3>
  ${S.loans.length?`<div class="scroll"><table><tr><th>Tarikh</th><th class="r">Ansuran</th><th class="r">Faedah</th><th class="r">Prinsipal</th><th class="r">Baki</th><th>Rumah sewa</th><th></th></tr>${S.loans.sort((a,b)=>b.tgl.localeCompare(a.tgl)).map(l=>`<tr><td>${esc(l.tgl)}</td><td class="r">${fmt(l.ansuran)}</td><td class="r warn">${fmt(l.faedah)}</td><td class="r">${fmt(l.prinsipal)}</td><td class="r">${l.baki?fmt(l.baki):'-'}</td><td>${l.rumah?'Ya':'Tidak'}</td><td><button class="btn del sm" data-act="delLoan" data-id="${l.id}">Padam</button></td></tr>`).join('')}</table></div>`:'<div class="note">Belum ada rekod.</div>'}</div>`;
@@ -1054,7 +1057,7 @@ const Native={
 // Aplikasi Android memanggil fungsi ini: smNative('purchase',{ok:true}) / ('restore',{owned:true}) / ('price',{price:'RM9.90'})
 window.smNative=function(type,data){
  try{if(typeof data==='string')data=JSON.parse(data)}catch(e){}data=data||{};
- if(type==='purchase'){if(data.ok){Premium.set(true,'iap',data.productId);toast(tt('Terima kasih! Langganan Premium aktif, iklan dibuang.','Thank you! Premium subscription is active, ads removed.'))}else if(data.cancelled){toast(tt('Pembelian dibatalkan.','Purchase cancelled.'))}else toast(tt('Pembelian tidak berjaya. Cuba lagi.','Purchase failed. Please try again.'))}
+ if(type==='purchase'){if(data.ok){Premium.set(true,'iap',data.productId);toast(tt('Terima kasih! Premium aktif: ciri bisnes dibuka dan iklan dibuang.','Thank you! Premium is active: business features unlocked and ads removed.'))}else if(data.cancelled){toast(tt('Pembelian dibatalkan.','Purchase cancelled.'))}else toast(tt('Pembelian tidak berjaya. Cuba lagi.','Purchase failed. Please try again.'))}
  else if(type==='restore'){if(data.owned)Premium.set(true,'iap',data.productId);else if(data.checked&&Premium.on()&&Premium.src()==='iap')Premium.set(false);if(data.manual)toast(data.owned?tt('Langganan Premium dipulihkan.','Premium subscription restored.'):tt('Tiada langganan Premium aktif ditemui.','No active Premium subscription found.'))}
  else if(type==='price'){const m=data.prices||{};let n=0;PLANS.forEach(x=>{if(m[x.id]){x.price=m[x.id];n++}});PREMIUM_READY=n>0;render()}};
 
@@ -1068,6 +1071,27 @@ const Premium={
  manage(){if(Native.has()){Native.call('manageSubscriptions');return}toast(tt('Urus langganan dalam aplikasi Android.','Manage your subscription in the Android app.'))},
  restore(){if(Native.has()){Native.call('restorePurchases',PLAN_IDS,true);return}toast(tt('Pulihkan pembelian tersedia dalam aplikasi Android.','Restore purchases is available in the Android app.'))},
  refresh(){const t=$('premTag');if(t)t.innerHTML=this.on()?'<span class="prem" style="display:inline-block;background:#F6C343;color:#3d2a00;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;margin-top:4px">PREMIUM</span>':''}};
+
+// --- Ciri bisnes: untuk pelanggan Premium sahaja ---
+// Sumber bisnes/pendapatan lain, rekod transaksi bisnes dan penyata ansuran rumah sewa.
+// Data sedia ada tidak dipadam dan masih dikira dalam anggaran cukai; cuma tidak boleh tambah yang baharu.
+const bizOk=()=>Premium.on();
+function goPrem(){
+ toast(tt('Ciri bisnes untuk pelanggan Premium.','Business features are for Premium subscribers.'));
+ if(premAvail()&&page!=='tetapan'){location.hash='#tetapan'}}
+function lockCard(){
+ const buy=premAvail()&&Native.has();
+ return `<div class="card premcard lockcard"><h3>🔒 ${tt('Ciri bisnes: Premium','Business features: Premium')}</h3>
+ <div>${tt('Langgan Premium untuk merekod pendapatan bisnes dan pendapatan lain.','Subscribe to Premium to record business and other income.')}</div>
+ <ul><li>${tt('Sewa bilik dan rumah, e-hailing, p-hailing, jualan online, kedai runcit dan bisnes lain','Room and house rental, e-hailing, p-hailing, online sales, grocery shop and other businesses')}</li>
+ <li>${tt('Rekod pendapatan, perbelanjaan dan resit bisnes','Business income, expenses and receipts')}</li>
+ <li>${tt('Imbas penyata ansuran rumah sewa','Scan rental house instalment statements')}</li>
+ <li>${tt('Tiada iklan','No ads')}</li></ul>
+ ${buy?`<div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="restorePrem">${tt('Pulihkan langganan','Restore subscription')}</button></div>
+ <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`
+ :`<div style="font-size:13px;color:#E3EEF8">${Native.has()?tt('Pilihan langganan sedang dimuatkan. Pastikan telefon bersambung ke internet.','Subscription options are loading. Make sure your phone is online.'):tt('Langganan Premium boleh dibuat dalam aplikasi SALARY MANAGEMENT di Huawei AppGallery.','Premium can be subscribed in the SALARY MANAGEMENT app on Huawei AppGallery.')}</div>`}
+ <div style="font-size:11.5px;color:#CFE2F3;margin-top:8px">${tt('Pengguna gaji tetap boleh terus guna aplikasi ini secara percuma.','Salaried users can keep using this app for free.')}</div></div>`}
 
 // --- Iklan ---
 // Dalam aplikasi Android: sepanduk Huawei Ads (Petal Ads) di bawah skrin + iklan antara-halaman selepas jana PDF.
@@ -1112,9 +1136,9 @@ function saving(){const n=t=>parseFloat(String(t).replace(/[^0-9.]/g,''))||0;con
 function vTetapan(){
  const pr=Premium.on(),sw=(k,on)=>`<label class="sw"><input type="checkbox" data-set="${k}" ${on?'checked':''}><span></span></label>`;
  return head(tt('Tetapan','Settings'),tt('Bahasa, iklan, data dan maklumat aplikasi.','Language, ads, data and app information.'))+`
- ${premAvail()?`<div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: tanpa iklan','Premium: no ads')}${pr?'<span class="pill" style="background:#F6C343;color:#3d2a00">✓ PREMIUM</span>':''}</h3>
-  ${pr?`<div>${tt('Terima kasih kerana melanggan. Tiada iklan dipaparkan.','Thank you for subscribing. No ads are shown.')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>`:`<ul><li>${tt('Buang semua iklan','Remove all ads')}</li><li>${tt('Langganan bulanan atau tahunan, diperbaharui secara automatik','Monthly or yearly subscription, renews automatically')}</li><li>${tt('Batal bila-bila masa melalui akaun Huawei anda','Cancel any time from your Huawei account')}</li></ul>
+ ${premAvail()?`<div class="card premcard"><h3>${pr?tt('Premium aktif','Premium active'):tt('Premium: ciri bisnes + tanpa iklan','Premium: business features + no ads')}${pr?'<span class="pill" style="background:#F6C343;color:#3d2a00">✓ PREMIUM</span>':''}</h3>
+  ${pr?`<div>${tt('Terima kasih kerana melanggan. Ciri bisnes dibuka dan tiada iklan dipaparkan.','Thank you for subscribing. Business features are unlocked and no ads are shown.')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>`:`<ul><li>${tt('Buka ciri bisnes: sewa, e-hailing, jualan online dan pendapatan lain','Unlock business features: rental, e-hailing, online sales and other income')}</li><li>${tt('Imbas penyata ansuran rumah sewa','Scan rental house instalment statements')}</li><li>${tt('Buang semua iklan','Remove all ads')}</li><li>${tt('Langganan bulanan atau tahunan, diperbaharui secara automatik','Monthly or yearly subscription, renews automatically')}</li><li>${tt('Batal bila-bila masa melalui akaun Huawei anda','Cancel any time from your Huawei account')}</li></ul>
   <div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="restorePrem">${tt('Pulihkan langganan','Restore subscription')}</button><button class="btn sec" data-act="manageSub">${tt('Urus langganan','Manage subscription')}</button></div>
   <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`}
@@ -1127,7 +1151,7 @@ function vTetapan(){
   <div class="setrow"><div>${tt('Kadar & had cukai','Tax rates & limits')}<small>${tt('Semak atau ubah kadar rujukan','Review or edit reference rates')}</small></div><a class="btn sec sm" href="#kadar" style="text-decoration:none">${tt('Buka','Open')}</a></div>
  </div>
  <div class="card"><h3>${tt('Iklan','Ads')}</h3>
-  ${pr?`<div class="note" style="margin:0">${tt('Premium aktif. Tiada iklan.','Premium active. No ads.')}</div>`:`
+  ${pr?`<div class="note" style="margin:0">${tt('Premium aktif. Ciri bisnes dibuka, tiada iklan.','Premium active. Business features unlocked, no ads.')}</div>`:`
   <div class="setrow"><div>${tt('Iklan diperibadikan','Personalised ads')}<small>${tt('Jika dimatikan, iklan masih dipaparkan tetapi tidak berdasarkan minat anda.','If off, ads are still shown but not based on your interests.')}</small></div>${sw('adPersonal',SET.adPersonal)}</div>
   <div class="note">${tt('Iklan dipaparkan oleh Huawei Ads dalam aplikasi Android. Aplikasi ini tidak menghantar data kewangan anda kepada pengiklan.','Ads are served by Huawei Ads in the Android app. This app never sends your financial data to advertisers.')}</div>`}
  </div>
@@ -1173,9 +1197,10 @@ document.addEventListener('click',async e=>{
  if(a==='kreset'){if(S.cfg)delete S.cfg[S.profile.ya];persist();render();return}
  if(a==='tcOk'){try{localStorage.setItem('sm_terms','1')}catch(x){}$('tcw').style.display='none';return}
  if(a==='tcClose'){$('tcw').style.display='none';return}
- if(a==='sumber'){const s=S.profile.sumber;const i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);persist();render()}
+ if(a==='goPrem'){e.preventDefault();goPrem()}
+ else if(a==='sumber'){const s=S.profile.sumber;const i=s.indexOf(id);if(i<0&&!bizOk()){goPrem();return}i<0?s.push(id):s.splice(i,1);persist();render()}
  else if(a==='delLedger'){if(confirm(tt('Padam transaksi ini?','Delete this transaction?'))){{const e=S.ledger.find(x=>x.id===id);if(e)(e.files||[]).forEach(f=>{if(f.local)idbDel(f.id)})}S.ledger=S.ledger.filter(x=>x.id!==id);persist();render()}}
- else if(a==='stmtSave'){const P=window._stmt;if(!P)return;b.disabled=true;
+ else if(a==='stmtSave'){if(!bizOk()){goPrem();return}const P=window._stmt;if(!P)return;b.disabled=true;
   const fid=uid();let local=true;try{await idbPut(fid,P.file)}catch(x){local=false}
   const yrs=[...new Set(P.months.map(o=>o.key.slice(0,4)))],sid=uid(),rumah=!!($('stRumah')&&$('stRumah').checked);let add=0,skip=0;
   for(const o of P.months){if(S.loans.some(l=>String(l.tgl).slice(0,7)===o.key&&Math.abs(l.faedah-o.faedah)<.01&&Math.abs(l.prinsipal-o.prinsipal)<.01)){skip++;continue}
@@ -1201,7 +1226,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='cari'){fCari=e.target.value;const pos=e.target.selectionStart;render();const c=$('cari');if(c){c.focus();c.setSelectionRange(pos,pos)}}});
 document.addEventListener('submit',async e=>{
- const f=e.target.dataset.form;if(!f)return;e.preventDefault();const fd=new FormData(e.target);
+ const f=e.target.dataset.form;if(!f)return;e.preventDefault();if((f==='ledger'||f==='loan')&&!bizOk()){goPrem();return}const fd=new FormData(e.target);
  if(f==='ledger'){const lb=$('ledBtn');if(lb){lb.disabled=true;lb.textContent=tt('Menyimpan...','Saving...')}const files=await simpanFail(fd.getAll('files'));S.ledger.push({id:uid(),tgl:fd.get('tgl'),sumber:fd.get('sumber'),jenis:fd.get('jenis'),kat:fd.get('jenis')==='belanja'?fd.get('kat'):'',amaun:parseFloat(fd.get('amaun')),nota:fd.get('nota')||'',files});persist();render();toast(tt('Transaksi disimpan','Transaction saved'))}
  else if(f==='loan'){let sid=null;const LP=window._lastPdf;if(LP){window._lastPdf=null;const fid=uid();let local=true;try{await idbPut(fid,LP)}catch(x){local=false}sid=uid();S.stmts=S.stmts||[];S.stmts.push({id:sid,name:LP.name,type:LP.type||'application/pdf',local,fid,label:tt('Penyata ansuran ','Instalment statement ')+bulanNama(fd.get('tgl')),tahun:String(fd.get('tgl')).slice(0,4),months:1,faedah:+fd.get('faedah')||0,added:today()})}
   S.loans.push({stmt:sid,id:uid(),tgl:fd.get('tgl'),ansuran:+fd.get('ansuran')||0,faedah:+fd.get('faedah')||0,prinsipal:+fd.get('prinsipal')||0,baki:+fd.get('baki')||0,rumah:fd.get('rumah')==='on'});persist();render();toast(tt('Ansuran dimasukkan ke akaun','Instalment posted to account'))}
