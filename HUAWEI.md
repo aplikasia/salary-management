@@ -41,8 +41,8 @@ Konsol IAP > Product Management > Products > Add Product, jenis **Auto-renewable
 
 | Product ID | Tempoh | Harga cadangan |
 |---|---|---|
-| `sm_premium_monthly` | 1 bulan | MYR 3.90 |
-| `sm_premium_yearly` | 1 tahun | MYR 29.90 (jimat kira-kira 36%) |
+| `sm_premium_monthly` | 1 bulan | MYR 9.90 |
+| `sm_premium_yearly` | 1 tahun | MYR 59.90 (jimat kira-kira 50%) |
 
 - Mata wang asas: MYR. Huawei menukar harga ke mata wang tempatan pengguna; app memaparkan harga yang dihantar oleh Huawei.
 - App memanggil `SMNative.purchase(id)`; Android menjawab `smNative('purchase', {ok:true, productId})`.
