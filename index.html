@@ -516,6 +516,13 @@ nav a.on svg{color:var(--gold)}
 input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;flex:none;margin:2px 0 0;padding:0}
 label:has(> input[type=checkbox]),label:has(> input[type=radio]){display:flex;gap:10px;align-items:flex-start}
 .sw input[type=checkbox]{width:0;height:0}
+/* Peringatan dilipat: satu baris dengan pautan */
+.pautnota{display:flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0 8px;color:var(--muted);font-size:13px;text-decoration:none}
+.pautnota svg{width:18px;height:18px;flex:none}.pautnota u{color:var(--navy2);font-weight:600}
+.lipat summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 5px;font-size:13px;color:var(--muted)}
+.lipat summary::-webkit-details-marker{display:none}.lipat summary u{color:var(--navy2);font-weight:600}
+.lipat>div{font-size:13px;line-height:1.5;color:var(--muted);padding-bottom:8px}
+.lipat.gelap summary{color:#E3EEF8;font-size:14px}.lipat.gelap summary u{color:var(--gold)}
 /* Jumlah RM tidak terpisah baris; label menu bawah tidak bercantum */
 .kpi .sub b{white-space:nowrap}
 .kdn{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;color:var(--ink);text-decoration:none;min-height:48px}
@@ -615,7 +622,7 @@ function kdKad(){const g={};KD.perubahan.forEach(p=>(g[p.tahun]=g[p.tahun]||[]).
  try{localStorage.setItem(KDL,KD.versi)}catch(e){}
  return `<div class="card"><h3>${tt('Cari pelepasan','Find a relief')}</h3><input id="cariRel" type="search" autocomplete="off" placeholder="${tt('cth. gim, tadika, laptop','e.g. gym, kindergarten, laptop')}" aria-label="${tt('Cari pelepasan','Find a relief')}"><div id="relHasil" style="margin-top:8px"></div></div>
  <div class="card" style="margin-top:14px"><h3>${tt('Perubahan terkini','Latest changes')}</h3>
- ${Object.keys(g).sort().reverse().map(y=>`<div class="kdh"><b>${tt('Tahun taksiran','Tax year')} ${y}</b><span class="kdt">${kdLabel(y)}</span></div>${(KD.tahun[y]||{}).status!=='kuatkuasa'?`<div class="alert" style="margin:8px 0">${esc(tt(KD.statusNota.ms,KD.statusNota.en))} ${tt('Belum dimasukkan dalam kiraan.','Not yet used in calculations.')}</div>`:''}<div class="rl">${g[y].map(p=>`<div class="it"><div class="n">${esc(tt(p.ms,p.en))}</div><div class="kdv">${p.lama===p.baru?`${esc(p.baru)} (${tt('had kekal','limit unchanged')})`:`${esc(p.lama)} → <b>${esc(p.baru)}</b>`}</div><div class="note" style="margin:2px 0 0">${esc(tt(p.ms2,p.en2))}</div></div>`).join('')}</div>`).join('')}
+ ${Object.keys(g).sort().reverse().map(y=>`<div class="kdh"><b>${tt('Tahun taksiran','Tax year')} ${y}</b><span class="kdt">${kdLabel(y)}</span></div>${(KD.tahun[y]||{}).status!=='kuatkuasa'?`<details class="lipat"><summary>${tt('Belum dimasukkan dalam kiraan','Not yet used in calculations')} · <u>${tt('Butiran','Details')}</u></summary><div>${esc(tt(KD.statusNota.ms,KD.statusNota.en))}</div></details>`:''}<div class="rl">${g[y].map(p=>`<div class="it"><div class="n">${esc(tt(p.ms,p.en))}</div><div class="kdv">${p.lama===p.baru?`${esc(p.baru)} (${tt('had kekal','limit unchanged')})`:`${esc(p.lama)} → <b>${esc(p.baru)}</b>`}</div><div class="note" style="margin:2px 0 0">${esc(tt(p.ms2,p.en2))}</div></div>`).join('')}</div>`).join('')}
  <div class="note" style="margin-top:10px">${tt('Data dikemas kini','Data updated')}: ${kdTgl(KD.versi)}. ${tt('Sumber','Sources')}: ${KD.sumber.filter(x=>/^https:\/\//.test(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nama)}</a>`).join(', ')}.</div>
  <div style="margin-top:10px"><button class="btn sec" data-act="kdSemak">${tt('Semak kemas kini','Check for updates')}</button><div class="note" id="kdSt" role="status">${esc(kdStatus)}</div></div></div>`}
 function kdNotis(){let v='';try{v=localStorage.getItem(KDL)||''}catch(e){}if(v>=KD.versi||!KD.perubahan.length)return '';const y=Math.max(...KD.perubahan.map(p=>p.tahun)),n=KD.perubahan.filter(p=>p.tahun===y).length;
@@ -669,7 +676,7 @@ ms:[
 function showTerms(first){
  const T=TERMS[lang==='en'?'en':'ms'];
  $('tcH').textContent=tt('Terma dan Syarat','Terms & Conditions');
- $('tcT').innerHTML=`<div class="alert" style="margin-bottom:8px">${esc(DISC[lang==='en'?'en':'ms'])}}</div>`+T.map(([h,p])=>`<h4>${esc(h)}</h4><div>${esc(p)}</div>`).join('');
+ $('tcT').innerHTML=`<div class="alert" style="margin-bottom:8px">${esc(DISC[lang==='en'?'en':'ms'])}</div>`+T.map(([h,p])=>`<h4>${esc(h)}</h4><div>${esc(p)}</div>`).join('');
  $('tcF').innerHTML=first?`<button class="btn" data-act="tcOk">${tt('Saya Faham dan Terima','I Understand and Accept')}</button>`:`<button class="btn" data-act="tcClose">${tt('Tutup','Close')}</button>`;
  $('tcw').style.display='flex'}
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('sm_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1085,7 +1092,7 @@ function vLap(){
  const k=kira(),p=S.profile;
  const R=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td class="r">${b}</td></tr>`;
  return head('Laporan cukai','Semak angka sebagai panduan. Jana PDF untuk simpanan.',`<span class="pill">YA ${p.ya}</span>`)+`
- ${yaWarn()}<div class="alert" style="margin-bottom:14px">Aplikasi ini hanya memberi cadangan dan panduan. Sila rujuk penasihat kewangan anda dan pihak berkuasa cukai untuk mengesahkan kesahihan maklumat. Aplikasi ini tidak menghantar sebarang borang cukai bagi pihak anda.</div>
+ ${yaWarn()}<a href="#" class="pautnota" data-act="terma">${svg('info')}<span>${tt('Anggaran sahaja','Estimate only')} · <u>${tt('Baca penafian','Read disclaimer')}</u></span></a>
  <div class="grid g2"><div class="card"><h3>${tt('Anggaran cukai anda','Your tax estimate')}</h3><div class="scroll"><table>
   ${R('A. Gaji',fmt(k.gaji))}${R('B. Bisnes sewa bersih (4d)',fmt(k.sewaBersih))}${R('C. Perniagaan bersih',fmt(k.bizBersih))}
   ${R('Jumlah pendapatan',fmt(k.jumlah),'tot')}${R('Tolak: relief individu',fmt(CF().ind))}${R('Tolak: pelepasan lain',fmt(k.relTotal+k.pasangan+k.anak+k.extra))}
@@ -1342,16 +1349,14 @@ function goPrem(){
 function lockCard(){
  const buy=premAvail()&&Native.has();
  return `<div class="card premcard lockcard"><h3>🔒 ${tt('Ciri bisnes: Premium','Business features: Premium')}</h3>
- <div>${tt('Langgan Premium untuk merekod pendapatan bisnes dan pendapatan lain.','Subscribe to Premium to record business and other income.')}</div>
- <ul><li>${tt('Sewa bilik dan rumah, e-hailing, p-hailing, jualan online, kedai runcit dan bisnes lain','Room and house rental, e-hailing, p-hailing, online sales, grocery shop and other businesses')}</li>
+ <details class="lipat gelap"><summary>${tt('Rekod sewa, e-hailing dan bisnes','Record rental, e-hailing and business')} · <u>${tt('Lihat butiran','See details')}</u></summary><ul><li>${tt('Sewa bilik dan rumah, e-hailing, p-hailing, jualan online, kedai runcit dan bisnes lain','Room and house rental, e-hailing, p-hailing, online sales, grocery shop and other businesses')}</li>
  <li>${tt('Rekod pendapatan, perbelanjaan dan resit bisnes','Business income, expenses and receipts')}</li>
  <li>${tt('Imbas penyata ansuran rumah sewa','Scan rental house instalment statements')}</li>
  <li>${tt('Tiada iklan','No ads')}</li></ul>
- ${buy?`<div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
+ ${buy?'':premKaki()}</details>${buy?`<div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="restorePrem">${tt('Pulihkan langganan','Restore subscription')}</button></div>
- <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`
- :`<div style="font-size:13px;color:#E3EEF8">${Native.has()?tt('Pilihan langganan sedang dimuatkan. Pastikan telefon bersambung ke internet.','Subscription options are loading. Make sure your phone is online.'):tt('Langganan Premium boleh dibuat dalam aplikasi Kira Cukai di Huawei AppGallery.','Premium can be subscribed in the Kira Cukai app on Huawei AppGallery.')}</div>`}
- <div style="font-size:11.5px;color:#CFE2F3;margin-top:8px">${tt('Pengguna gaji tetap boleh terus guna aplikasi ini secara percuma.','Salaried users can keep using this app for free.')}</div></div>`}
+ <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`:''}</div>`}
+const premKaki=()=>`<div style="font-size:13px;color:#E3EEF8">${Native.has()?tt('Pilihan langganan sedang dimuatkan. Pastikan telefon bersambung ke internet.','Subscription options are loading. Make sure your phone is online.'):tt('Langganan Premium boleh dibuat dalam aplikasi Kira Cukai di Huawei AppGallery.','Premium can be subscribed in the Kira Cukai app on Huawei AppGallery.')}</div><div style="font-size:11.5px;color:#CFE2F3;margin-top:8px">${tt('Pengguna gaji tetap boleh terus guna aplikasi ini secara percuma.','Salaried users can keep using this app for free.')}</div>`;
 
 // --- Iklan ---
 // Dalam aplikasi Android: sepanduk Huawei Ads (Petal Ads) di bawah skrin + iklan antara-halaman selepas jana PDF.
@@ -1383,10 +1388,9 @@ function showFront(){
   ${F('chart','Anggaran cukai','Tax estimate','Lihat anggaran cukai tahunan.','See your yearly tax estimate.')}
   ${F('lock','Data peribadi','Private data','Disimpan dalam telefon anda sahaja.','Stored on your phone only.')}
  </div>
- <details class="disc"><summary><b>${tt('Penafian','Disclaimer')}:</b> ${tt('cadangan dan panduan sahaja, bukan nasihat cukai.','suggestions and guidance only, not tax advice.')} <u>${tt('Baca penuh','Read more')}</u></summary><div style="margin-top:8px">${esc(DISC[lang==='en'?'en':'ms'])}</div></details>
  <div class="cta">${acc?'':`<label class="agree"><input type="checkbox" id="frOk"><span>${tt('Saya faham bahawa aplikasi ini hanya cadangan dan panduan, dan saya bersetuju dengan','I understand this app gives suggestions and guidance only, and I agree to the')} <a href="#" data-act="terma">${tt('Terma & Syarat','Terms & Conditions')}</a> ${tt('serta','and')} <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tt('Dasar Privasi','Privacy Policy')}</a>.</span></label>`}
  <button class="go" id="frGo" data-act="frGo" ${acc?'':'disabled'} style="${acc?'margin-top:18px':''}">${acc?tt('TERUSKAN','CONTINUE'):tt('MULA','GET STARTED')}</button></div>
- <div class="links"><a href="#" data-act="terma">${tt('Terma & Syarat','Terms & Conditions')}</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tt('Dasar Privasi','Privacy Policy')}</a></div>
+ <div class="links"><a href="#" data-act="terma">${tt('Penafian','Disclaimer')}</a> · <a href="#" data-act="terma">${tt('Terma & Syarat','Terms & Conditions')}</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${tt('Dasar Privasi','Privacy Policy')}</a></div>
  </div>`;
  f.style.display='block';document.body.style.overflow='hidden';Native.call('setBanner','hide')}
 function hideFront(){$('front').style.display='none';document.body.style.overflow='';Ads.page(page)}
@@ -1422,7 +1426,7 @@ function vTetapan(){
   <div class="setrow"><div>${tt('Padam semua data','Delete all data')}<small>${tt('Tidak boleh dibatalkan','Cannot be undone')}</small></div><button class="btn del sm" data-act="wipeData">${tt('Padam','Delete')}</button></div>
  </div>
  <div class="card"><h3>${tt('Maklumat','About')}</h3>
-  <div class="info" style="margin-bottom:8px">${esc(DISC[lang==='en'?'en':'ms'])}</div>
+  <div class="setrow"><div>${tt('Penafian','Disclaimer')}</div><button class="btn sec sm" data-act="terma">${tt('Baca','Read')}</button></div>
   <div class="setrow"><div>${tt('Terma & Syarat','Terms & Conditions')}</div><button class="btn sec sm" data-act="terma">${tt('Baca','Read')}</button></div>
   <div class="setrow"><div>${tt('Dasar Privasi','Privacy Policy')}</div><a class="btn sec sm" href="${PRIVACY_URL}" target="_blank" rel="noopener" style="text-decoration:none">${tt('Baca','Read')}</a></div>
   <div class="setrow"><div>${tt('Hubungi kami','Contact us')}<small>${CONTACT}</small></div><a class="btn sec sm" href="mailto:${CONTACT}?subject=SALARY%20MANAGEMENT" style="text-decoration:none">${tt('Emel','Email')}</a></div>
