@@ -516,6 +516,12 @@ nav a.on svg{color:var(--gold)}
 input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;flex:none;margin:2px 0 0;padding:0}
 label:has(> input[type=checkbox]),label:has(> input[type=radio]){display:flex;gap:10px;align-items:flex-start}
 .sw input[type=checkbox]{width:0;height:0}
+/* Jumlah RM tidak terpisah baris; label menu bawah tidak bercantum */
+@media (max-width:860px){
+ .scroll table td.r{white-space:nowrap}
+ .scroll table td.r::before{white-space:normal}
+ .mbar a{flex:1 1 auto;min-width:0;font-size:11px;letter-spacing:-.01em;white-space:nowrap}
+}
 </style>
 </head>
 <body>
