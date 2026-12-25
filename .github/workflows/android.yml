@@ -50,6 +50,7 @@ jobs:
           SM_KEY_PASSWORD: ${{ secrets.SM_KEY_PASSWORD }}
           SM_BANNER_ID: ${{ secrets.SM_BANNER_ID }}
           SM_INTERSTITIAL_ID: ${{ secrets.SM_INTERSTITIAL_ID }}
+          SM_IAP_PUBLIC_KEY: ${{ secrets.SM_IAP_PUBLIC_KEY }}
         run: gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
       - name: Muat naik APK

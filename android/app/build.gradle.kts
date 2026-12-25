@@ -21,6 +21,7 @@ android {
         // ID iklan: ganti dengan ID sebenar dari Petal Ads selepas app diluluskan.
         buildConfigField("String", "BANNER_ID", "\"" + (System.getenv("SM_BANNER_ID") ?: "testw6vs28auh3") + "\"")
         buildConfigField("String", "INTERSTITIAL_ID", "\"" + (System.getenv("SM_INTERSTITIAL_ID") ?: "testb4znbuh3n2") + "\"")
+        buildConfigField("String", "IAP_PUBLIC_KEY", "\"" + (System.getenv("SM_IAP_PUBLIC_KEY") ?: "").replace("\n", "").replace(" ", "") + "\"")
     }
 
     signingConfigs {

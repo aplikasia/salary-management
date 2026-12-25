@@ -40,6 +40,9 @@ import com.huawei.hms.iap.entity.PurchaseIntentReq
 import com.huawei.hms.iap.entity.StartIapActivityReq
 import org.json.JSONObject
 import java.io.File
+import java.security.KeyFactory
+import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
 
 class MainActivity : AppCompatActivity() {
 
@@ -205,8 +208,11 @@ class MainActivity : AppCompatActivity() {
             Iap.getIapClient(this@MainActivity).obtainOwnedPurchases(req)
                 .addOnSuccessListener { r ->
                     var active: String? = null
-                    r.inAppPurchaseDataList?.forEach { raw ->
+                    val sigs = r.inAppSignature ?: emptyList()
+                    r.inAppPurchaseDataList?.forEachIndexed { i, raw ->
                         try {
+                            // Abaikan rekod yang tandatangannya tidak sah (data pembelian dipalsukan)
+                            if (!verifyPurchase(raw, sigs.getOrNull(i), r.signatureAlgorithm)) return@forEachIndexed
                             val d = JSONObject(raw)
                             val pid = d.optString("productId")
                             if (pid in want && d.optBoolean("subIsvalid", false)) active = pid
@@ -294,11 +300,36 @@ class MainActivity : AppCompatActivity() {
         if (data == null) { js("purchase", JSONObject().put("cancelled", true)); return }
         val r = Iap.getIapClient(this).parsePurchaseResultInfoFromIntent(data)
         when (r.returnCode) {
-            OrderStatusCode.ORDER_STATE_SUCCESS, OrderStatusCode.ORDER_PRODUCT_OWNED ->
-                js("purchase", JSONObject().put("ok", true).put("productId", pendingProduct))
+            OrderStatusCode.ORDER_STATE_SUCCESS ->
+                if (verifyPurchase(r.inAppPurchaseData, r.inAppDataSignature, r.signatureAlgorithm))
+                    js("purchase", JSONObject().put("ok", true).put("productId", pendingProduct))
+                else js("purchase", JSONObject().put("ok", false))
+            // Sudah dimiliki: semak semula dengan Huawei (termasuk tandatangan) sebelum dianggap aktif
+            OrderStatusCode.ORDER_PRODUCT_OWNED -> Bridge().restorePurchases(pendingProduct, true)
             OrderStatusCode.ORDER_STATE_CANCEL ->
                 js("purchase", JSONObject().put("cancelled", true))
             else -> js("purchase", JSONObject().put("ok", false))
         }
+    }
+
+    /**
+     * Sahkan tandatangan data pembelian Huawei dengan kunci awam IAP (AppGallery Connect >
+     * In-App Purchases > Settings). Kunci dibekalkan melalui secret SM_IAP_PUBLIC_KEY.
+     * Jika kunci belum ditetapkan, semakan dilangkau supaya app masih berfungsi.
+     */
+    private fun verifyPurchase(data: String?, sig: String?, alg: String?): Boolean {
+        val key = BuildConfig.IAP_PUBLIC_KEY.trim()
+        if (key.isEmpty()) return data != null
+        if (data.isNullOrEmpty() || sig.isNullOrEmpty()) return false
+        return try {
+            val pub = KeyFactory.getInstance("RSA")
+                .generatePublic(X509EncodedKeySpec(Base64.decode(key, Base64.DEFAULT)))
+            val algo = if (alg != null && alg.contains("PSS", ignoreCase = true)) "SHA256withRSA/PSS" else "SHA256withRSA"
+            Signature.getInstance(algo).run {
+                initVerify(pub)
+                update(data.toByteArray(Charsets.UTF_8))
+                verify(Base64.decode(sig, Base64.DEFAULT))
+            }
+        } catch (_: Exception) { false }
     }
 }
