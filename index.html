@@ -502,6 +502,11 @@ nav a.on svg{color:var(--gold)}
 
 /* Telefon sempit / tulisan besar: ringkasan jadi senarai baris, baris tetapan boleh berbalut */
 .setrow{flex-wrap:wrap}
+.kmod{border:1px solid var(--line,#DCE6F0);margin:0 0 14px;min-width:0}.kmod legend{float:left;width:100%;padding:0;font-weight:700;color:var(--navy);margin-bottom:10px}.kmod legend+*{clear:both}
+.kmod label{display:flex;gap:12px;align-items:flex-start;border:1px solid #C9D7E5;border-radius:12px;padding:12px;margin:0 0 10px;cursor:pointer;min-height:48px}
+.kmod label:has(:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.kmod input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--navy)}.kmod b{display:block;color:var(--navy)}.kmod small{display:block;font-weight:400;line-height:1.45;margin-top:3px}
+input[data-cfg]:disabled{background:transparent;border-color:transparent;color:inherit;opacity:1;-webkit-text-fill-color:currentColor}
 .setrow>div:first-child{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
 .setrow>div:last-child:not(:first-child){display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .sumrow .m,.metrics .m{min-width:0}
@@ -761,48 +766,60 @@ function kira(){
 // ================= KADAR & HAD (boleh kemas kini) =================
 // Had OKU dinaikkan mulai TT2025 (OKU RM7,000, pasangan OKU RM6,000, anak OKU RM8,000)
 const DEFCF=(y)=>{const n=(+y||2026)>=2025,z=thnKuat(+y||2026)||{},o={};for(const f of ['ind','spouse','child','oku','pOku','child18','child18b','cOku','cOkuIPT'])if(z[f]!=null)o[f]=z[f];return Object.assign({band:(z.band||BAND).map(b=>b.slice()),rel:Object.assign({},z.rel||{}),ind:9000,spouse:4000,child:2000,oku:n?7000:6000,pOku:n?6000:5000,child18:8000,child18b:2000,cOku:n?8000:6000,cOkuIPT:8000},o)};
-function CF(){const o=(S.cfg||{})[S.profile.ya]||{};const d=DEFCF(S.profile.ya);return {band:(o.band||d.band).map(([h,r])=>[h==null?Infinity:h,r]),rel:Object.assign({},d.rel,o.rel||{}),ind:o.ind??d.ind,spouse:o.spouse??d.spouse,child:o.child??d.child,oku:o.oku??d.oku,pOku:o.pOku??d.pOku,child18:o.child18??d.child18,child18b:o.child18b??d.child18b,cOkuIPT:o.cOkuIPT??d.cOkuIPT,cOku:o.cOku??d.cOku,src:o.src||null}}
+// Pilihan setiap tahun: ikut kadar sistem, atau guna angka sendiri (angka sendiri kekal disimpan bila bertukar)
+const kdSendiri=()=>{const y=S.profile.ya;return !!((S.cfg||{})[y]&&!(S.cfgIkut||{})[y])};
+function kdMod(m){const y=S.profile.ya;S.cfg=S.cfg||{};S.cfgIkut=S.cfgIkut||{};window._prop=null;
+ if(m==='sistem'){if(S.cfg[y])S.cfgIkut[y]=1}else{delete S.cfgIkut[y];S.cfg[y]=S.cfg[y]||{}}
+ persist();const sy=window.scrollY;render();window.scrollTo(0,sy);const r=document.querySelector(`[name=kmod][value=${m}]`);if(r)r.focus({preventScroll:true});
+ toast(m==='sistem'?tt('Kiraan ikut kadar sistem','Using system rates'):tt('Kiraan guna angka sendiri','Using your own figures'))}
+function CF(){const o=kdSendiri()?S.cfg[S.profile.ya]:{};const d=DEFCF(S.profile.ya);return {band:(o.band||d.band).map(([h,r])=>[h==null?Infinity:h,r]),rel:Object.assign({},d.rel,o.rel||{}),ind:o.ind??d.ind,spouse:o.spouse??d.spouse,child:o.child??d.child,oku:o.oku??d.oku,pOku:o.pOku??d.pOku,child18:o.child18??d.child18,child18b:o.child18b??d.child18b,cOkuIPT:o.cOkuIPT??d.cOkuIPT,cOku:o.cOku??d.cOku,src:o.src||null}}
 const lim=r=>{const v=CF().rel[r.id];return v==null?r.max:v};
 function setCfg(k,val){const y=S.profile.ya;S.cfg=S.cfg||{};const c=CF();const o=S.cfg[y]=S.cfg[y]||{};const v=parseFloat(val)||0;
- if(!o.band)o.band=c.band.map(([h,r])=>[h===Infinity?null:h,r]);o.rel=o.rel||Object.assign({},c.rel);
+ if(!o.band&&/^b[hr]:/.test(k))o.band=c.band.map(([h,r])=>[h===Infinity?null:h,r]);o.rel=o.rel||{};
  if(['ind','spouse','child','oku','pOku','child18','cOku','child18b','cOkuIPT'].includes(k))o[k]=v;else if(k.startsWith('rel:'))o.rel[k.slice(4)]=v;else if(k.startsWith('bh:'))o.band[+k.slice(3)][0]=v;else if(k.startsWith('br:'))o.band[+k.slice(3)][1]=v/100;
  o.src=o.src||'manual';persist();const sy=window.scrollY;render();window.scrollTo(0,sy)}
 function vKadar(){
- const c=CF(),y=S.profile.ya,custom=!!(S.cfg&&S.cfg[y]);const rels=REL.filter(r=>!r.rebat);
- return head(tt('Kadar & Had','Tax Rates & Limits'),tt('Tahun taksiran ','Tax year ')+y+tt('. Kemas kini daripada PDF atau ubah sendiri.','. Update from a PDF or edit manually.'),`<span class="pill">${custom?tt('Tersuai','Customised'):tt('Lalai (rujukan)','Default (reference)')}</span>`)+`
- ${kdKad()}
- <div class="card" style="margin-top:14px"><h3>${tt('Kemas kini daripada PDF','Update from PDF')}</h3>
+ const c=CF(),y=S.profile.ya,custom=kdSendiri(),ada=Object.keys((S.cfg||{})[y]||{}).length>0,dis=custom?'':' disabled';const rels=REL.filter(r=>!r.rebat);
+ return head(tt('Kadar & Had','Tax Rates & Limits'),tt('Tahun taksiran ','Tax year ')+y+tt('. Pilih kadar sistem atau angka sendiri.','. Choose system rates or your own figures.'),`<span class="pill">${custom?tt('Angka sendiri','Own figures'):tt('Ikut sistem','System rates')}</span>`)+`
+ <fieldset class="card kmod"><legend>${tt('Kadar yang digunakan dalam kiraan TT ','Rates used in the calculation for YA ')}${y}</legend>
+  <label><input type="radio" name="kmod" value="sistem" ${custom?'':'checked'}><span><b>${tt('Ikut sistem (disyorkan)','Follow the system (recommended)')}</b><small>${tt('Kadar dan had dikemas kini secara automatik bila ada internet.','Rates and limits update automatically when online.')}</small></span></label>
+  <label><input type="radio" name="kmod" value="sendiri" ${custom?'checked':''}><span><b>${tt('Guna angka sendiri','Use my own figures')}</b><small>${tt('Muat naik PDF atau taip sendiri. Angka yang anda tidak ubah masih ikut sistem.','Upload a PDF or type them in. Figures you do not change still follow the system.')}</small></span></label>
+  ${!custom&&ada?`<div class="note">${tt('Angka sendiri anda masih disimpan. Pilih semula untuk menggunakannya.','Your own figures are still saved. Select that option to use them again.')}</div>`:''}</fieldset>
+ ${custom?`<div class="card" style="margin-top:14px"><h3>${tt('Kemas kini daripada PDF','Update from PDF')}</h3>
   <div class="drop"><div style="font-weight:700;color:var(--navy);margin-bottom:6px">${tt('Pilih PDF kadar cukai atau senarai pelepasan rasmi','Choose an official tax rate or relief list PDF')}</div><input type="file" id="kPdf" accept="application/pdf"><div class="note" id="kSt">${tt('Aplikasi cuba kesan kadar cukai dan had pelepasan. Anda semak perubahan sebelum ia digunakan.','The app tries to detect tax rates and relief limits. You review the changes before they are applied.')}</div></div>
-  <div id="kDiff"></div></div>
+  <div id="kDiff"></div></div>`:''}
+ ${kdKad()}
  <div class="grid g2" style="margin-top:14px">
  <div class="card"><h3>${tt('Kadar cukai (penduduk)','Tax rates (resident)')}</h3><div class="scroll"><table><tr><th>${tt('Sehingga (RM)','Up to (RM)')}</th><th>${tt('Kadar (%)','Rate (%)')}</th></tr>
-  ${c.band.map(([h,r],i)=>`<tr><td>${h===Infinity?tt('Melebihi','Above')+' '+fmt(c.band[i-1][0]):`<input type="number" min="0" data-cfg="bh:${i}" value="${h}">`}</td><td><input type="number" min="0" step="0.01" data-cfg="br:${i}" value="${+(r*100).toFixed(2)}"></td></tr>`).join('')}</table></div></div>
+  ${c.band.map(([h,r],i)=>`<tr><td>${h===Infinity?tt('Melebihi','Above')+' '+fmt(c.band[i-1][0]):`<input type="number" min="0" data-cfg="bh:${i}" value="${h}"${dis}>`}</td><td><input type="number" min="0" step="0.01" data-cfg="br:${i}" value="${+(r*100).toFixed(2)}"${dis}></td></tr>`).join('')}</table></div></div>
  <div class="card"><h3>${tt('Had pelepasan','Relief limits')}</h3><div class="scroll"><table><tr><th>${tt('Kategori','Category')}</th><th>${tt('Had (RM)','Limit (RM)')}</th></tr>
-  <tr><td>${tt('Individu','Individual')}</td><td><input type="number" min="0" data-cfg="ind" value="${c.ind}"></td></tr>
-  <tr><td>${tt('Pasangan','Spouse')}</td><td><input type="number" min="0" data-cfg="spouse" value="${c.spouse}"></td></tr>
-  <tr><td>${tt('Anak (setiap seorang)','Child (each)')}</td><td><input type="number" min="0" data-cfg="child" value="${c.child}"></td></tr>
-  <tr><td>${tt('Anak 18+ belajar (setiap seorang)','Child 18+ studying (each)')}</td><td><input type="number" min="0" data-cfg="child18" value="${c.child18}"></td></tr>
-  <tr><td>${tt('Anak 18+ pendidikan lain (setiap seorang)','Child 18+ other education (each)')}</td><td><input type="number" min="0" data-cfg="child18b" value="${c.child18b}"></td></tr>
-  <tr><td>${tt('Anak OKU (tambahan)','Child with disability (extra)')}</td><td><input type="number" min="0" data-cfg="cOku" value="${c.cOku}"></td></tr>
-  <tr><td>${tt('Anak OKU belajar diploma ke atas (tambahan)','Child with disability in diploma or higher (extra)')}</td><td><input type="number" min="0" data-cfg="cOkuIPT" value="${c.cOkuIPT}"></td></tr>
-  <tr><td>${tt('Individu OKU (tambahan)','Individual with disability (extra)')}</td><td><input type="number" min="0" data-cfg="oku" value="${c.oku}"></td></tr>
-  <tr><td>${tt('Pasangan OKU (tambahan)','Spouse with disability (extra)')}</td><td><input type="number" min="0" data-cfg="pOku" value="${c.pOku}"></td></tr>
-  ${rels.map(r=>`<tr><td>${esc(trs(r.t))}</td><td><input type="number" min="0" data-cfg="rel:${r.id}" value="${lim(r)}"></td></tr>`).join('')}</table></div></div></div>
+  <tr><td>${tt('Individu','Individual')}</td><td><input type="number" min="0" data-cfg="ind" value="${c.ind}"${dis}></td></tr>
+  <tr><td>${tt('Pasangan','Spouse')}</td><td><input type="number" min="0" data-cfg="spouse" value="${c.spouse}"${dis}></td></tr>
+  <tr><td>${tt('Anak (setiap seorang)','Child (each)')}</td><td><input type="number" min="0" data-cfg="child" value="${c.child}"${dis}></td></tr>
+  <tr><td>${tt('Anak 18+ belajar (setiap seorang)','Child 18+ studying (each)')}</td><td><input type="number" min="0" data-cfg="child18" value="${c.child18}"${dis}></td></tr>
+  <tr><td>${tt('Anak 18+ pendidikan lain (setiap seorang)','Child 18+ other education (each)')}</td><td><input type="number" min="0" data-cfg="child18b" value="${c.child18b}"${dis}></td></tr>
+  <tr><td>${tt('Anak OKU (tambahan)','Child with disability (extra)')}</td><td><input type="number" min="0" data-cfg="cOku" value="${c.cOku}"${dis}></td></tr>
+  <tr><td>${tt('Anak OKU belajar diploma ke atas (tambahan)','Child with disability in diploma or higher (extra)')}</td><td><input type="number" min="0" data-cfg="cOkuIPT" value="${c.cOkuIPT}"${dis}></td></tr>
+  <tr><td>${tt('Individu OKU (tambahan)','Individual with disability (extra)')}</td><td><input type="number" min="0" data-cfg="oku" value="${c.oku}"${dis}></td></tr>
+  <tr><td>${tt('Pasangan OKU (tambahan)','Spouse with disability (extra)')}</td><td><input type="number" min="0" data-cfg="pOku" value="${c.pOku}"${dis}></td></tr>
+  ${rels.map(r=>`<tr><td>${esc(trs(r.t))}</td><td><input type="number" min="0" data-cfg="rel:${r.id}" value="${lim(r)}"${dis}></td></tr>`).join('')}</table></div></div></div>
  <div class="card" style="margin-top:14px"><div class="note" style="margin:0 0 10px">${tt('Sumber: ','Source: ')}${esc(c.src||tt('rujukan lalai dalam apps','built-in reference'))}. ${tt('Sentiasa sahkan dengan penerbitan rasmi pihak berkuasa cukai. Rebat individu RM400 dan zakat kekal seperti sedia ada.','Always verify against official tax authority publications. The RM400 individual rebate and zakat stay as they are.')}</div>
-  ${custom?`<button class="btn del sm" data-act="kreset">${tt('Set semula ke lalai','Reset to default')}</button>`:''}</div>`}
+  ${custom&&ada?`<button class="btn del sm" data-act="kreset">${tt('Padam angka sendiri','Delete my own figures')}</button>`:''}</div>`}
 const RELK=[['kwsp',/\bEPF\b|KWSP|Employees Provident/i],['hayat',/life insurance|insurans hayat/i],['socso',/SOCSO|PERKESO/i],['insur',/education (?:and|or) medical insurance|medical (?:and|or) education insurance|insurans pendidikan dan perubatan/i],['prs',/deferred annuity|private retirement|\bPRS\b/i],['didik',/education fees|yuran pengajian|self[- ]enhancement|upskilling/i],['medik',/medical examination|full medical|vaccination|pemeriksaan kesihatan|vaksinasi/i],['ibubapa',/medical expenses for parents|parents? (?:and|or) grandparents|perubatan ibu bapa/i],['gaya',/lifestyle|gaya hidup/i],['kanak',/child ?care|kindergarten|taska|tadika/i],['sspn',/SSPN/i]];
-function amtAfter(t,i,len=140){const sub=t.slice(i,i+len);const re=/(\d{1,3}(?:,\d{3})+|\d{3,6})(?![\d,]*\.\d)/g;let m;while((m=re.exec(sub))){const raw=m[1],n=+raw.replace(/,/g,'');if(!raw.includes(',')&&n>=1990&&n<=2045)continue;if(n<100)continue;return n}return null}
+function amtAfter(t,i,len=140){const sub=t.slice(i,i+len);const re=/(\d{1,3}(?:,\d{3})+|\d{3,6})(?![\d,]*\.\d)/g;let m;while((m=re.exec(sub))){const raw=m[1],n=+raw.replace(/,/g,'');if(!raw.includes(',')&&n>=1990&&n<=2045)continue;if(n<100)continue;const k=/(?:from|daripada)\s*(?:RM)?\s*$/i.test(sub.slice(0,m.index))&&sub.slice(m.index+raw.length).match(/^\s*(?:to|kepada|hingga)\s*(?:RM)?\s*(\d{1,3}(?:,\d{3})+)/i);return k?+k[1].replace(/,/g,''):n}return null}
 function ekstrakBand(t){const re=/(\d{1,3}(?:,\d{3})+|\d{4,7})\s*(?:-|–|to|hingga)\s*(\d{1,3}(?:,\d{3})+|\d{4,7})/gi;let m;const out=[];
  while((m=re.exec(t))){const lo=+m[1].replace(/,/g,''),hi=+m[2].replace(/,/g,'');if(hi<=lo)continue;const after=t.slice(m.index+m[0].length,m.index+m[0].length+60);let r=null;const pm=after.match(/(\d{1,2}(?:\.\d+)?)\s*%/);if(pm)r=parseFloat(pm[1]);else{const nm=after.match(/^[^0-9]{0,6}(\d{1,2}(?:\.\d+)?)(?![\d,])/);if(nm)r=parseFloat(nm[1])}
   if(r!=null&&r<=40)out.push([hi,r/100,lo])}
- const mp=new Map();out.forEach(x=>{if(!mp.has(x[0]))mp.set(x[0],x)});const arr=[...mp.values()].sort((a,b)=>a[0]-b[0]);
+ // Dokumen boleh ada jadual lama dan baharu: ambil jadual bersambung yang terakhir, jangan campur
+ const jd=[];let cur=[];for(const x of out){const l=cur[cur.length-1];if(l&&Math.abs(x[2]-l[0])<=1)cur.push(x);else{jd.push(cur);cur=[x]}}jd.push(cur);
+ const arr=jd.filter(j=>j.length>=5&&j[0][2]<=5001).pop()||[];
  if(arr.length<5)return null;for(let i=1;i<arr.length;i++)if(arr[i][1]<arr[i-1][1])return null;
  const res=[];if(arr[0][2]>1)res.push([arr[0][2]-1,0]);arr.forEach(x=>res.push([x[0],x[1]]));
  const am=t.match(/(?:above|exceeding|over|melebihi|lebih daripada)\s*(?:RM)?\s*(\d{1,3}(?:,\d{3})+)[^0-9%]{0,40}(\d{1,2}(?:\.\d+)?)\s*%?/i);
  res.push([Infinity,am?parseFloat(am[2])/100:CF().band.slice(-1)[0][1]]);return res}
 function ekstrakKadar(t){const F={rel:{}};
  RELK.forEach(([id,re])=>{const m=re.exec(t);if(m){const a=amtAfter(t,m.index+m[0].length);if(a)F.rel[id]=a}});
- let m=/individual and dependent relatives|individu dan saudara tanggungan/i.exec(t);if(m){const a=amtAfter(t,m.index+m[0].length);if(a)F.ind=a}
+ let m;for(const x of t.matchAll(/individual and dependent relatives|individu dan saudara tanggungan/gi)){const a=amtAfter(t,x.index+x[0].length);if(a)F.ind=a}
  m=/(?:husband|wife|spouse|suami|isteri)(?: or alimony)?/i.exec(t);if(m){const a=amtAfter(t,m.index+m[0].length,100);if(a)F.spouse=a}
  m=/(?:each child|unmarried child|anak)[^0-9]{0,60}/i.exec(t);if(m){const a=amtAfter(t,m.index,160);if(a&&a<=5000)F.child=a}
  F.band=ekstrakBand(t);return F}
@@ -824,8 +841,8 @@ async function imporKadar(file){
   box.innerHTML=`<div class="scroll" style="margin-top:12px"><table><tr><th>${tt('Perkara','Item')}</th><th>${tt('Semasa','Current')}</th><th>${tt('Daripada PDF','From PDF')}</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</table></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-act="kapply">${tt('Terima perubahan','Accept changes')}</button><button class="btn sec" data-act="kdrop">${tt('Buang','Discard')}</button></div>`;
   labelTables(box)
  }catch(e){st.textContent=tt('Tidak dapat baca PDF dalam paparan ini. Ubah secara manual di bawah.','Could not read the PDF in this view. Edit manually below.')}}
-function terapKadar(){const p=window._prop;if(!p)return;const y=S.profile.ya;S.cfg=S.cfg||{};const c=CF();
- S.cfg[y]={band:(p.band||c.band).map(([h,r])=>[h===Infinity?null:h,r]),rel:Object.assign({},c.rel,p.rel),ind:p.ind??c.ind,spouse:p.spouse??c.spouse,child:p.child??c.child,oku:c.oku,pOku:c.pOku,child18:c.child18,cOku:c.cOku,child18b:c.child18b,cOkuIPT:c.cOkuIPT,src:p.src};
+function terapKadar(){const p=window._prop;if(!p)return;const y=S.profile.ya;S.cfg=S.cfg||{};
+ const o=Object.assign({},S.cfg[y]);if(p.band)o.band=p.band.map(([h,r])=>[h===Infinity?null:h,r]);o.rel=Object.assign({},o.rel,p.rel);for(const f of ['ind','spouse','child'])if(p[f]!=null)o[f]=p[f];o.src=p.src;S.cfg[y]=o;if(S.cfgIkut)delete S.cfgIkut[y];
  window._prop=null;persist();render();toast(tt('Kadar dan had dikemas kini','Rates and limits updated'))}
 
 // Kebolehcapaian: kaitkan setiap label dengan medannya, dan beri nama pada medan tanpa label
@@ -924,7 +941,7 @@ function vDash(){
 }
 
 // ================= PROFIL =================
-function yaWarn(){const y=S.profile.ya;return ((y<2025||y>2026)&&!(S.cfg&&S.cfg[y]))?'<div class="alert" style="margin-top:10px">Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi pihak berkuasa cukai.</div>':''}
+function yaWarn(){const y=S.profile.ya;return ((y<2025||y>2026)&&!kdSendiri())?'<div class="alert" style="margin-top:10px">Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi pihak berkuasa cukai.</div>':''}
 function vProfil(){
  const p=S.profile;
  return head('Profil pendapatan','Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.')+`
@@ -1458,7 +1475,7 @@ document.addEventListener('click',async e=>{
  if(a==='openf'){e.preventDefault();const bl=await idbGet(id);if(bl){if(window.SMNative&&window.SMNative.saveFile)nativeFile(bl,b.textContent||'resit','open');else window.open(URL.createObjectURL(bl),'_blank')}return}
  if(a==='kapply'){terapKadar();return}
  if(a==='kdrop'){window._prop=null;$('kDiff').innerHTML='';return}
- if(a==='kreset'){if(S.cfg)delete S.cfg[S.profile.ya];persist();render();return}
+ if(a==='kreset'){if(S.cfg)delete S.cfg[S.profile.ya];if(S.cfgIkut)delete S.cfgIkut[S.profile.ya];persist();render();return}
  if(a==='kdSemak'){$('kdSt').textContent=tt('Menyemak...','Checking...');semakKadar(true);return}
  if(a==='tcOk'){try{localStorage.setItem('sm_terms','1')}catch(x){}$('tcw').style.display='none';return}
  if(a==='tcClose'){$('tcw').style.display='none';return}
@@ -1482,6 +1499,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.name==='kmod'){kdMod(t.value);return}
  if(t.dataset.cfg){setCfg(t.dataset.cfg,t.value)}
  else if(t.id==='kPdf'&&t.files[0]){imporKadar(t.files[0])}
  else if(t.dataset.bind){let v=t.value;if(t.dataset.bool)v=v==='1';else if(t.dataset.num)v=parseFloat(v)||0;S.profile[t.dataset.bind]=v;persist();render()}
