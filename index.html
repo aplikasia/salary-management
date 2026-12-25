@@ -517,6 +517,7 @@ input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;flex:
 label:has(> input[type=checkbox]),label:has(> input[type=radio]){display:flex;gap:10px;align-items:flex-start}
 .sw input[type=checkbox]{width:0;height:0}
 /* Jumlah RM tidak terpisah baris; label menu bawah tidak bercantum */
+.kpi .sub b{white-space:nowrap}
 @media (max-width:860px){
  .scroll table td.r{white-space:nowrap}
  .scroll table td.r::before{white-space:normal}
@@ -661,21 +662,25 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';cle
 const cu=n=>(window.claude&&window.claude.use)?window.claude.use(n):Promise.resolve(null);
 
 // ================= KIRAAN =================
-const sumLedger=(g,j)=>S.ledger.filter(e=>SUMBER.find(s=>s.id===e.sumber)?.g===g&&e.jenis===j);
+// Hanya rekod dalam tahun taksiran dipilih masuk kiraan (rekod tanpa tarikh dikekalkan)
+const dlmTahun=x=>!x.tgl||String(x.tgl).slice(0,4)===String(S.profile.ya);
+const stmtTahun=()=>(S.stmts||[]).filter(st=>!st.tahun||String(st.tahun).includes(String(S.profile.ya)));
+const sumLedger=(g,j)=>S.ledger.filter(e=>dlmTahun(e)&&SUMBER.find(s=>s.id===e.sumber)?.g===g&&e.jenis===j);
 function ok(e){const g=SUMBER.find(s=>s.id===e.sumber)?.g;return !!(KAT[g].find(k=>k.id===e.kat)?.ok)}
 function kira(){
- const p=S.profile,L=S.ledger;
+ const p=S.profile,L=S.ledger.filter(dlmTahun);
  const gaji=p.adaGaji?(+p.gaji||0)*(+p.bulan||0):0;
  const sewaK=sumLedger('sewa','pendapatan').reduce((a,e)=>a+e.amaun,0);
  const sewaB=sumLedger('sewa','belanja').filter(ok).reduce((a,e)=>a+e.amaun,0);
- const faedahRumah=S.loans.filter(l=>l.rumah).reduce((a,l)=>a+l.faedah,0);
- const sewaBersih=sewaK-sewaB-faedahRumah;
+ const faedahRumah=S.loans.filter(l=>l.rumah&&dlmTahun(l)).reduce((a,l)=>a+l.faedah,0);
+ // Sewa 4(d): kerugian tidak ditolak daripada gaji atau punca lain
+ const sewaBeza=sewaK-sewaB-faedahRumah,sewaBersih=Math.max(0,sewaBeza),sewaRugi=Math.max(0,-sewaBeza);
  const bizK=sumLedger('biz','pendapatan').reduce((a,e)=>a+e.amaun,0);
  const bizB=sumLedger('biz','belanja').filter(ok).reduce((a,e)=>a+e.amaun,0);
  const bizBersih=bizK-bizB-(+p.elaun||0);
  const jumlah=gaji+sewaBersih+bizBersih;
  const rel={};let relTotal=0;
- REL.forEach(r=>{if(r.rebat||!relOn(r))return;const s=S.reliefs.filter(x=>x.kat===r.id).reduce((a,x)=>a+x.amaun,0);
+ REL.forEach(r=>{if(r.rebat||!relOn(r))return;const s=S.reliefs.filter(x=>x.kat===r.id&&dlmTahun(x)).reduce((a,x)=>a+x.amaun,0);
   const aktif=!(p.kerajaan&&r.gov);const dituntut=aktif?Math.min(s,lim(r)):0;rel[r.id]={s,dituntut,max:lim(r)};relTotal+=dituntut});
  // had perubatan gabungan
  {const g=MED_GROUP.filter(id=>rel[id]),cap=rel.serius?rel.serius.max:10000,t=g.reduce((a,id)=>a+rel[id].dituntut,0);
@@ -687,14 +692,14 @@ function kira(){
  const ci=Math.max(0,jumlah-relief);
  let cukai=0,lo=0;for(const [hi,r] of CF().band){cukai+=Math.max(0,Math.min(ci,hi)-lo)*r;lo=hi;if(ci<=hi)break}
  const rebatI=(ci<=35000&&cukai>0)?Math.min(400,cukai):0;
- const zakatD=S.reliefs.filter(x=>x.kat==='zakat').reduce((a,x)=>a+x.amaun,0);
+ const zakatD=S.reliefs.filter(x=>x.kat==='zakat'&&dlmTahun(x)).reduce((a,x)=>a+x.amaun,0);
  // Rebat pasangan RM400: pasangan tiada pendapatan dan pendapatan bercukai RM35,000 ke bawah
  const rebatP=(p.pasangan&&ci<=35000&&cukai-rebatI>0)?Math.min(400,cukai-rebatI):0;
  const zakat=Math.min(zakatD,Math.max(0,cukai-rebatI-rebatP));
  const payable=Math.max(0,cukai-rebatI-rebatP-zakat);
  const bayar=(+p.pcb||0)+(+p.cp500||0);
  const adaBiz=p.sumber.some(id=>SUMBER.find(s=>s.id===id)?.g==='biz')||L.some(e=>SUMBER.find(s=>s.id===e.sumber)?.g==='biz');
- return {rebatP,gaji,sewaK,sewaB,faedahRumah,sewaBersih,bizK,bizB,bizBersih,jumlah,rel,relTotal,pasangan,anak,xt,extra,relief,ci,cukai,rebatI,zakatD,zakat,payable,bayar,baki:payable-bayar,adaBiz,kasar:gaji+sewaK+bizK};
+ return {rebatP,gaji,sewaK,sewaB,faedahRumah,sewaBersih,sewaRugi,bizK,bizB,bizBersih,jumlah,rel,relTotal,pasangan,anak,xt,extra,relief,ci,cukai,rebatI,zakatD,zakat,payable,bayar,baki:payable-bayar,adaBiz,kasar:gaji+sewaK+bizK};
 }
 
 
@@ -820,7 +825,7 @@ function vLainnya(){
 function vDash(){
  const k=kira(),p=S.profile;
  const bln=Array.from({length:12},(_,i)=>({p:0,b:0}));
- S.ledger.forEach(e=>{const m=parseInt((e.tgl||'').slice(5,7),10)-1;if(m>=0&&m<12){if(e.jenis==='pendapatan')bln[m].p+=e.amaun;else bln[m].b+=e.amaun}});
+ S.ledger.filter(dlmTahun).forEach(e=>{const m=parseInt((e.tgl||'').slice(5,7),10)-1;if(m>=0&&m<12){if(e.jenis==='pendapatan')bln[m].p+=e.amaun;else bln[m].b+=e.amaun}});
  const mx=Math.max(1,...bln.map(x=>Math.max(x.p,x.b)));
  const M=['J','F','M','A','M','J','J','O','S','O','N','D'];
  const steps=[
@@ -856,7 +861,7 @@ function vDash(){
   <tr><td>Gaji</td><td class="r">${fmt(k.gaji)}</td><td class="r">-</td><td class="r">${fmt(k.gaji)}</td></tr>
   <tr><td>Bisnes sewa (Seksyen 4(d))</td><td class="r">${fmt(k.sewaK)}</td><td class="r">${fmt(k.sewaB+k.faedahRumah)}</td><td class="r">${fmt(k.sewaBersih)}</td></tr>
   <tr><td>Perniagaan</td><td class="r">${fmt(k.bizK)}</td><td class="r">${fmt(k.bizB+(+p.elaun||0))}</td><td class="r">${fmt(k.bizBersih)}</td></tr>
-  <tr class="tot"><td>Jumlah</td><td class="r">${fmt(k.kasar)}</td><td class="r"></td><td class="r">${fmt(k.jumlah)}</td></tr></table></div></div>
+  <tr class="tot"><td>Jumlah</td><td class="r">${fmt(k.kasar)}</td><td class="r"></td><td class="r">${fmt(k.jumlah)}</td></tr></table></div>${rugiNota(k)}</div>
  <div class="discline">${svg('shield')}<span>${tt('Cadangan dan panduan sahaja, bukan nasihat cukai.','Suggestions and guidance only, not tax advice.')}</span><a href="#" data-act="terma">${tt('Baca','Read')}</a></div>`;
 }
 
@@ -900,8 +905,8 @@ let fSumber='',fJenis='';
 function vRekod(){
  const p=S.profile;const opts=p.sumber.length?p.sumber:[];
  const list=S.ledger.filter(e=>(!fSumber||e.sumber===fSumber)&&(!fJenis||e.jenis===fJenis)).sort((a,b)=>b.tgl.localeCompare(a.tgl));
- const yl=S.ledger.filter(e=>String(e.tgl||'').slice(0,4)===String(p.ya)),tIn=yl.filter(e=>e.jenis==='pendapatan').reduce((a,e)=>a+e.amaun,0),tOut=yl.filter(e=>e.jenis!=='pendapatan').reduce((a,e)=>a+e.amaun,0);
- const sum=`<div class="sumrow" aria-label="${tt('Ringkasan TT','Summary YA')} ${p.ya}"><div class="m"><small>${tt('Pendapatan','Income')}</small><b>${fmt(tIn)}</b></div><div class="m"><small>${tt('Perbelanjaan','Expenses')}</small><b>${fmt(tOut)}</b></div><div class="m"><small>${tt('Bersih','Net')}</small><b>${tIn-tOut<0?'−':''}${fmt(Math.abs(tIn-tOut))}</b></div></div>`;
+ const yl=S.ledger.filter(dlmTahun),tIn=yl.filter(e=>e.jenis==='pendapatan').reduce((a,e)=>a+e.amaun,0),tOut=yl.filter(e=>e.jenis!=='pendapatan').reduce((a,e)=>a+e.amaun,0);
+ const sum=`<div class="sumrow" aria-label="${tt('Ringkasan TT','Summary YA')} ${p.ya}"><div class="m"><small>${tt('Pendapatan bisnes','Business income')}</small><b>${fmt(tIn)}</b></div><div class="m"><small>${tt('Perbelanjaan bisnes','Business expenses')}</small><b>${fmt(tOut)}</b></div><div class="m"><small>${tt('Bersih bisnes','Business net')}</small><b>${tIn-tOut<0?'−':''}${fmt(Math.abs(tIn-tOut))}</b></div></div>`;
  const fch=`<div class="fchips" role="group" aria-label="${tt('Tapis jenis','Filter type')}">${[['',tt('Semua','All')],['pendapatan',tt('Pendapatan','Income')],['belanja',tt('Perbelanjaan','Expenses')]].map(([v,t])=>`<button type="button" data-act="fj" data-v="${v}" aria-pressed="${fJenis===v}">${t}</button>`).join('')}</div>`;
  const nm=id=>SUMBER.find(s=>s.id===id)?.t||id;
  return head('Rekod pendapatan & perbelanjaan','Catat transaksi bisnes sepanjang tahun. Gaji diisi di Profil.')+(S.ledger.length?sum:'')+(!bizOk()?lockCard():opts.length?`
@@ -1024,6 +1029,7 @@ function vRel(){
 }
 
 // ================= LAPORAN =================
+const rugiNota=k=>k.sewaRugi>0?`<div class="note">${tt('Tolakan sewa melebihi sewa sebanyak ','Rental deductions exceed rent by ')}${fmt(k.sewaRugi)}. ${tt('Bagi sewa 4(d), lebihan ini tidak ditolak daripada gaji atau pendapatan lain.','For 4(d) rent, this excess is not deducted from salary or other income.')}</div>`:'';
 function vLap(){
  const k=kira(),p=S.profile;
  const R=(a,b,c)=>`<tr class="${c||''}"><td>${a}</td><td class="r">${b}</td></tr>`;
@@ -1033,7 +1039,7 @@ function vLap(){
   ${R('A. Gaji',fmt(k.gaji))}${R('B. Bisnes sewa bersih (4d)',fmt(k.sewaBersih))}${R('C. Perniagaan bersih',fmt(k.bizBersih))}
   ${R('Jumlah pendapatan',fmt(k.jumlah),'tot')}${R('Tolak: relief individu',fmt(CF().ind))}${R('Tolak: pelepasan lain',fmt(k.relTotal+k.pasangan+k.anak+k.extra))}
   ${R('Pendapatan bercukai',fmt(k.ci),'tot')}${R('Cukai sebelum rebat',fmt(k.cukai))}${R('Tolak: rebat individu',fmt(k.rebatI))}${k.rebatP?R(tt('Tolak: rebat pasangan','Less: spouse rebate'),fmt(k.rebatP)):''}${R('Tolak: rebat zakat',fmt(k.zakat))}
-  ${R('Cukai perlu dibayar',fmt(k.payable),'tot')}${R('Tolak: PCB / ansuran cukai',fmt(k.bayar))}${R(k.baki>=0?'Baki perlu bayar':'Lebihan bayaran',fmt(Math.abs(k.baki)),'tot')}</table></div></div>
+  ${R('Cukai perlu dibayar',fmt(k.payable),'tot')}${R('Tolak: PCB / ansuran cukai',fmt(k.bayar))}${R(k.baki>=0?'Baki perlu bayar':'Lebihan bayaran',fmt(Math.abs(k.baki)),'tot')}</table></div>${rugiNota(k)}</div>
  <div class="card"><h3>Ringkasan rujukan</h3><div class="info" id="sumTxt" style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(ringkasan(k))}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="salin">Salin ringkasan</button></div></div></div>
  ${(()=>{const Z=senaraiRelief(k),tb=(rows,hasS)=>`<div class="rl">${rows.map(r=>{const had=+r[1]||0,dit=+r[2]||0,res=+r[3]||0,pc=had?Math.min(100,dit/had*100):0,over=hasS&&had&&res>had;
@@ -1091,7 +1097,7 @@ async function binaPdf(mode){
  const col=(c,t='text')=>t==='fill'?d.setFillColor(...c):t==='draw'?d.setDrawColor(...c):d.setTextColor(...c);
  const font=(s,b)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s)};
  const fit=(t,w)=>{t=String(t||'');if(d.getTextWidth(t)<=w)return t;while(t.length>1&&d.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
- const cats=REL.filter(r=>!(p.kerajaan&&r.gov)&&relOn(r)).map((r,i)=>{const l=S.reliefs.filter(x=>x.kat===r.id).sort((a,b)=>a.tgl.localeCompare(b.tgl));
+ const cats=REL.filter(r=>!(p.kerajaan&&r.gov)&&relOn(r)).map((r,i)=>{const l=S.reliefs.filter(x=>x.kat===r.id&&dlmTahun(x)).sort((a,b)=>a.tgl.localeCompare(b.tgl));
   return {r,no:i+1,l,jum:l.reduce((a,x)=>a+x.amaun,0),layak:r.rebat?k.zakatD:k.rel[r.id].s,had:r.rebat?null:lim(r),nf:l.reduce((a,x)=>a+x.files.length,0)}});
  const logo=await logoPng();
  const band=(title,right)=>{col(NAVY,'fill');d.rect(0,0,W,16,'F');col(GOLD,'fill');d.rect(0,16,W,1.2,'F');
@@ -1108,7 +1114,7 @@ async function binaPdf(mode){
  const meta=[[tt('Nama','Name'),p.nama||'-'],[tt('Tahun taksiran','Tax year (YA)'),String(p.ya)],[tt('Tarikh dijana','Generated on'),new Date().toLocaleDateString(lang==='en'?'en-GB':'ms-MY',{day:'numeric',month:'long',year:'numeric'})]];
  meta.forEach(([a,b],i)=>{const yy=60+i*8;col([159,192,222]);font(8.5,1);d.text(a.toUpperCase(),M,yy);col([255,255,255]);font(11,1);d.text(fit(b,130),M+48,yy)});
  // kad statistik
- const nRes=S.reliefs.length,nFile=cats.reduce((a,c)=>a+c.nf,0)+(S.stmts||[]).length+S.ledger.reduce((a,e)=>a+(e.files||[]).length,0),nKat=cats.filter(c=>c.l.length).length,jumL=cats.reduce((a,c)=>a+(c.r.rebat?0:c.layak),0);
+ const nRes=S.reliefs.filter(dlmTahun).length,nFile=cats.reduce((a,c)=>a+c.nf,0)+stmtTahun().length+S.ledger.filter(dlmTahun).reduce((a,e)=>a+(e.files||[]).length,0),nKat=cats.filter(c=>c.l.length).length,jumL=cats.reduce((a,c)=>a+(c.r.rebat?0:c.layak),0);
  const stats=[[String(nRes),tt('Resit direkod','Receipts recorded')],[String(nFile),tt('Fail dilampirkan','Files attached')],[String(nKat),tt('Kategori dituntut','Categories claimed')],[fmt(jumL),tt('Anggaran pelepasan layak','Estimated eligible relief')]];
  const cw=(W-2*M-9)/4;stats.forEach(([v,l],i)=>{const x=M+i*(cw+3),yy=104;col([255,255,255],'fill');col(LINE,'draw');d.setLineWidth(.3);d.roundedRect(x,yy,cw,26,3,3,'FD');
   col(i===3?BLUE:NAVY);font(i===3?12:18,1);d.text(v,x+cw/2,yy+12,{align:'center'});col(MUTE);font(7.5);d.text(d.splitTextToSize(l,cw-4),x+cw/2,yy+19,{align:'center'})});
@@ -1134,7 +1140,7 @@ async function binaPdf(mode){
   H(tt('Pengiraan cukai','Tax computation'));L(tt('Relief individu','Individual relief'),fmt(CF().ind));L(tt('Pelepasan lain','Other reliefs'),fmt(k.relTotal+k.pasangan+k.anak+k.extra));L(tt('Pendapatan bercukai','Chargeable income'),fmt(k.ci),1);
   L(tt('Cukai sebelum rebat','Tax before rebates'),fmt(k.cukai));L(tt('Rebat individu','Individual rebate'),fmt(k.rebatI));if(k.rebatP)L(tt('Rebat pasangan','Spouse rebate'),fmt(k.rebatP));L(tt('Rebat zakat','Zakat rebate'),fmt(k.zakat));L(tt('Cukai perlu dibayar','Tax payable'),fmt(k.payable),1);
   L(tt('PCB / ansuran cukai','PCB / tax instalments'),fmt(k.bayar));L(k.baki>=0?tt('Baki perlu bayar','Balance payable'):tt('Lebihan bayaran','Overpayment'),fmt(Math.abs(k.baki)),1);y+=3;
-  H(tt('Ansuran rumah','Home loan'));L(tt('Jumlah faedah','Total interest'),fmt(S.loans.reduce((a,l)=>a+l.faedah,0)));L(tt('Jumlah prinsipal','Total principal'),fmt(S.loans.reduce((a,l)=>a+l.prinsipal,0)))}
+  H(tt('Ansuran rumah','Home loan'));L(tt('Jumlah faedah','Total interest'),fmt(S.loans.filter(dlmTahun).reduce((a,l)=>a+l.faedah,0)));L(tt('Jumlah prinsipal','Total principal'),fmt(S.loans.filter(dlmTahun).reduce((a,l)=>a+l.prinsipal,0)))}
 
  // ---------- BAHAGIAN LAPORAN: pembantu umum ----------
  let contY=0;
@@ -1185,9 +1191,9 @@ async function binaPdf(mode){
   attach(title,tt('Lampiran resit','Receipt attachments'),items)}
 
  // ---------- 2) PENYATA PEMBIAYAAN / ANSURAN RUMAH ----------
- const stmts=S.stmts||[];
- if(S.loans.length||stmts.length){
-  const title=tt('Penyata pembiayaan rumah','Home financing statements'),L=[...S.loans].sort((a,b)=>a.tgl.localeCompare(b.tgl));
+ const stmts=stmtTahun();
+ if(S.loans.some(dlmTahun)||stmts.length){
+  const title=tt('Penyata pembiayaan rumah','Home financing statements'),L=S.loans.filter(dlmTahun).sort((a,b)=>a.tgl.localeCompare(b.tgl));
   const tA=L.reduce((a,l)=>a+l.ansuran,0),tF=L.reduce((a,l)=>a+l.faedah,0),tP=L.reduce((a,l)=>a+l.prinsipal,0);
   secStart(title,`${L.length} ${tt('bulan','months')}  ·  ${stmts.length} ${tt('penyata','statements')}`,70+Math.min(L.length,4)*6);
   cards3([[tt('Jumlah ansuran','Total instalments'),fmt(tA)],[tt('Prinsipal','Principal'),fmt(tP)],[tt('Faedah / keuntungan','Interest / profit'),fmt(tF)]]);
@@ -1202,8 +1208,8 @@ async function binaPdf(mode){
 
  // ---------- 3) DOKUMEN BISNES (ikut sumber) ----------
  const nmS=id=>trs(SUMBER.find(s=>s.id===id)?.t||id);
- for(const sid of [...new Set(S.ledger.map(e=>e.sumber))]){
-  const all=S.ledger.filter(e=>e.sumber===sid),docs=all.filter(e=>(e.files||[]).length).sort((a,b)=>a.tgl.localeCompare(b.tgl));if(!docs.length)continue;
+ for(const sid of [...new Set(S.ledger.filter(dlmTahun).map(e=>e.sumber))]){
+  const all=S.ledger.filter(e=>e.sumber===sid&&dlmTahun(e)),docs=all.filter(e=>(e.files||[]).length).sort((a,b)=>a.tgl.localeCompare(b.tgl));if(!docs.length)continue;
   const g=SUMBER.find(s=>s.id===sid)?.g,inc=all.filter(e=>e.jenis==='pendapatan').reduce((a,e)=>a+e.amaun,0),exp=all.filter(e=>e.jenis!=='pendapatan').reduce((a,e)=>a+e.amaun,0);
   const title=`${tt('Dokumen bisnes','Business documents')}: ${nmS(sid)}`;secStart(title,`${docs.length} ${tt('rekod','records')}`,60+Math.min(docs.length,4)*6);
   cards3([[tt('Pendapatan','Income'),fmt(inc)],[tt('Perbelanjaan','Expenses'),fmt(exp)],[tt('Bersih','Net'),fmt(inc-exp)]]);
