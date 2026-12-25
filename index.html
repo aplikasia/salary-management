@@ -499,6 +499,23 @@ nav a.on svg{color:var(--gold)}
 .front .brand img{width:64px;height:64px}
 .logo .mk{background:#fff!important;border-radius:10px;padding:4px;box-shadow:none!important}
 .logo .mk img{width:30px;height:30px}
+
+/* Telefon sempit / tulisan besar: ringkasan jadi senarai baris, baris tetapan boleh berbalut */
+.setrow{flex-wrap:wrap}
+.setrow>div:first-child{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.setrow>div:last-child:not(:first-child){display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.sumrow .m,.metrics .m{min-width:0}
+@media (max-width:560px){
+ .sumrow,.metrics{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 14px}
+ .sumrow .m,.metrics .m{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;border-radius:0;padding:11px 0;background:transparent;border-bottom:1px solid var(--soft)}
+ .sumrow .m:last-child,.metrics .m:last-child{border-bottom:0}
+ .sumrow .m small,.metrics .m small{font-size:13.5px;flex:1 1 auto;min-width:0}
+ .sumrow .m b,.metrics .m b{margin-top:0;font-size:15px;text-align:right;flex:none}
+}
+
+input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;flex:none;margin:2px 0 0;padding:0}
+label:has(> input[type=checkbox]),label:has(> input[type=radio]){display:flex;gap:10px;align-items:flex-start}
+.sw input[type=checkbox]{width:0;height:0}
 </style>
 </head>
 <body>
