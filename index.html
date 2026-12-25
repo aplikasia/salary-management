@@ -7,9 +7,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SALARY MANAGEMENT - Income, Relief & Tax Guide</title>
-<meta name="description" content="SALARY MANAGEMENT: cadangan dan panduan untuk urus gaji, pendapatan sampingan, pelepasan dan anggaran cukai individu di Malaysia.">
-<meta name="claude:search" content="SALARY MANAGEMENT (nama lama CukaiKu) ialah aplikasi web Malaysia untuk individu bergaji dan pemilik bisnes sampingan (bisnes bilik sewa atau rumah sewa, e-hailing, p-hailing, jualan). Rekod pendapatan dan perbelanjaan, imbas penyata ansuran rumah, simpan resit pelepasan ikut kategori, kira anggaran cukai dan jana laporan tahunan PDF. Tema biru laut dan putih, mirip dashboard kewangan peribadi.">
+<title>Kira Cukai - Income, Relief & Tax Guide</title>
+<meta name="description" content="Kira Cukai: cadangan dan panduan untuk urus gaji, pendapatan sampingan, pelepasan dan anggaran cukai individu di Malaysia.">
+<meta name="claude:search" content="Kira Cukai (nama lama Kira Cukai dan CukaiKu) ialah aplikasi web Malaysia untuk individu bergaji dan pemilik bisnes sampingan (bisnes bilik sewa atau rumah sewa, e-hailing, p-hailing, jualan). Rekod pendapatan dan perbelanjaan, imbas penyata ansuran rumah, simpan resit pelepasan ikut kategori, kira anggaran cukai dan jana laporan tahunan PDF. Tema biru laut dan putih, mirip dashboard kewangan peribadi.">
 <style>
 :root{--navy:#0A2A4A;--navy2:#123A63;--blue:#0B5C8E;--sky:#EAF3FB;--bg:#F2F6FA;--card:#fff;--ink:#0F2238;--muted:#5B6B7D;--line:#D6E2EE;--red:#C23B3B;--green:#0F7B4F;--amber:#B7791F}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -400,10 +400,10 @@ td.r,.mny{white-space:nowrap}
 </style>
 </head>
 <body>
-<div class="mtop"><div class="mk" style="background:none"><img src="logo.svg" width="30" height="30" alt="" style="display:block"></div><b>Salary Management</b><div class="lang" id="langM"></div><a href="#tetapan" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
+<div class="mtop"><div class="mk" style="background:none"><img src="logo.svg" width="30" height="30" alt="" style="display:block"></div><b>Kira Cukai</b><div class="lang" id="langM"></div><a href="#tetapan" class="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
 <div class="app">
 <aside>
-  <div class="logo"><div class="mk" style="background:none"><img src="logo.svg" width="36" height="36" alt="" style="display:block"></div><div><b style="font-size:15.5px;line-height:1.2;display:block">Salary<br>Management</b><small id="logoSub"></small><span id="premTag"></span></div></div>
+  <div class="logo"><div class="mk" style="background:none"><img src="logo.svg" width="36" height="36" alt="" style="display:block"></div><div><b style="font-size:15.5px;line-height:1.2;display:block">Kira<br>Cukai</b><small id="logoSub"></small><span id="premTag"></span></div></div>
   <div class="lang" id="langA"></div><nav id="nav"></nav>
   <div class="side-foot"><div class="sync" id="sync"></div><span id="footTxt"></span><div style="margin-top:8px"><a href="#" data-act="terma" style="color:#fff;font-weight:700" id="termLink">Terms & Conditions</a></div></div>
 </aside>
@@ -458,16 +458,16 @@ function labelTables(root){root.querySelectorAll('table:not([data-ns])').forEach
 function applyLang(root){if(lang!=='en'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=trTxt(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(e=>{e.placeholder=trTxt(e.placeholder)})}
 let syncMs='Disimpan dalam peranti ini',syncEn='Saved on this device';
 function setSync(a,b){syncMs=a;syncEn=b;$('sync').textContent=tt(a,b)}
-function setStatic(){document.title=tt('SALARY MANAGEMENT - Panduan Pendapatan, Pelepasan & Cukai','SALARY MANAGEMENT - Income, Relief & Tax Guide');document.documentElement.lang=lang==='en'?'en':'ms';
+function setStatic(){document.title=tt('Kira Cukai - Panduan Pendapatan, Pelepasan & Cukai','Kira Cukai - Income, Relief & Tax Guide');document.documentElement.lang=lang==='en'?'en':'ms';
  $('footTxt').textContent=tt('Cadangan dan panduan sahaja. Rujuk penasihat kewangan dan pihak berkuasa cukai.','Suggestions and guidance only. Consult your financial adviser and the tax authority.');
  $('termLink').textContent=tt('Terma & Syarat','Terms & Conditions');$('logoSub').textContent=tt('Pendapatan · Pelepasan · Cukai','Income · Reliefs · Tax');
  ['langA','langM'].forEach(id=>{$(id).innerHTML=`<button data-lang="en" class="${lang==='en'?'on':''}">EN</button><button data-lang="ms" class="${lang==='ms'?'on':''}">BM</button>`});$('sync').textContent=tt(syncMs,syncEn)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('cukaiku_lang',lang)}catch(x){}if('serviceWorker' in navigator&&!window.SMNative)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setStatic();render();if($('front').style.display==='block')showFront();if($('tcw').style.display==='flex')showTerms(false)});
 
-const DISC={ms:'Aplikasi ini hanya memberi cadangan dan panduan. Ia bukan nasihat cukai, kewangan atau undang-undang. Pengguna perlu merujuk kepada penasihat kewangan masing-masing dan merujuk kepada pihak berkuasa cukai untuk mengesahkan kesahihan maklumat.',en:'This app provides suggestions and guidance only. It is not tax, financial or legal advice. Users must consult their own financial adviser and refer to the tax authority to verify the accuracy of any information.'};
+const DISC={ms:'Aplikasi ini hanya memberi cadangan dan panduan. Ia bukan nasihat cukai, kewangan atau undang-undang. Pengguna perlu merujuk kepada penasihat kewangan masing-masing dan merujuk kepada pihak berkuasa cukai untuk mengesahkan kesahihan maklumat. Kira Cukai ialah aplikasi bebas yang tidak rasmi dan tiada kaitan dengan mana-mana agensi kerajaan.',en:'This app provides suggestions and guidance only. It is not tax, financial or legal advice. Users must consult their own financial adviser and refer to the tax authority to verify the accuracy of any information. Kira Cukai is an independent, unofficial app and is not affiliated with any government agency.'};
 const TERMS={en:[
-['1. Suggestions and guidance only','SALARY MANAGEMENT helps you organise income, expenses, reliefs and receipts and gives an estimate of tax. Everything shown is a suggestion and guide only. It is not tax, legal, accounting or financial advice.'],
+['1. Suggestions and guidance only','Kira Cukai helps you organise income, expenses, reliefs and receipts and gives an estimate of tax. Everything shown is a suggestion and guide only. It is not tax, legal, accounting or financial advice.'],
 ['2. Consult your adviser and the authority','Tax bands, relief limits, rebates and deduction rules shown are for reference and may be out of date or incomplete. You must consult your own financial adviser, tax agent or accountant, and refer to the tax authority, to verify any figure before relying on it.'],
 ['3. Your responsibility','You are responsible for the accuracy of everything you enter, for keeping original receipts and records for the period required by law, and for submitting your own tax return. This app does not submit any return on your behalf and is not connected to any government system.'],
 ['4. Automatic reading of documents','Reading of PDF statements and any suggested amounts may be incorrect. Always check each figure against the original document before saving.'],
@@ -476,7 +476,7 @@ const TERMS={en:[
 ['7. Your data','Your data and files are stored on your device only. You are responsible for backups. You can export or delete all data at any time in Settings.'],
 ['8. Changes','These terms and the app may change at any time. Continued use means you accept the updated terms.']],
 ms:[
-['1. Cadangan dan panduan sahaja','SALARY MANAGEMENT membantu anda menyusun pendapatan, perbelanjaan, pelepasan dan resit serta memberi anggaran cukai. Semua yang dipaparkan ialah cadangan dan panduan sahaja. Ia bukan nasihat cukai, undang-undang, perakaunan atau kewangan.'],
+['1. Cadangan dan panduan sahaja','Kira Cukai membantu anda menyusun pendapatan, perbelanjaan, pelepasan dan resit serta memberi anggaran cukai. Semua yang dipaparkan ialah cadangan dan panduan sahaja. Ia bukan nasihat cukai, undang-undang, perakaunan atau kewangan.'],
 ['2. Rujuk penasihat dan pihak berkuasa','Jadual cukai, had pelepasan, rebat dan peraturan potongan yang dipaparkan adalah untuk rujukan dan mungkin tidak terkini atau tidak lengkap. Anda perlu merujuk kepada penasihat kewangan, ejen cukai atau akauntan masing-masing, dan merujuk kepada pihak berkuasa cukai, untuk mengesahkan sebarang angka sebelum bergantung padanya.'],
 ['3. Tanggungjawab anda','Anda bertanggungjawab atas ketepatan semua maklumat yang dimasukkan, menyimpan resit asal dan rekod untuk tempoh yang ditetapkan undang-undang, dan menghantar borang cukai anda sendiri. Aplikasi ini tidak menghantar sebarang borang bagi pihak anda dan tidak berhubung dengan mana-mana sistem kerajaan.'],
 ['4. Bacaan dokumen automatik','Bacaan penyata PDF dan jumlah cadangan mungkin tidak tepat. Sentiasa semak setiap angka dengan dokumen asal sebelum menyimpan.'],
@@ -899,7 +899,7 @@ async function binaPdf(mode){
  // ---------- MUKA DEPAN ----------
  col(NAVY,'fill');d.rect(0,0,W,92,'F');col(GOLD,'fill');d.rect(0,92,W,2,'F');
  if(logo){col([255,255,255],'fill');d.roundedRect(M,16,26,26,5,5,'F');d.addImage(logo,'PNG',M+1.5,17.5,23,23)}
- col([191,214,242]);font(9,1);d.text('SALARY MANAGEMENT',M+32,23);
+ col([191,214,242]);font(9,1);d.text('KIRA CUKAI',M+32,23);
  col([255,255,255]);font(21,1);d.text(mode==='tahunan'?tt('LAPORAN TAHUNAN','ANNUAL REPORT'):tt('LAPORAN RESIT','RELIEF RECEIPTS'),M+32,33);
  font(21,1);d.text(mode==='tahunan'?tt('CUKAI & PELEPASAN','TAX & RELIEFS'):tt('PELEPASAN CUKAI','REPORT'),M+32,42);
  font(10);col([220,233,248]);
@@ -1090,7 +1090,7 @@ function lockCard(){
  ${buy?`<div class="plans">${PLANS.map(x=>`<button class="plan ${x.best?'best':''}" data-act="buyPrem" data-id="${x.id}">${x.best?`<span class="save">${tt('JIMAT','SAVE')} ${saving()}%</span>`:''}<b>${tt(x.ms,x.en).toUpperCase()}</b><span class="pr">${esc(x.price)}</span><small>${tt(x.per.ms,x.per.en)}</small></button>`).join('')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="restorePrem">${tt('Pulihkan langganan','Restore subscription')}</button></div>
  <div style="font-size:11.5px;color:#CFE2F3;margin-top:10px">${tt('Langganan diperbaharui secara automatik pada akhir setiap tempoh kecuali dibatalkan sekurang-kurangnya 24 jam sebelum tamat. Bayaran diuruskan oleh Huawei.','Subscriptions renew automatically at the end of each period unless cancelled at least 24 hours before it ends. Payment is handled by Huawei.')}</div>`
- :`<div style="font-size:13px;color:#E3EEF8">${Native.has()?tt('Pilihan langganan sedang dimuatkan. Pastikan telefon bersambung ke internet.','Subscription options are loading. Make sure your phone is online.'):tt('Langganan Premium boleh dibuat dalam aplikasi SALARY MANAGEMENT di Huawei AppGallery.','Premium can be subscribed in the SALARY MANAGEMENT app on Huawei AppGallery.')}</div>`}
+ :`<div style="font-size:13px;color:#E3EEF8">${Native.has()?tt('Pilihan langganan sedang dimuatkan. Pastikan telefon bersambung ke internet.','Subscription options are loading. Make sure your phone is online.'):tt('Langganan Premium boleh dibuat dalam aplikasi Kira Cukai di Huawei AppGallery.','Premium can be subscribed in the Kira Cukai app on Huawei AppGallery.')}</div>`}
  <div style="font-size:11.5px;color:#CFE2F3;margin-top:8px">${tt('Pengguna gaji tetap boleh terus guna aplikasi ini secara percuma.','Salaried users can keep using this app for free.')}</div></div>`}
 
 // --- Iklan ---
@@ -1114,7 +1114,7 @@ function showFront(){
  const f=$('front'),F=(i,ms,en,dms,den)=>`<div>${svg(i)}<b>${tt(ms,en)}</b>${tt(dms,den)}</div>`;
  f.innerHTML=`<div class="in">
  <div class="top"><span style="font-size:11px;color:#9FC0DE">v${APP_VER}</span><div class="lang">${['en','ms'].map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${l==='en'?'EN':'BM'}</button>`).join('')}</div></div>
- <div class="brand"><div class="mk" style="background:none;box-shadow:0 10px 28px rgba(0,0,0,.3);border-radius:16px"><img src="logo.svg" width="76" height="76" alt="" style="display:block"></div><h1 id="frT">SALARY MANAGEMENT</h1>
+ <div class="brand"><div class="mk" style="background:none;box-shadow:0 10px 28px rgba(0,0,0,.3);border-radius:16px"><img src="logo.svg" width="76" height="76" alt="" style="display:block"></div><h1 id="frT">KIRA CUKAI</h1>
   <p>${tt('Urus gaji, pendapatan sampingan, pelepasan dan anggaran cukai anda dalam satu aplikasi.','Manage your salary, side income, reliefs and tax estimate in one app.')}</p>
   ${Premium.on()?'<span class="prem">PREMIUM</span>':''}</div>
  <div class="feat">

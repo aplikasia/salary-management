@@ -1,4 +1,4 @@
-# SALARY MANAGEMENT
+# Kira Cukai
 
 Cadangan dan panduan untuk urus gaji, pendapatan sampingan, pelepasan dan anggaran cukai individu di Malaysia.
 

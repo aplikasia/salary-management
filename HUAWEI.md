@@ -1,4 +1,4 @@
-# SALARY MANAGEMENT: Panduan Huawei AppGallery
+# Kira Cukai: Panduan Huawei AppGallery
 
 Versi web: https://aplikasia.github.io/salary-management/
 Dasar privasi (URL untuk borang AppGallery): https://aplikasia.github.io/salary-management/privacy.html

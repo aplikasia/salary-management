@@ -1,4 +1,4 @@
-# SALARY MANAGEMENT: Teks kedai AppGallery
+# Kira Cukai: Teks kedai AppGallery
 
 > Versi 1.1.0 dikeluarkan dengan iklan sahaja. Premium (langganan) menunggu kelulusan Huawei; tambah semula perenggan PREMIUM dalam versi seterusnya.
 
@@ -29,7 +29,7 @@ Had Huawei: nama 64 aksara, pengenalan ringkas 80 aksara, pengenalan penuh 100 h
 
 ### Nama app (64)
 ```
-SALARY MANAGEMENT: Gaji, Pelepasan & Anggaran Cukai
+Kira Cukai: Gaji, Pelepasan & Anggaran Cukai
 ```
 
 ### Pengenalan ringkas (80)
@@ -39,7 +39,7 @@ Urus gaji, pendapatan sampingan, resit pelepasan dan anggaran cukai anda.
 
 ### Pengenalan penuh
 ```
-SALARY MANAGEMENT membantu anda menyusun gaji, pendapatan sampingan, resit pelepasan dan anggaran cukai tahunan dalam satu aplikasi yang kemas dan mudah.
+Kira Cukai membantu anda menyusun gaji, pendapatan sampingan, resit pelepasan dan anggaran cukai tahunan dalam satu aplikasi yang kemas dan mudah.
 
 SESUAI UNTUK
 • Pekerja bergaji tetap
@@ -77,7 +77,7 @@ Aplikasi ini hanya memberi cadangan dan panduan. Ia bukan nasihat cukai, kewanga
 
 ### App name (64)
 ```
-SALARY MANAGEMENT: Salary, Reliefs & Tax Estimate
+Kira Cukai: Salary, Reliefs & Tax Estimate
 ```
 
 ### Brief introduction (80)
@@ -87,7 +87,7 @@ Organise your salary, side income, relief receipts and yearly tax estimate.
 
 ### Full introduction
 ```
-SALARY MANAGEMENT helps you organise your salary, side income, relief receipts and yearly tax estimate in one clean, simple app.
+Kira Cukai helps you organise your salary, side income, relief receipts and yearly tax estimate in one clean, simple app.
 
 MADE FOR
 • Salaried employees
