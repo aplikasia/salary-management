@@ -1,6 +1,6 @@
 {
  "skema": 1,
- "versi": "2026-12-25",
+ "versi": "2026-12-25.1",
  "tahun": {
   "2025": {"status": "kuatkuasa"},
   "2026": {"status": "kuatkuasa"},
@@ -24,11 +24,13 @@
   {"tahun":2027,"id":"gaya","ms":"Gaya hidup","en":"Lifestyle","lama":"RM2,500","baru":"RM2,500","ms2":"Had kekal. Tambah langganan perisian AI, serta pengambilan, vaksin dan pemandulan haiwan peliharaan.","en2":"Same limit. Adds AI software subscriptions, and pet adoption, vaccination and neutering."},
   {"tahun":2027,"id":"sukan","ms":"Sukan","en":"Sports","lama":"RM1,000","baru":"RM1,000","ms2":"Had kekal. Tambah kasut sukan sehingga RM300.","en2":"Same limit. Adds sports shoes up to RM300."},
   {"tahun":2027,"id":"lancong","ms":"Pelancongan domestik","en":"Domestic tourism","lama":"TT 2026 sahaja","baru":"RM1,000, lanjut ke TT 2027","ms2":"Yuran masuk tarikan pelancongan dan program kebudayaan.","en2":"Entrance fees to tourist attractions and cultural programmes."},
+  {"tahun":2027,"id":"socso","ms":"Caruman wajib PERKESO dan EIS","en":"Mandatory PERKESO and EIS contributions","lama":"RM350","baru":"RM350","ms2":"Had kekal. Tambah caruman wajib LINDUNG KENDIRI bagi pengangkutan penumpang (e-hailing), penghantaran barang atau makanan (p-hailing), dan penjaja.","en2":"Same limit. Adds mandatory LINDUNG KENDIRI contributions for passenger transport (e-hailing), goods or food delivery (p-hailing), and hawkers."},
   {"tahun":2027,"id":"lindung","ms":"Caruman sukarela PERKESO (LINDUNG)","en":"Voluntary PERKESO (LINDUNG) contributions","lama":"Tiada","baru":"RM150","ms2":"Tambahan kepada had RM350 sedia ada, bagi caruman sukarela.","en2":"On top of the existing RM350 limit, for voluntary contributions."}
  ],
  "statusNota": {"ms":"Diluluskan Dewan Rakyat (30 Nov 2026) dan Dewan Negara (21 Dis 2026). Belum disahkan diwartakan setakat 25 Dis 2026.","en":"Passed by the Dewan Rakyat (30 Nov 2026) and Dewan Negara (21 Dec 2026). Gazetting not confirmed as at 25 Dec 2026."},
  "sumber": [
   {"nama":"Ucapan Belanjawan 2027, Lampiran 1 hingga 9","url":"https://belanjawan.mof.gov.my/pdf/belanjawan2027/ucapan/ub27.pdf"},
-  {"nama":"PwC Tax Summaries: pelepasan TT 2026","url":"https://taxsummaries.pwc.com/malaysia/individual/deductions"}
+  {"nama":"PwC Tax Summaries: pelepasan TT 2026","url":"https://taxsummaries.pwc.com/malaysia/individual/deductions"},
+  {"nama":"PwC Tax in Motion: Belanjawan 2027","url":"https://www.pwc.com/my/en/assets/publications/tax-in-motion/2026/pwc-tax-in-motion-budget2027-edition.pdf"}
  ]
 }
