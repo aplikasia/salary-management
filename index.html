@@ -791,7 +791,7 @@ function renderNav(){
  const yr=$('yrM');if(yr){const y=+S.profile.ya;yr.innerHTML=Array.from({length:21},(_,i)=>2020+i).map(v=>`<option value="${v}" ${v===y?'selected':''}>${tt('TT','YA')} ${v}</option>`).join('');yr.setAttribute('aria-label',tt('Tahun taksiran','Assessment year'))}
  applyLang($('nav'));
 }
-function render(){renderNav();const v={lainnya:vLainnya,kadar:vKadar,dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap,tetapan:vTetapan}[page];$('view').innerHTML=v()+adSlot(page);Ads.page(page);applyLang($('view'));labelTables($('view'));mnyStyle($('view'));a11yLabels($('view'));$('view').style.animation='none';void $('view').offsetWidth;$('view').style.animation='';window.scrollTo(0,0);if(page==='rekod')syncKat()}
+function render(){if(page!=='profil')PD=null;renderNav();const v={lainnya:vLainnya,kadar:vKadar,dashboard:vDash,profil:vProfil,rekod:vRekod,ansuran:vAnsuran,pelepasan:vRel,laporan:vLap,tetapan:vTetapan}[page];$('view').innerHTML=v()+adSlot(page);Ads.page(page);applyLang($('view'));labelTables($('view'));mnyStyle($('view'));a11yLabels($('view'));$('view').style.animation='none';void $('view').offsetWidth;$('view').style.animation='';window.scrollTo(0,0);if(page==='rekod')syncKat()}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const head=(t,s,r='')=>`<div class="head"><div><h1>${t}</h1><p>${s}</p></div>${r}</div>`;
 
@@ -866,8 +866,16 @@ function borangCard(){
  <div style="margin-top:10px"><button class="btn" type="submit">${tt('Muat naik borang','Upload form')}</button></div></form>
  <div style="margin-top:12px">${rows}</div></div>`;
 }
+// Draf profil: perubahan di halaman Profil hanya disimpan bila tekan Simpan profil
+let PD=null;
+const PP=()=>PD||S.profile;
+function pdEdit(){if(!PD)PD=JSON.parse(JSON.stringify(S.profile));return PD}
+function saveBarProfil(){
+ if(!PD)return `<div class="note" style="margin-top:12px">${tt('Tiada perubahan belum disimpan.','No unsaved changes.')}</div>`;
+ return `<div class="card" style="margin-top:14px;border-left:4px solid var(--gold)"><p style="margin:0 0 10px;font-weight:700">${tt('Ada perubahan belum disimpan. Tekan Simpan untuk kekalkan; jika tidak, nilai lama akan kekal.','You have unsaved changes. Press Save to keep them; otherwise the previous values stay.')}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-act="simpanProfil">${tt('Simpan profil','Save profile')}</button><button class="btn sec" type="button" data-act="batalProfil">${tt('Batal perubahan','Discard changes')}</button></div></div>`;
+}
 function vProfil(){
- const p=S.profile;
+ const p=PP();
  return head('Profil pendapatan','Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.')+`
  <div class="grid g2">
  <div class="card"><h3>Maklumat asas</h3>
@@ -898,7 +906,7 @@ function vProfil(){
   <div class="chips">${SUMBER.map(s=>{const on=p.sumber.includes(s.id),lk=!on&&!bizOk();return `<button type="button" class="chip ${on?'on':''} ${lk?'lk':''}" aria-pressed="${on}" data-act="sumber" data-id="${s.id}">${lk?'<span aria-hidden="true">🔒 </span>':''}${s.t}${lk?`<span class="sr-only"> (Premium)</span>`:''}</button>`}).join('')}</div>
   <div class="f2" style="margin-top:6px"><div><label>Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)</label><input type="number" min="0" step="0.01" data-bind="elaun" data-num="1" value="${p.elaun||''}"></div>
   <div><label>PCB / MTD dibayar sepanjang tahun (RM)</label><input type="number" min="0" step="0.01" data-bind="pcb" data-num="1" value="${p.pcb||''}"></div>
-  <div><label>Ansuran cukai dibayar sendiri (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`+borangCard();
+  <div><label>Ansuran cukai dibayar sendiri (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`+saveBarProfil()+borangCard();
 }
 
 // ================= REKOD =================
@@ -1408,7 +1416,7 @@ document.addEventListener('click',async e=>{
  if(a==='tcClose'){$('tcw').style.display='none';return}
  if(a==='goPrem'){e.preventDefault();goPrem()}
  else if(a==='fj'){fJenis=b.dataset.v||'';render()}
- else if(a==='sumber'){const s=S.profile.sumber;const i=s.indexOf(id);if(i<0&&!bizOk()){goPrem();return}i<0?s.push(id):s.splice(i,1);persist();render()}
+ else if(a==='sumber'){const s=(page==='profil'?pdEdit():S.profile).sumber;const i=s.indexOf(id);if(i<0&&!bizOk()){goPrem();return}i<0?s.push(id):s.splice(i,1);if(page!=='profil')persist();render()}
  else if(a==='delLedger'){if(confirm(tt('Padam transaksi ini?','Delete this transaction?'))){{const e=S.ledger.find(x=>x.id===id);if(e)(e.files||[]).forEach(f=>{if(f.local)idbDel(f.id)})}S.ledger=S.ledger.filter(x=>x.id!==id);persist();render()}}
  else if(a==='stmtSave'){if(!bizOk()){goPrem();return}const P=window._stmt;if(!P)return;b.disabled=true;
   const fid=uid();let local=true;try{await idbPut(fid,P.file)}catch(x){local=false}
@@ -1420,6 +1428,8 @@ document.addEventListener('click',async e=>{
  else if(a==='delStmt'){if(confirm(tt('Padam penyata ini dan rekod ansuran daripadanya?','Delete this statement and its instalment records?'))){const st=(S.stmts||[]).find(x=>x.id===id);if(st&&st.local)idbDel(st.fid);S.stmts=(S.stmts||[]).filter(x=>x.id!==id);S.loans=S.loans.filter(l=>l.stmt!==id);persist();render()}}
  else if(a==='openStmt'){const st=(S.stmts||[]).find(x=>x.id===id);if(st){const bl=await idbGet(st.fid);if(bl){if(window.SMNative&&window.SMNative.saveFile)nativeFile(bl,st.name,'open');else window.open(URL.createObjectURL(bl),'_blank')}}}
  else if(a==='delLoan'){if(confirm(tt('Padam rekod ini?','Delete this record?'))){S.loans=S.loans.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='simpanProfil'){if(PD){S.profile=PD;PD=null;persist();render();toast(tt('Profil disimpan','Profile saved'))}}
+ else if(a==='batalProfil'){PD=null;render();toast(tt('Perubahan dibatalkan','Changes discarded'))}
  else if(a==='delBorang'){if(confirm(tt('Padam borang ini?','Delete this form?'))){const x=(S.borang||[]).find(y=>y.id===id);if(x)x.files.forEach(f=>{if(f.local)idbDel(f.id)});S.borang=(S.borang||[]).filter(y=>y.id!==id);persist();render()}}
  else if(a==='delRel'){if(confirm(tt('Padam rekod dan rujukan resit ini?','Delete this record and its receipt references?'))){{const r=S.reliefs.find(x=>x.id===id);if(r)r.files.forEach(f=>{if(f.local)idbDel(f.id)})}S.reliefs=S.reliefs.filter(x=>x.id!==id);persist();render()}}
  else if(a==='salin'){try{await navigator.clipboard.writeText(ringkasan(kira()));toast(tt('Ringkasan disalin','Summary copied'))}catch(x){toast(tt('Tidak dapat salin. Pilih teks secara manual.','Could not copy. Select the text manually.'))}}
@@ -1429,8 +1439,8 @@ document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.cfg){setCfg(t.dataset.cfg,t.value)}
  else if(t.id==='kPdf'&&t.files[0]){imporKadar(t.files[0])}
- else if(t.dataset.bind){let v=t.value;if(t.dataset.bool)v=v==='1';else if(t.dataset.num)v=parseFloat(v)||0;S.profile[t.dataset.bind]=v;persist();render()}
- else if(t.dataset.bindc){S.profile[t.dataset.bindc]=t.checked;persist();render()}
+ else if(t.dataset.bind){let v=t.value;if(t.dataset.bool)v=v==='1';else if(t.dataset.num)v=parseFloat(v)||0;if(page==='profil'){pdEdit()[t.dataset.bind]=v;render()}else{S.profile[t.dataset.bind]=v;persist();render()}}
+ else if(t.dataset.bindc){if(page==='profil'){pdEdit()[t.dataset.bindc]=t.checked;render()}else{S.profile[t.dataset.bindc]=t.checked;persist();render()}}
  else if(t.id==='fF'){fSumber=t.value;render()}
  else if(t.id==='fS'||t.id==='fJ')syncKat();
  else if(t.id==='pdfIn'&&t.files[0])imbas(t.files[0]);
