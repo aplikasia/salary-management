@@ -644,7 +644,7 @@ const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PAGES=[['dashboard','Utama','home'],['profil','Profil','user'],['rekod','Rekod','list'],['ansuran','Ansuran Rumah','loan'],['pelepasan','Pelepasan','shield'],['laporan','Laporan','doc'],['kadar','Kadar & Had','sliders'],['tetapan','Tetapan','gear']];
 
 // ================= STATE =================
-const def=()=>({profile:{diriOku:false,pasanganOku:false,anak18:0,anak18b:0,anakOku:0,anakOkuIPT:0,nama:'',ya:2026,adaGaji:true,majikan:'',gaji:0,bulan:12,kerajaan:false,sumber:[],pasangan:false,anak:0,pcb:0,cp500:0,elaun:0},ledger:[],loans:[],reliefs:[],stmts:[],cfg:{}});
+const def=()=>({profile:{diriOku:false,pasanganOku:false,anak18:0,anak18b:0,anakOku:0,anakOkuIPT:0,nama:'',ya:2026,adaGaji:true,majikan:'',gaji:0,bulan:12,kerajaan:false,sumber:[],pasangan:false,anak:0,pcb:0,cp500:0,elaun:0,ot:0},ledger:[],loans:[],reliefs:[],stmts:[],borang:[],cfg:{}});
 let S=def(),dbDoc=null,saveT=null,assetsR=null,dlR=null;
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)S=Object.assign(def(),x,{profile:Object.assign(def().profile,x.profile||{})})}catch(e){}
 // Data lama: nilai OKU lama yang tersimpan untuk TT2025 ke atas dibuang supaya had baharu digunakan
@@ -659,7 +659,7 @@ const sumLedger=(g,j)=>S.ledger.filter(e=>SUMBER.find(s=>s.id===e.sumber)?.g===g
 function ok(e){const g=SUMBER.find(s=>s.id===e.sumber)?.g;return !!(KAT[g].find(k=>k.id===e.kat)?.ok)}
 function kira(){
  const p=S.profile,L=S.ledger;
- const gaji=p.adaGaji?(+p.gaji||0)*(+p.bulan||0):0;
+ const gaji=p.adaGaji?(+p.gaji||0)*(+p.bulan||0)+(+p.ot||0):0;
  const sewaK=sumLedger('sewa','pendapatan').reduce((a,e)=>a+e.amaun,0);
  const sewaB=sumLedger('sewa','belanja').filter(ok).reduce((a,e)=>a+e.amaun,0);
  const faedahRumah=S.loans.filter(l=>l.rumah).reduce((a,l)=>a+l.faedah,0);
@@ -856,6 +856,16 @@ function vDash(){
 
 // ================= PROFIL =================
 function yaWarn(){const y=S.profile.ya;return ((y<2025||y>2026)&&!(S.cfg&&S.cfg[y]))?'<div class="alert" style="margin-top:10px">Jadual cukai dan had relief dalam apps ini ialah rujukan untuk YA 2025 dan 2026. Untuk tahun lain, semak kadar dan had rasmi pihak berkuasa cukai.</div>':''}
+function borangCard(){
+ const list=S.borang||[];
+ const rows=list.length?list.map(x=>`<div class="setrow"><div>Borang ${x.jenis}<small>${esc(x.tgl)} · ${x.files.map(f=>esc(f.name)).join(', ')}</small></div><div style="display:flex;gap:6px;flex-wrap:wrap">${x.files.map(f=>`<button class="btn sec sm" data-act="openf" data-id="${esc(f.id)}" data-t="${esc(f.type)}">${tt('Lihat','View')}</button>`).join('')}<button class="btn del sm" data-act="delBorang" data-id="${esc(x.id)}">${tt('Padam','Delete')}</button></div></div>`).join(''):`<div class="note">${tt('Belum ada borang dimuat naik.','No forms uploaded yet.')}</div>`;
+ return `<div class="card" style="margin-top:14px"><h3>${tt('Borang E dan J','Form E and J')}</h3>
+ <p class="note" style="margin:0 0 10px">${tt('Muat naik borang E atau J (PDF atau gambar) sebagai rujukan. Aplikasi ini tidak menghantar sebarang borang bagi pihak anda.','Upload Form E or J (PDF or image) for reference. This app does not submit any form on your behalf.')}</p>
+ <form data-form="borang"><div class="f2"><div><label for="bJenis">${tt('Jenis borang','Form type')}</label><select name="jenis" id="bJenis"><option value="E">Borang E</option><option value="J">Borang J</option></select></div>
+ <div><label for="bFail">${tt('Fail (PDF atau gambar, boleh pilih banyak)','File (PDF or image, multiple allowed)')}</label><input type="file" id="bFail" name="files" multiple accept="application/pdf,image/*"></div></div>
+ <div style="margin-top:10px"><button class="btn" type="submit">${tt('Muat naik borang','Upload form')}</button></div></form>
+ <div style="margin-top:12px">${rows}</div></div>`;
+}
 function vProfil(){
  const p=S.profile;
  return head('Profil pendapatan','Pilih semua sumber pendapatan anda. Boleh pilih lebih dari satu.')+`
@@ -878,6 +888,8 @@ function vProfil(){
    <label>Nama majikan</label><input data-bind="majikan" value="${esc(p.majikan)}">
    <div class="f2"><div><label>Gaji bulanan (RM)</label><input type="number" min="0" step="0.01" data-bind="gaji" data-num="1" value="${p.gaji||''}"></div>
    <div><label>Bulan bekerja</label><input type="number" min="1" max="12" data-bind="bulan" data-num="1" value="${p.bulan}"></div></div>
+   <label>${tt('Overtime (lebih masa) setahun (RM)','Overtime for the year (RM)')}</label><input type="number" min="0" step="0.01" data-bind="ot" data-num="1" value="${p.ot||''}">
+   <div class="note" style="margin:0 0 8px">${tt('Jumlah overtime sepanjang tahun, seperti dalam Borang E. Ditambah kepada gaji.','Total overtime for the year, as shown on Form E. Added to salary.')}</div>
    <label><input type="checkbox" data-bindc="kerajaan" ${p.kerajaan?'checked':''}> Anggota kerajaan (tiada KWSP dan SOCSO)</label>
   </div></div>
  </div>
@@ -886,7 +898,7 @@ function vProfil(){
   <div class="chips">${SUMBER.map(s=>{const on=p.sumber.includes(s.id),lk=!on&&!bizOk();return `<button type="button" class="chip ${on?'on':''} ${lk?'lk':''}" aria-pressed="${on}" data-act="sumber" data-id="${s.id}">${lk?'<span aria-hidden="true">🔒 </span>':''}${s.t}${lk?`<span class="sr-only"> (Premium)</span>`:''}</button>`}).join('')}</div>
   <div class="f2" style="margin-top:6px"><div><label>Elaun modal kenderaan atau aset (RM, sahkan dengan akauntan)</label><input type="number" min="0" step="0.01" data-bind="elaun" data-num="1" value="${p.elaun||''}"></div>
   <div><label>PCB / MTD dibayar sepanjang tahun (RM)</label><input type="number" min="0" step="0.01" data-bind="pcb" data-num="1" value="${p.pcb||''}"></div>
-  <div><label>Ansuran cukai dibayar sendiri (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`;
+  <div><label>Ansuran cukai dibayar sendiri (RM)</label><input type="number" min="0" step="0.01" data-bind="cp500" data-num="1" value="${p.cp500||''}"></div></div></div>`+borangCard();
 }
 
 // ================= REKOD =================
@@ -1408,6 +1420,7 @@ document.addEventListener('click',async e=>{
  else if(a==='delStmt'){if(confirm(tt('Padam penyata ini dan rekod ansuran daripadanya?','Delete this statement and its instalment records?'))){const st=(S.stmts||[]).find(x=>x.id===id);if(st&&st.local)idbDel(st.fid);S.stmts=(S.stmts||[]).filter(x=>x.id!==id);S.loans=S.loans.filter(l=>l.stmt!==id);persist();render()}}
  else if(a==='openStmt'){const st=(S.stmts||[]).find(x=>x.id===id);if(st){const bl=await idbGet(st.fid);if(bl){if(window.SMNative&&window.SMNative.saveFile)nativeFile(bl,st.name,'open');else window.open(URL.createObjectURL(bl),'_blank')}}}
  else if(a==='delLoan'){if(confirm(tt('Padam rekod ini?','Delete this record?'))){S.loans=S.loans.filter(x=>x.id!==id);persist();render()}}
+ else if(a==='delBorang'){if(confirm(tt('Padam borang ini?','Delete this form?'))){const x=(S.borang||[]).find(y=>y.id===id);if(x)x.files.forEach(f=>{if(f.local)idbDel(f.id)});S.borang=(S.borang||[]).filter(y=>y.id!==id);persist();render()}}
  else if(a==='delRel'){if(confirm(tt('Padam rekod dan rujukan resit ini?','Delete this record and its receipt references?'))){{const r=S.reliefs.find(x=>x.id===id);if(r)r.files.forEach(f=>{if(f.local)idbDel(f.id)})}S.reliefs=S.reliefs.filter(x=>x.id!==id);persist();render()}}
  else if(a==='salin'){try{await navigator.clipboard.writeText(ringkasan(kira()));toast(tt('Ringkasan disalin','Summary copied'))}catch(x){toast(tt('Tidak dapat salin. Pilih teks secara manual.','Could not copy. Select the text manually.'))}}
  else if(a==='pdf')janaPdf(b.dataset.m);
@@ -1432,6 +1445,7 @@ document.addEventListener('submit',async e=>{
   for(const fl of fd.getAll('files')){if(!fl||!fl.size)continue;const o={name:fl.name,type:fl.type,url:null,id:null};
    if(assetsR){try{const u=await assetsR.upload(fl);o.url=u.url;o.id=u.id}catch(x){toast(tt('Muat naik ','Upload failed: ')+fl.name+tt(' gagal',''))}}else{try{o.id=uid();o.local=true;await idbPut(o.id,fl)}catch(x){o.local=false;toast(tt('Fail tidak dapat disimpan pada peranti','Could not store file on this device'))}}files.push(o)}
   S.reliefs.push({id:uid(),kat:fd.get('kat'),tgl:fd.get('tgl'),amaun:parseFloat(fd.get('amaun')),nota:fd.get('nota')||'',files});persist();render();toast(tt('Rekod pelepasan disimpan','Relief record saved'))}
+ else if(f==='borang'){const files=await simpanFail(fd.getAll('files'));if(!files.length){toast(tt('Pilih sekurang-kurangnya satu fail','Choose at least one file'));return}S.borang=S.borang||[];S.borang.push({id:uid(),jenis:fd.get('jenis')==='J'?'J':'E',tgl:today(),files});persist();render();toast(tt('Borang dimuat naik','Form uploaded'))}
 });
 
 // ================= MULA =================
